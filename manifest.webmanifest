@@ -1,0 +1,10 @@
+{
+  "name": "Memora — карточки и практика",
+  "short_name": "Memora",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080808",
+  "theme_color": "#120b0c"
+}
