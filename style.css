@@ -291,3 +291,22 @@ button:focus-visible,a:focus-visible{outline-color:var(--accent)}
 .workshop-actions .workshop-export:hover{background:#121212!important;border-color:var(--accent)!important;box-shadow:0 0 17px color-mix(in srgb,var(--accent) 48%,transparent),inset 0 0 9px color-mix(in srgb,var(--accent) 12%,transparent)!important}
 @media(max-width:780px){.workshop-actions{width:100%}.workshop-actions #workshopCreate,.workshop-actions .workshop-export{min-height:42px}}
 .set-count{color:#f4f4f4;font-size:10px;font-weight:700;letter-spacing:0;border:1px solid #3a3a3a;border-radius:8px;background:#090909;text-shadow:none;box-shadow:inset 0 1px 0 #ffffff08}
+
+.stat-icon svg{width:22px;height:22px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:stroke .25s ease}
+.set-card>.set-head{justify-content:flex-start;align-items:center;gap:12px}
+.set-card>.set-head>.set-count{position:static;top:auto;right:auto;z-index:auto;display:inline-flex;align-items:center;justify-content:center;min-width:86px;height:36px;padding:0 12px;box-sizing:border-box;white-space:nowrap}
+.account-island{display:contents}.mobile-account-settings{display:none}
+@media(max-width:780px){
+.sidebar .account-island{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:60;display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:center;gap:6px;padding:8px;border:1px solid color-mix(in srgb,var(--accent) 55%,#292929);border-radius:18px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 13%,#111),#101010 76%);box-shadow:0 12px 32px #000b,0 0 16px color-mix(in srgb,var(--accent) 13%,transparent);backdrop-filter:blur(14px)}
+.sidebar .account-island .profile{display:flex;position:relative;inset:auto;width:100%;min-width:0;margin:0;padding:6px 8px;gap:11px;align-items:center;border:0;border-radius:12px;background:transparent;color:#fff;text-align:left}
+.sidebar .account-island .profile:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.sidebar .account-island .profile-copy{flex:1;min-width:0}
+.sidebar .account-island .profile-copy strong{font-size:13px;font-weight:750}
+.sidebar .account-island .profile-copy small{font-size:11px;color:#c8c8ce}
+.sidebar .account-island .avatar{flex:0 0 38px;width:38px;height:38px}
+.sidebar .account-island .mobile-account-settings{display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid color-mix(in srgb,var(--accent) 45%,#353535);border-radius:13px;background:color-mix(in srgb,var(--accent) 12%,#111);color:var(--accent);font-size:21px;line-height:1;transition:transform .2s,background .2s,border-color .2s}
+.sidebar .account-island .mobile-account-settings:hover{background:color-mix(in srgb,var(--accent) 20%,#111);border-color:var(--accent)}
+.sidebar .account-island .mobile-account-settings:active{transform:scale(.92)}
+.sidebar .account-menu{position:fixed;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom,0px));width:auto;max-height:min(65vh,480px);overflow-y:auto;z-index:61}
+main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+}
