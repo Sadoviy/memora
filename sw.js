@@ -1,7 +1,7 @@
 'use strict';
-const CACHE='memora-shell-v17';
+const CACHE='memora-shell-v18';
 const BASE=new URL('./',self.location).pathname;
-const SHELL=[BASE,BASE+'index.html',BASE+'style.css?v=17',BASE+'app.js?v=17',BASE+'manifest.webmanifest',BASE+'assets/cover-ecosystems.png',BASE+'assets/cover-genetics.png',BASE+'assets/cover-human-body.png',BASE+'assets/role-student.png',BASE+'assets/role-teacher.png',BASE+'assets/style-matte-paint.png'];
+const SHELL=[BASE,BASE+'index.html',BASE+'style.css?v=18',BASE+'app.js?v=18',BASE+'manifest.webmanifest',BASE+'assets/cover-ecosystems.png',BASE+'assets/cover-genetics.png',BASE+'assets/cover-human-body.png',BASE+'assets/role-student.png',BASE+'assets/role-teacher.png',BASE+'assets/style-matte-paint.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('memora-shell-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
