@@ -41,7 +41,7 @@ for(const starter of seeds){if(state.deletedSetIds.includes(starter.id))continue
 for(const set of state.sets)set.settings={...defaults,...set.settings,accent:defaults.accent,cardBg:defaults.cardBg};
 let pendingLibraryDelete='',pendingLibraryDeleteAt=0;
 save();
-let page='home',homeSloganIndex=nextHomeSloganIndex(),activeId=state.sets[0]?.id,mode='cards',index=0,draft=null,builderTab='content',filter='Все предметы',search='',session=null,toastTimer,selectedSetIds=[],combinedSet=null,publicSets=[],publicSetsLoaded=false,publicSetsError='',publicStructures=[],structureSyncPromise=null,structurePublishTimer=null,publicReturnPage='home',publishAfterDraft=false,publishReturnPage='workshop',studentSurveyDraft={subjects:[],focus:'practice',formats:[]},studentSurveyStep=0;
+let page='home',homeSloganIndex=nextHomeSloganIndex(),activeId=state.sets[0]?.id,mode='cards',index=0,draft=null,builderTab='content',filter='Все предметы',search='',session=null,toastTimer,selectedSetIds=[],combinedSet=null,publicSets=[],publicSetsLoaded=false,publicStructures=[],structureSyncPromise=null,structurePublishTimer=null,publicReturnPage='home',publishAfterDraft=false,publishReturnPage='workshop',studentSurveyDraft={subjects:[],focus:'practice',formats:[]},studentSurveyStep=0;
 const collectionDefaults={order:'original',direction:'asc',progress:'all',minCards:'',maxCards:'',view:'grid',expanded:false};
 let collectionOwner=null,collectionPreferences={...collectionDefaults};
 const collectionText=value=>String(value??'').trim().toLocaleLowerCase('ru').replace(/ё/g,'е');
