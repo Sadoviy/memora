@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Memora CORS check</title><pre id="result">Проверка…</pre><script>
+(async()=>{
+ const result=document.querySelector('#result');
+ const api='https://memora-546.pages.dev/api/public-sets';
+ const cases=[['GET без авторизации',{}],['GET с Bearer-заголовком',{Authorization:'Bearer cors-check-not-a-real-token'}]];
+ const lines=[];
+ for(const [label,headers] of cases){
+  try{const response=await fetch(api,{headers,cache:'no-store'});lines.push(label+': HTTP '+response.status+'; '+await response.text());}
+  catch(error){lines.push(label+': '+String(error));}
+ }
+ result.textContent=lines.join('\\n');
+})();
+</script>
