@@ -748,3 +748,23 @@ main .workshop-actions>.button,main .workshop-actions #workshopCreate,main .work
 .effect-matte main .workshop-actions>.button,.effect-matte main .workshop-actions #workshopCreate,.effect-matte main .workshop-actions .workshop-export{border:1px solid var(--accent)!important;box-shadow:0 4px 14px 5px rgba(0,0,0,.82),0 0 22px 7px rgba(0,0,0,.5)!important}
 main .workshop-actions>.button:hover:not(:disabled),main .workshop-actions>.button:focus-visible,main .workshop-actions>.button:active:not(:disabled),main .workshop-actions #workshopCreate:hover:not(:disabled),main .workshop-actions #workshopCreate:focus-visible,main .workshop-actions #workshopCreate:active:not(:disabled),main .workshop-actions .workshop-export:hover:not(:disabled),main .workshop-actions .workshop-export:focus-visible,main .workshop-actions .workshop-export:active:not(:disabled),main .builder-page-top .builder-save:hover:not(:disabled),main .builder-page-top .builder-save:focus-visible,main .builder-page-top .builder-save:active:not(:disabled),main .builder-actions>.button:hover:not(:disabled),main .builder-actions>.button:focus-visible,main .builder-actions>.button:active:not(:disabled),main .taxonomy-actions>.button:hover:not(:disabled),main .taxonomy-actions>.button:focus-visible,main .taxonomy-actions>.button:active:not(:disabled){background:#080808!important;border-color:var(--accent)!important;color:#fff!important;box-shadow:0 3px 14px 5px rgba(0,0,0,.92),0 0 25px 9px rgba(0,0,0,.62)!important}
 .effect-matte main .workshop-actions>.button:hover:not(:disabled),.effect-matte main .workshop-actions>.button:focus-visible,.effect-matte main .workshop-actions>.button:active:not(:disabled),.effect-matte main .workshop-actions #workshopCreate:hover:not(:disabled),.effect-matte main .workshop-actions #workshopCreate:focus-visible,.effect-matte main .workshop-actions #workshopCreate:active:not(:disabled),.effect-matte main .workshop-actions .workshop-export:hover:not(:disabled),.effect-matte main .workshop-actions .workshop-export:focus-visible,.effect-matte main .workshop-actions .workshop-export:active:not(:disabled),.effect-matte main .builder-page-top .builder-save:hover:not(:disabled),.effect-matte main .builder-page-top .builder-save:focus-visible,.effect-matte main .builder-page-top .builder-save:active:not(:disabled),.effect-matte main .builder-actions>.button:hover:not(:disabled),.effect-matte main .builder-actions>.button:focus-visible,.effect-matte main .builder-actions>.button:active:not(:disabled),.effect-matte main .taxonomy-actions>.button:hover:not(:disabled),.effect-matte main .taxonomy-actions>.button:focus-visible,.effect-matte main .taxonomy-actions>.button:active:not(:disabled){background:#080808!important;border-color:var(--accent)!important;color:#fff!important;box-shadow:0 3px 14px 5px rgba(0,0,0,.92),0 0 25px 9px rgba(0,0,0,.62)!important}
+
+/* Workshop buttons share a soft black halo, not a hard black ring. */
+main .workshop-actions>.button,
+main .workshop-actions #workshopCreate,
+main .workshop-actions .workshop-export {
+  border:1px solid var(--accent)!important;
+  box-shadow:none!important;
+  filter:drop-shadow(0 5px 12px rgba(0,0,0,.88)) drop-shadow(0 0 10px rgba(0,0,0,.64))!important;
+  transition:background .22s ease,border-color .22s ease,filter .22s ease,transform .22s cubic-bezier(.2,.8,.2,1)!important;
+}
+main .workshop-actions>.button:hover:not(:disabled),
+main .workshop-actions>.button:focus-visible,
+main .workshop-actions>.button:active:not(:disabled) {
+  background:#080808!important;
+  border-color:var(--accent)!important;
+  color:#fff!important;
+  box-shadow:none!important;
+  filter:drop-shadow(0 5px 13px rgba(0,0,0,.94)) drop-shadow(0 0 12px rgba(0,0,0,.7))!important;
+}
+main .workshop-actions>.button:active:not(:disabled){transform:scale(.975)!important}
