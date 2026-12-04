@@ -770,9 +770,9 @@ main .workshop-actions>.button{display:flex!important;flex:0 0 auto!important;wi
   white-space:normal!important;
   line-height:1.2!important;
   color:#fff!important;
-  background:#080808!important;
-  border:1px solid var(--accent)!important;
-  box-shadow:0 0 0 2px #050505,0 0 12px #000c,0 0 12px color-mix(in srgb,var(--accent) 18%,transparent)!important;
+  background:var(--accent)!important;
+  border:1px solid #050505!important;
+  box-shadow:0 0 0 2px #050505,0 0 12px #000c,0 0 18px #0008!important;
   transition:background .2s,border-color .2s,box-shadow .2s,transform .2s!important;
 }
 .workshop-actions #workshopCreate:hover:not(:disabled),
