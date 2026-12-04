@@ -749,3 +749,62 @@ details[open]>.library-children,.library-children.is-open{animation:library-unfo
 main .workshop-actions{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;width:100%!important;gap:10px!important}
 main .workshop-actions>.button{display:flex!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;justify-content:center!important}
 @media(max-width:780px){main .workshop-actions{gap:8px!important}main .workshop-actions>.button{width:100%!important}}
+
+/* Workshop action buttons: keep the dark halo and accent hover treatment after theme overrides. */
+.workshop-actions #workshopCreate,
+.workshop-actions .button.primary:not(.workshop-export){
+  min-width:0!important;
+  min-height:46px;
+  white-space:normal!important;
+  line-height:1.2!important;
+  text-align:center!important;
+  color:#fff!important;
+  background:var(--accent)!important;
+  border:1px solid #050505!important;
+  box-shadow:0 0 0 2px #050505,0 0 12px #000c,0 0 18px #0008!important;
+  transition:background .2s,border-color .2s,box-shadow .2s,transform .2s!important;
+}
+.workshop-actions .workshop-export{
+  min-width:0!important;
+  min-height:46px;
+  white-space:normal!important;
+  line-height:1.2!important;
+  color:#fff!important;
+  background:#080808!important;
+  border:1px solid var(--accent)!important;
+  box-shadow:0 0 0 2px #050505,0 0 12px #000c,0 0 12px color-mix(in srgb,var(--accent) 18%,transparent)!important;
+  transition:background .2s,border-color .2s,box-shadow .2s,transform .2s!important;
+}
+.workshop-actions #workshopCreate:hover:not(:disabled),
+.workshop-actions .button.primary:not(.workshop-export):hover:not(:disabled),
+.workshop-actions .workshop-export:hover:not(:disabled),
+.workshop-actions #workshopCreate:active:not(:disabled),
+.workshop-actions .button.primary:not(.workshop-export):active:not(:disabled),
+.workshop-actions .workshop-export:active:not(:disabled){
+  color:#fff!important;
+  background:#070707!important;
+  border-color:var(--accent)!important;
+  box-shadow:0 0 0 2px #050505,0 0 14px #000e,0 0 14px color-mix(in srgb,var(--accent) 30%,transparent)!important;
+  filter:none!important;
+}
+.workshop-actions #workshopCreate:hover:not(:disabled),
+.workshop-actions .button.primary:not(.workshop-export):hover:not(:disabled),
+.workshop-actions .workshop-export:hover:not(:disabled){transform:translateY(-1px)!important}
+.workshop-actions #workshopCreate:active:not(:disabled),
+.workshop-actions .button.primary:not(.workshop-export):active:not(:disabled),
+.workshop-actions .workshop-export:active:not(:disabled){transform:scale(.98)!important}
+.effect-matte .workshop-actions #workshopCreate,
+.effect-matte .workshop-actions .button.primary:not(.workshop-export),
+.effect-matte .workshop-actions .workshop-export,
+.effect-matte .workshop-actions #workshopCreate:hover:not(:disabled),
+.effect-matte .workshop-actions .button.primary:not(.workshop-export):hover:not(:disabled),
+.effect-matte .workshop-actions .workshop-export:hover:not(:disabled),
+.effect-matte .workshop-actions #workshopCreate:active:not(:disabled),
+.effect-matte .workshop-actions .button.primary:not(.workshop-export):active:not(:disabled){
+  box-shadow:0 0 0 2px #050505,0 0 12px #000c,0 0 12px color-mix(in srgb,var(--accent) 24%,transparent)!important;
+}
+@media(max-width:780px){
+  .workshop-actions #workshopCreate,
+  .workshop-actions .button.primary:not(.workshop-export),
+  .workshop-actions .workshop-export{width:100%;min-height:44px;padding:10px 8px}
+}
