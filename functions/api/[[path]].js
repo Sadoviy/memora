@@ -1,5 +1,6 @@
 const SUPABASE_API = 'https://sivwqhfipbxzxupavanf.supabase.co/functions/v1/memora-api';
 const SUPABASE_KEY = 'sb_publishable_K2i6fNm4KRn6BwsA2wx5qQ_aML3o0Yk';
+const allowedOrigins = new Set(['https://sadoviy.github.io']);
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 const normalizeUser = user => user && typeof user.username === 'string'
@@ -129,7 +130,7 @@ async function bodyJson(request) {
   try { return JSON.parse(text || '{}'); } catch { throw new Error('Неверный формат данных'); }
 }
 
-export async function onRequest({ request, env }) {
+async function handleRequest({ request, env }) {
   const { pathname } = new URL(request.url);
   if (pathname === '/api/health' && request.method === 'GET') return json({ ok: true });
   if (!env.DB) return json({ error: 'База мастерской не подключена в Cloudflare' }, 503);
@@ -204,3 +205,26 @@ export async function onRequest({ request, env }) {
   }
 }
 
+
+
+const corsHeaders = origin => new Headers({
+  'Access-Control-Allow-Origin': origin,
+  'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+  'Access-Control-Max-Age': '600',
+  'Vary': 'Origin',
+});
+
+export async function onRequest(context) {
+  const { request } = context;
+  const origin = request.headers.get('Origin') || '';
+  const trusted = allowedOrigins.has(origin);
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: trusted ? corsHeaders(origin) : undefined });
+  }
+  const response = await handleRequest(context);
+  if (!trusted) return response;
+  const headers = new Headers(response.headers);
+  for (const [name, value] of corsHeaders(origin)) headers.set(name, value);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
