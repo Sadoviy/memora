@@ -1,0 +1,2 @@
+window.MEMORA_STRUCTURE_API='';
+

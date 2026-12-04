@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <title>Memora — варианты переворота карточек</title>
+  <style>
+    :root{color-scheme:dark;--accent:#ed2638;--bg:#090909;--panel:#111;--line:#393939;--text:#fff;--muted:#aaa}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,color-mix(in srgb,var(--accent) 12%,#090909),#090909 62%);color:var(--text);font:15px/1.5 Manrope,system-ui,sans-serif}
+    main{width:min(1120px,100%);margin:0 auto;padding:34px 22px 56px}
+    .top{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:26px}
+    .eyebrow{display:block;color:var(--accent);font-size:10px;font-weight:850;letter-spacing:.16em}
+    h1{margin:7px 0 5px;font-size:clamp(25px,4vw,36px);line-height:1.15;letter-spacing:-.03em}
+    .intro{margin:0;color:#b9b9c3;font-size:13px}
+    .reset{flex:none;padding:10px 14px;border:1px solid color-mix(in srgb,var(--accent) 45%,#353535);border-radius:11px;background:#111;color:#fff;font:inherit;font-size:12px;font-weight:750;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+    .reset:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 22%,transparent)}
+    .options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+    .option{min-width:0;padding:16px;border:1px solid #343434;border-radius:17px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 7%,#171717),#101010 72%);box-shadow:0 12px 30px #0005;transition:border-color .22s,transform .22s,background .22s}
+    .option:hover,.option:focus-within{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 68%,#383838)}
+    .option-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-height:62px}
+    .option h2{margin:0 0 5px;font-size:15px;line-height:1.3}
+    .option p{margin:0;color:#a8a8b2;font-size:11px;line-height:1.5}
+    .number{display:grid;flex:0 0 28px;width:28px;height:28px;place-items:center;border:1px solid color-mix(in srgb,var(--accent) 48%,#373737);border-radius:9px;background:color-mix(in srgb,var(--accent) 10%,#111);color:var(--accent);font-size:12px;font-weight:800}
+    .flip-card{position:relative;display:block;width:100%;height:230px;margin:9px 0 12px;padding:0;border:0;border-radius:15px;background:transparent;color:inherit;text-align:left;perspective:1000px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    .flip-card:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+    .flip-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .78s cubic-bezier(.2,.82,.22,1)}
+    .flip-card.is-flipped .flip-inner{transform:rotateY(180deg)}
+    .face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:22px;border:1px solid color-mix(in srgb,var(--accent) 44%,#3b3b3b);border-radius:15px;background:radial-gradient(ellipse at 50% -10%,color-mix(in srgb,var(--accent) 12%,#171717),#101010 68%);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:inset 0 0 18px color-mix(in srgb,var(--accent) 5%,transparent),0 12px 24px #0005}
+    .face-back{transform:rotateY(180deg);background:radial-gradient(ellipse at 50% 110%,color-mix(in srgb,var(--accent) 16%,#161616),#101010 70%)}
+    .face-label{color:var(--accent);font-size:9px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
+    .face strong{max-width:100%;font-size:clamp(19px,2.4vw,24px);line-height:1.25;text-align:center;overflow-wrap:anywhere}
+    .face small{color:#999;font-size:11px;text-align:center}
+    .tap-hint{position:absolute;right:11px;bottom:10px;display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid #333;border-radius:8px;background:#0b0b0b;color:#bcbcc4;font-size:9px;font-weight:700;backface-visibility:hidden}
+    .tap-hint svg{width:12px;height:12px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .choice-soft .face{transition:border-color .4s,box-shadow .4s}
+    .choice-soft.is-flipped .face-back{border-color:var(--accent);box-shadow:inset 0 0 23px color-mix(in srgb,var(--accent) 13%,transparent),0 0 17px color-mix(in srgb,var(--accent) 16%,transparent)}
+    .choice-sweep .flip-inner{transition:transform .86s cubic-bezier(.2,1.15,.35,1)}
+    .choice-sweep.is-flipped .flip-inner{transform:translateY(-8px) rotateY(180deg)}
+    .choice-sweep::after{content:"";position:absolute;z-index:4;top:8%;bottom:8%;left:-24%;width:17%;border-radius:50%;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 50%,white),transparent);filter:blur(8px);opacity:0;pointer-events:none;transform:skewX(-18deg)}
+    .choice-sweep.is-flipped::after{animation:sweep-light .8s cubic-bezier(.3,.7,.2,1) both}
+    .choice-sweep.is-flipped .face{box-shadow:inset 0 0 19px color-mix(in srgb,var(--accent) 8%,transparent),0 16px 27px #0008}
+    .choice-page .flip-inner{transform-origin:left center;transition:transform .82s cubic-bezier(.36,.03,.22,1)}
+    .choice-page.is-flipped .flip-inner{transform:rotateY(180deg)}
+    .choice-page .face-front{overflow:hidden}
+    .choice-page .face-front::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,#ffffff18 50%,transparent 62%);transform:translateX(-130%);transition:transform .82s cubic-bezier(.3,.65,.25,1);pointer-events:none}
+    .choice-page.is-flipped .face-front::after{transform:translateX(130%)}
+    .choice-page.is-flipped .face-back{box-shadow:inset 12px 0 18px #0005,0 12px 24px #0005}
+    .action-note{display:flex;align-items:center;gap:9px;min-height:41px;padding:9px 11px;border:1px solid #2f2f2f;border-radius:11px;background:#101010;color:#c5c5ce;font-size:10px;line-height:1.45}
+    .action-note i{display:block;flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 9px color-mix(in srgb,var(--accent) 80%,transparent)}
+    .foot{margin:20px 2px 0;color:#85858f;font-size:11px}
+    @keyframes sweep-light{0%{left:-24%;opacity:0}20%{opacity:1}100%{left:112%;opacity:0}}
+    @media(max-width:850px){.options{grid-template-columns:1fr}.option{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.9fr);column-gap:18px;align-items:center}.option-head{grid-column:1;align-self:end}.flip-card{grid-column:2;grid-row:1/3;height:210px;margin:0}.action-note{grid-column:1;align-self:start}}
+    @media(max-width:560px){main{padding:23px 15px 40px}.top{align-items:flex-start;flex-direction:column}.reset{align-self:flex-end;margin-top:-5px}.option{display:block;padding:13px}.option-head{min-height:55px}.flip-card{height:205px;margin:8px 0 11px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <main>
+    <header class="top">
+      <div><span class="eyebrow">MEMORA · MOTION PREVIEW</span><h1>Варианты переворота карточек</h1><p class="intro">Нажми на карточку, чтобы запустить анимацию. Нажми ещё раз — вернётся вопрос.</p></div>
+      <button class="reset" id="resetAll" type="button">↺ Сбросить все</button>
+    </header>
+    <section class="options" aria-label="Три интерактивных варианта анимации">
+      <article class="option" id="gentle">
+        <div class="option-head"><div><h2>Мягкий 3D</h2><p>Плавный поворот по оси с лёгким свечением при открытии ответа.</p></div><span class="number">01</span></div>
+        <button class="flip-card choice-soft" type="button" aria-pressed="false" aria-label="Показать ответ: мягкий 3D">
+          <span class="flip-inner"><span class="face face-front"><span class="face-label">Вопрос</span><strong>Как называется путь передачи энергии?</strong><small>Нажми, чтобы перевернуть</small><span class="tap-hint"><svg viewBox="0 0 24 24"><path d="M8 11V5a2 2 0 0 1 4 0v5-2a2 2 0 0 1 4 0v2-1a2 2 0 0 1 4 0v6a6 6 0 0 1-6 6h-2a6 6 0 0 1-4-2l-4-4a2 2 0 0 1 3-3l3 2"/></svg> Перевернуть</span></span><span class="face face-back"><span class="face-label">Ответ</span><strong>Пищевая цепь</strong><small>Плавное раскрытие второй стороны</small></span></span>
+        </button>
+        <div class="action-note"><i></i><span>Спокойный и привычный вариант для частого повторения.</span></div>
+      </article>
+      <article class="option" id="light-trail">
+        <div class="option-head"><div><h2>Подъём и световой след</h2><p>Карточка слегка приподнимается, а по краю проходит акцентный блик.</p></div><span class="number">02</span></div>
+        <button class="flip-card choice-sweep" type="button" aria-pressed="false" aria-label="Показать ответ: подъём и световой след">
+          <span class="flip-inner"><span class="face face-front"><span class="face-label">Вопрос</span><strong>Какая часть клетки хранит ДНК?</strong><small>Нажми, чтобы перевернуть</small><span class="tap-hint"><svg viewBox="0 0 24 24"><path d="M8 11V5a2 2 0 0 1 4 0v5-2a2 2 0 0 1 4 0v2-1a2 2 0 0 1 4 0v6a6 6 0 0 1-6 6h-2a6 6 0 0 1-4-2l-4-4a2 2 0 0 1 3-3l3 2"/></svg> Перевернуть</span></span><span class="face face-back"><span class="face-label">Ответ</span><strong>Ядро</strong><small>Короткий световой акцент на повороте</small></span></span>
+        </button>
+        <div class="action-note"><i></i><span>Более энергичный, но всё ещё короткий и ненавязчивый отклик.</span></div>
+      </article>
+      <article class="option" id="page-turn">
+        <div class="option-head"><div><h2>Переворот страницы</h2><p>Поворот идёт от левого края, как у листа небольшой книги.</p></div><span class="number">03</span></div>
+        <button class="flip-card choice-page" type="button" aria-pressed="false" aria-label="Показать ответ: переворот страницы">
+          <span class="flip-inner"><span class="face face-front"><span class="face-label">Вопрос</span><strong>Как называется раздел биологии о клетках?</strong><small>Нажми, чтобы перевернуть</small><span class="tap-hint"><svg viewBox="0 0 24 24"><path d="M8 11V5a2 2 0 0 1 4 0v5-2a2 2 0 0 1 4 0v2-1a2 2 0 0 1 4 0v6a6 6 0 0 1-6 6h-2a6 6 0 0 1-4-2l-4-4a2 2 0 0 1 3-3l3 2"/></svg> Перевернуть</span></span><span class="face face-back"><span class="face-label">Ответ</span><strong>Цитология</strong><small>Эффект книжной страницы</small></span></span>
+        </button>
+        <div class="action-note"><i></i><span>Самый выразительный и чуть более «книжный» вариант.</span></div>
+      </article>
+    </section>
+    <p class="foot">Это отдельный интерактивный референс; анимация карточек Memora не меняется.</p>
+  </main>
+  <script>
+    const cards=[...document.querySelectorAll('.flip-card')];
+    cards.forEach(card=>card.addEventListener('click',()=>{const flipped=card.classList.toggle('is-flipped');card.setAttribute('aria-pressed',String(flipped));}));
+    document.getElementById('resetAll').addEventListener('click',()=>cards.forEach(card=>{card.classList.remove('is-flipped');card.setAttribute('aria-pressed','false');}));
+  </script>
+</body>
+</html>
+
