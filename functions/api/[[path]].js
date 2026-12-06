@@ -12,7 +12,7 @@ async function identify(request) {
   if (!token) return null;
   try {
     const response = await fetch(`${SUPABASE_API}/api/account`, {
-      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(7000),
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) return null;
     return normalizeUser((await response.json()).user);
