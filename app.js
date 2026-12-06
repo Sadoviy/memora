@@ -349,7 +349,7 @@ function renderWorkshopLists(role='student'){
  $$('[data-download-structure]').forEach(button=>button.onclick=()=>downloadPublicStructure(button.dataset.downloadStructure));
  $$('[data-install-structure]').forEach(button=>button.onclick=()=>installPublicStructure(button.dataset.installStructure));
  $('#workshopPublicList').innerHTML=publicBucketMarkup(role);bindPublicActions($('#workshopPublicList'));
- $('[data-refresh-catalog]').forEach(button=>button.onclick=()=>loadWorkshopCatalog(role));
+ $$('[data-refresh-catalog]').forEach(button=>button.onclick=()=>loadWorkshopCatalog(role));
  if(canPublishToRole(role)&&!$('#workshopAddPublish')){
   const add=document.createElement('button');add.type='button';add.className='icon-btn add-publication-icon';add.id='workshopAddPublish';add.textContent='+';add.title='Добавить набор для публикации';add.setAttribute('aria-label','Добавить набор для публикации');$('#workshopPublicList').closest('.panel').querySelector('.section-title').append(add);add.onclick=()=>startPublishFlow(role);
  }
