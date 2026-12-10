@@ -81,18 +81,33 @@
       shell.insertBefore(minus, input); input.after(plus); shell.append(frame);
       input.classList.add('edition-stepper-input');
 
+      let currentAnimation = null;
       const format = value => String(value ?? '').trim();
+      const clearReadoutMotion = () => {
+        if (currentAnimation) cancelAnimationFrame(currentAnimation);
+        currentAnimation = null;
+        outgoing.style.transform = incoming.style.transform = '';
+        outgoing.style.opacity = incoming.style.opacity = '';
+        frame.style.translate = '';
+        outgoing.textContent = '';
+      };
       const setReadout = value => {
         const text = format(value);
         frame.hidden = !text || document.activeElement === input;
         outgoing.textContent = ''; incoming.textContent = text;
       };
       setReadout(input.value);
-      input.addEventListener('focus', () => { frame.hidden = true; shell.classList.add('is-editing'); });
+      input.addEventListener('focus', () => {
+        clearReadoutMotion();
+        frame.hidden = true;
+        shell.classList.add('is-editing');
+      });
       input.addEventListener('input', () => { frame.hidden = true; });
-      input.addEventListener('blur', () => { shell.classList.remove('is-editing'); setReadout(input.value); });
-
-      let currentAnimation = null;
+      input.addEventListener('blur', () => {
+        shell.classList.remove('is-editing');
+        clearReadoutMotion();
+        setReadout(input.value);
+      });
       const updateLimitState = () => {
         const min = input.min === '' ? -Infinity : Number(input.min);
         const max = input.max === '' ? Infinity : Number(input.max);
@@ -101,12 +116,14 @@
         plus.classList.toggle('is-limit', value >= max);
       };
       function roll(from, to, direction) {
-        if (currentAnimation) cancelAnimationFrame(currentAnimation);
-        const start = format(from), finish = format(to);
+        clearReadoutMotion();
+        const finish = format(to);
         if (reduceNumberMotion.matches || document.body.classList.contains('motion-off')) {
           outgoing.textContent = ''; incoming.textContent = finish; frame.hidden = false; return;
         }
-        outgoing.textContent = start; incoming.textContent = finish; frame.hidden = false;
+        // Animate a single visible value; overlapping old and new counts doubled multi-digit values.
+        outgoing.textContent = ''; incoming.textContent = finish; frame.hidden = false;
+        incoming.style.transform = `translateY(${direction * 100}%)`; incoming.style.opacity = '0';
         shell.dataset.rollDirection = direction > 0 ? 'up' : 'down';
         const stiffness = 260, damping = 24;
         let x = 1, velocity = 0, last = 0;
@@ -116,12 +133,9 @@
           x += velocity * dt;
           incoming.style.transform = `translateY(${(direction * x * 100).toFixed(2)}%)`;
           incoming.style.opacity = String(Math.max(0, Math.min(1, 1 - Math.abs(x))));
-          outgoing.style.transform = `translateY(${((x - 1) * direction * 100).toFixed(2)}%)`;
-          outgoing.style.opacity = String(Math.max(0, Math.min(1, x)));
           if (Math.abs(x) < .003 && Math.abs(velocity) < .03) {
             incoming.style.transform = 'translateY(0)'; incoming.style.opacity = '1';
-            outgoing.style.transform = 'translateY(0)'; outgoing.style.opacity = '0';
-            outgoing.textContent = ''; currentAnimation = null; return;
+            currentAnimation = null; return;
           }
           currentAnimation = requestAnimationFrame(tick);
         };
@@ -146,6 +160,8 @@
         requestAnimationFrame(tick);
       }
       function step(direction) {
+        if (document.activeElement === input) input.blur();
+        shell.classList.remove('is-editing');
         const stepSize = Number(input.step) > 0 ? Number(input.step) : 1;
         const min = input.min === '' ? -Infinity : Number(input.min);
         const max = input.max === '' ? Infinity : Number(input.max);
