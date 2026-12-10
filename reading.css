@@ -906,13 +906,13 @@ html[data-design="reading"] #design-app .edition-stepper-input {
   position: relative; z-index: 1; flex: 1 1 42px; width: 0; min-width: 42px;
   height: 36px; margin: 0 !important; padding: 0 5px !important;
   border: 0 !important; border-radius: 7px !important; outline: 0 !important;
-  background: transparent !important; color: transparent !important;
+  background: transparent !important; color: transparent !important; -webkit-text-fill-color: transparent !important;
   caret-color: var(--accent) !important; text-align: center; font-variant-numeric: tabular-nums;
   box-shadow: none !important; appearance: textfield; -moz-appearance: textfield;
 }
 html[data-design="reading"] #design-app .edition-stepper-input::-webkit-inner-spin-button,
 html[data-design="reading"] #design-app .edition-stepper-input::-webkit-outer-spin-button { appearance: none; margin: 0; }
-html[data-design="reading"] #design-app .edition-stepper.is-editing .edition-stepper-input { color: var(--text) !important; }
+html[data-design="reading"] #design-app .edition-stepper.is-editing .edition-stepper-input { color: var(--text) !important; -webkit-text-fill-color: currentColor !important; }
 html[data-design="reading"] #design-app .edition-stepper-readout {
   position: absolute; z-index: 2; inset-block: 0; left: 48px; right: 48px;
   display: grid; place-items: center; overflow: hidden; pointer-events: none;
