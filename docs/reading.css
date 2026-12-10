@@ -930,3 +930,41 @@ html[data-design="reading"] #design-app .question-stepper.edition-stepper { over
   html[data-design="reading"] #design-app .edition-stepper-button { transition: none !important; }
 }
 
+
+
+/* Keep workshop row actions on the same grid so they line up across titles. */
+html[data-design="reading"] #design-app .workshop-row {
+  align-items: center;
+  flex-wrap: nowrap;
+}
+html[data-design="reading"] #design-app .workshop-row > div:first-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+html[data-design="reading"] #design-app .workshop-row > .toolbar {
+  display: grid;
+  flex: 0 0 224px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 224px;
+  gap: 8px;
+  align-items: stretch;
+}
+html[data-design="reading"] #design-app .workshop-row > .toolbar > .button {
+  width: 100%;
+  min-width: 0;
+  flex: none;
+}
+html[data-design="reading"] #design-app .workshop-row > .toolbar > :nth-child(3) {
+  grid-column: 1 / -1;
+}
+@media (max-width: 780px) {
+  html[data-design="reading"] #design-app .workshop-row {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+  html[data-design="reading"] #design-app .workshop-row > .toolbar {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+}
