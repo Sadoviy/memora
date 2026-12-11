@@ -988,3 +988,8 @@ html[data-design="reading"]:not([data-appearance="dark"]) #design-app .session-m
 html[data-design="reading"]:not([data-appearance="dark"]) #design-app .edition-scramble[data-glyph]{color:transparent!important;-webkit-text-fill-color:transparent!important}
 html[data-design="reading"]:not([data-appearance="dark"]) #design-app .edition-scramble[data-glyph]::after{color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
 html[data-design="reading"]:not([data-appearance="dark"]) #design-app .edition-scramble:not([data-glyph]){color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
+
+html:not([data-appearance="dark"]) #design-app .flashcard .edition-scramble[data-glyph]{color:transparent!important;-webkit-text-fill-color:transparent!important}
+html:not([data-appearance="dark"]) #design-app .flashcard .edition-scramble[data-glyph]::after{color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
+html:not([data-appearance="dark"]) #design-app .flashcard .edition-scramble:not([data-glyph]){color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
+html:not([data-appearance="dark"]) #design-app .flashcard .edition-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
