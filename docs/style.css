@@ -589,7 +589,9 @@ details[open]>.library-children,.library-children.is-open{animation:library-unfo
 .taxonomy-avatar-preview{display:grid;flex:0 0 30px;width:30px;height:30px;place-items:center;border:1px solid color-mix(in srgb,var(--accent) 48%,#373737);border-radius:9px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 17%,#151515),#101010);color:var(--accent)}
 .taxonomy-avatar-preview svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .taxonomy-avatar-picker .library-folder-chevron{margin-left:auto!important}.taxonomy-avatar-picker[open] .library-folder-chevron{transform:rotate(90deg)}
-.taxonomy-avatar-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:45;display:grid;grid-template-columns:repeat(4,minmax(45px,1fr));gap:5px;width:min(254px,75vw);padding:7px;border:1px solid color-mix(in srgb,var(--accent) 52%,#353535);border-radius:12px;background:#151515;box-shadow:0 14px 35px #000b,0 0 15px color-mix(in srgb,var(--accent) 13%,transparent);animation:collection-menu-open .18s ease both}
+.taxonomy-avatar-menu{position:absolute;top:calc(100% + 6px);left:0;right:auto;z-index:45;display:grid;grid-template-columns:repeat(4,minmax(45px,1fr));gap:5px;width:min(254px,75vw);padding:7px;border:1px solid color-mix(in srgb,var(--accent) 52%,#353535);border-radius:12px;background:#151515;box-shadow:0 14px 35px #000b,0 0 15px color-mix(in srgb,var(--accent) 13%,transparent);animation:collection-menu-open .18s ease both}
+.taxonomy-avatar-menu[popover]{position:fixed;inset:auto;margin:0;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain}
+.taxonomy-avatar-menu.is-floating:not([popover]){position:fixed;inset:auto;right:auto;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain}
 .taxonomy-avatar-option{display:grid;min-height:52px;place-items:center;gap:2px;padding:5px 3px;border:1px solid #303030;border-radius:9px;background:#111;color:#b9b9c3;transition:transform .18s,border-color .18s,background .18s}
 .taxonomy-avatar-option:hover,.taxonomy-avatar-option.selected{transform:translateY(-1px);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,#111);color:var(--accent)}
 .taxonomy-avatar-option>svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -809,6 +811,11 @@ main .workshop-actions>.button{display:flex!important;flex:0 0 auto!important;wi
   .workshop-actions .button.primary:not(.workshop-export),
   .workshop-actions .workshop-export{width:100%;min-height:44px;padding:10px 8px}
 }
-.folder-edit-fields{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:end;margin:16px 0}.folder-edit-fields>.field{min-width:0;margin:0}.folder-edit-avatar{min-width:0}.folder-edit-avatar>summary{min-height:44px}.folder-edit-avatar .taxonomy-avatar-menu{max-height:230px;overflow:auto}@media(max-width:420px){.folder-edit-fields{grid-template-columns:minmax(0,1fr) 96px;gap:8px}.folder-edit-avatar>summary{gap:4px;padding:4px;font-size:9px}}
+.folder-edit-fields{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:end;margin:16px 0}.folder-edit-fields>.field{min-width:0;margin:0}.folder-edit-avatar{min-width:0}.folder-edit-avatar>summary{min-height:44px}#design-app #modal .folder-edit-avatar .taxonomy-avatar-menu{grid-template-columns:repeat(8,minmax(0,1fr))!important;max-height:none!important;overflow:visible!important}.folder-edit-avatar .taxonomy-avatar-option{min-width:0;min-height:54px;padding:4px 2px}.folder-edit-avatar .taxonomy-avatar-option>small{max-width:100%;font-size:clamp(6px,1.8vw,8px);line-height:1.05;text-align:center;overflow-wrap:anywhere}@media(max-width:420px){.folder-edit-fields{grid-template-columns:minmax(0,1fr) 96px;gap:8px}.folder-edit-avatar>summary{gap:4px;padding:4px;font-size:9px}}
 
 #editLibraryFolder>.toolbar{margin-top:22px}
+
+/* Keep the builder tabs in their own rounded group, clear of the editor panel. */
+.builder-tabs{width:100%;max-width:100%;border-radius:15px!important;margin:0 0 10px!important;overflow:hidden}
+.builder-editor-panel{border-radius:16px!important}
+.library-postsets-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:12px 0 4px}
