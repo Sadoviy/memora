@@ -809,3 +809,4 @@ main .workshop-actions>.button{display:flex!important;flex:0 0 auto!important;wi
   .workshop-actions .button.primary:not(.workshop-export),
   .workshop-actions .workshop-export{width:100%;min-height:44px;padding:10px 8px}
 }
+.folder-edit-fields{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:end;margin:16px 0}.folder-edit-fields>.field{min-width:0;margin:0}.folder-edit-avatar{min-width:0}.folder-edit-avatar>summary{min-height:44px}.folder-edit-avatar .taxonomy-avatar-menu{max-height:230px;overflow:auto}@media(max-width:420px){.folder-edit-fields{grid-template-columns:minmax(0,1fr) 96px;gap:8px}.folder-edit-avatar>summary{gap:4px;padding:4px;font-size:9px}}
