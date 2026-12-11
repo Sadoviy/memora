@@ -1,0 +1,258 @@
+(() => {
+  const root = document.createElement('div');
+  root.id = 'siteTourLayer';
+  root.className = 'site-tour-layer';
+  root.hidden = true;
+  root.innerHTML = `
+    <div class="site-tour-ring" aria-hidden="true"><div class="site-tour-outline"></div></div>
+    <section class="site-tour-card" role="dialog" aria-modal="true" aria-labelledby="siteTourTitle" aria-describedby="siteTourText"></section>`;
+  document.body.append(root);
+  const card = root.querySelector('.site-tour-card');
+  const ring = root.querySelector('.site-tour-ring');
+  const tourSteps = [
+    { page: 'home', target: '.recent-section', title: 'Продолжай с того места, где остановился', text: 'На главной собраны три набора, с которыми ты занимался чаще всего за последние дни. Открой нужный и продолжи в выбранном режиме.' },
+    { page: 'library', target: '.library-browser', title: '«Мои наборы» — это библиотека', text: 'Материалы разложены по папкам: класс → предмет → тема → подтема. Стрелки раскрывают уровень, а сами наборы карточек лежат внутри подтем.' },
+    { page: 'library', target: '#sessionBuilder', title: 'Собери одно занятие из разных тем', text: 'Отметь нужные наборы или отдельные карточки, а затем запусти общее занятие в режиме карточек, заучивания или теста.' },
+    { page: 'study', target: '.tabs', title: 'Выбирай удобный способ повторения', text: 'В наборе можно листать карточки, тренировать ответы в режиме заучивания или проверить себя тестом. Переключение между режимами не меняет сами карточки.' },
+    { page: 'builder', target: '.builder-tabs', title: 'Создавай и настраивай свои наборы', text: 'В конструкторе добавляются вопросы и ответы, выбирается предмет, меняется оформление и задаются правила теста и заучивания.' },
+    { page: 'workshop', target: '.page-top', title: 'Мастерские помогают делиться материалами', text: 'В общих мастерских можно открыть или скачать опубликованные наборы и структуры. Установленная структура появится в «Моих наборах» вместе со вложенными материалами.' },
+    { page: 'home', target: '#accountButton', title: 'Настрой интерфейс и аватар', text: 'Нажми на аватар и имя внизу боковой панели. На телефоне открой нижний остров аккаунта, затем выбери «Настройки».', points: ['Аватар: блок «Кастомизация» → «Аватар».', 'Цвет: раздел «Цвет интерфейса» — выбери готовую палитру или задай свой цвет.'] }
+  ];
+  let stepIndex = -1;
+  let originPage = 'home';
+  let currentTarget = null;
+  let positioningToken = 0;
+  let isTransitioning = false;
+  let repositionFrame = 0;
+  let trackingFrame = 0;
+  let highlightAnimation;
+  let cardAnimation;
+
+  const esc = value => String(value).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+  const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const waitFrames = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const q = selector => [...document.querySelectorAll(selector)].find(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+  const spotlightRect = target => {
+    if (!target.matches('.builder-tabs')) return target.getBoundingClientRect();
+    const buttons = [...target.querySelectorAll('button')].filter(button => button.getClientRects().length);
+    if (!buttons.length) return target.getBoundingClientRect();
+    const rects = buttons.map(button => button.getBoundingClientRect());
+    return {
+      left: Math.min(...rects.map(rect => rect.left)),
+      top: Math.min(...rects.map(rect => rect.top)),
+      right: Math.max(...rects.map(rect => rect.right)),
+      bottom: Math.max(...rects.map(rect => rect.bottom)),
+      width: Math.max(...rects.map(rect => rect.right)) - Math.min(...rects.map(rect => rect.left)),
+      height: Math.max(...rects.map(rect => rect.bottom)) - Math.min(...rects.map(rect => rect.top))
+    };
+  };
+
+  function positionSpotlight(rect = null) {
+    const width = innerWidth, height = innerHeight;
+    const pad = 4;
+    ring.hidden = !rect || rect.right + pad <= 0 || rect.bottom + pad <= 0 ||
+      rect.left - pad >= width || rect.top - pad >= height;
+    root.classList.toggle('is-dimmed', ring.hidden);
+    if (ring.hidden) return;
+    const left = rect.left - pad, top = rect.top - pad;
+    const right = rect.right + pad, bottom = rect.bottom + pad;
+    const targetStyle = getComputedStyle(currentTarget);
+    const radius = (property, size) => {
+      const value = targetStyle[property].split(' ')[0];
+      const pixels = (parseFloat(value) || 0) * (value.endsWith('%') ? size / 100 : 1);
+      return Math.min(pixels + pad, (bottom - top) / 2, (right - left) / 2);
+    };
+    const [topLeft, topRight, bottomRight, bottomLeft] = [
+      'borderTopLeftRadius', 'borderTopRightRadius',
+      'borderBottomRightRadius', 'borderBottomLeftRadius'
+    ].map(property => radius(property, rect.width));
+    const nextStyle = `left:${left.toFixed(2)}px;top:${top.toFixed(2)}px;width:${(right-left).toFixed(2)}px;height:${(bottom-top).toFixed(2)}px;border-radius:${topLeft.toFixed(2)}px ${topRight.toFixed(2)}px ${bottomRight.toFixed(2)}px ${bottomLeft.toFixed(2)}px`;
+    if (ring.style.cssText !== nextStyle) ring.style.cssText = nextStyle;
+  }
+
+  function placeCard(rect = null) {
+    const width = Math.min(376, innerWidth - 24);
+    card.style.width = `${width}px`;
+    card.style.maxHeight = `${Math.max(180, innerHeight - 24)}px`;
+    card.style.overflowY = 'auto';
+    const measured = card.getBoundingClientRect();
+    if (!rect) {
+      card.style.left = `${Math.max(12,(innerWidth-width)/2)}px`;
+      card.style.top = `${Math.max(12,(innerHeight-measured.height)/2)}px`;
+      return;
+    }
+    const gap = 16;
+    const below = innerHeight - rect.bottom - gap;
+    const above = rect.top - gap;
+    let top = below >= Math.min(measured.height, 230) ? rect.bottom + gap : above >= Math.min(measured.height, 230) ? rect.top - measured.height - gap : Math.max(12, Math.min(innerHeight - measured.height - 12, rect.bottom + gap));
+    top = Math.max(12, Math.min(innerHeight - measured.height - 12, top));
+    const x = Math.max(12, Math.min(innerWidth - width - 12, rect.left + rect.width/2 - width/2));
+    card.style.left = `${x}px`;
+    card.style.top = `${top}px`;
+  }
+
+  function renderIntro() {
+    root.hidden = false;
+    currentTarget?.classList.remove('site-tour-target');
+    currentTarget = null;
+    positionSpotlight();
+    card.className = 'site-tour-card is-intro';
+    card.innerHTML = `<span class="site-tour-kicker">КОРОТКАЯ ЭКСКУРСИЯ</span><h2 id="siteTourTitle">Покажу, что помогает учиться удобнее</h2><p id="siteTourText">Пройдём по главным функциям по шагам. На каждом можно остановиться и спокойно прочитать подсказку. Нажимай «Дальше», когда будешь готов; экскурсию можно закрыть в любой момент.</p><div class="site-tour-intro-actions"><button type="button" class="button" data-tour-close>Позже</button><button type="button" class="button primary" data-tour-next>Начать экскурсию <span aria-hidden="true">→</span></button></div>`;
+    placeCard();
+    animateStep();
+    card.querySelector('[data-tour-next]').focus({ preventScroll: true });
+  }
+
+  async function enterStep(stepNo) {
+    if (isTransitioning) return;
+    if (stepNo >= tourSteps.length) { finish(); return; }
+    isTransitioning = true;
+    const token = ++positioningToken;
+    stepIndex = stepNo;
+    const step = tourSteps[stepNo];
+    if (step.page === 'study') {
+      const sample = state.sets.find(set => Array.isArray(set.cards) && set.cards.length) || state.sets[0];
+      if (sample) { activeId = sample.id; page = 'study'; mode = 'cards'; index = 0; session = null; applyTheme(sample); render(); }
+    } else if (step.page === 'builder') {
+      const sample = state.sets.find(set => Array.isArray(set.cards) && set.cards.length) || state.sets[0];
+      openBuilder(sample?.id);
+    } else if (typeof go === 'function' && page !== step.page) {
+      go(step.page);
+    }
+    await waitFrames();
+    let stepText = step.text;
+    let target;
+    if (stepNo === tourSteps.length - 1) {
+      target = q('#mobileAccountSettings');
+      if (target) {
+        stepText = 'На телефоне нажми шестерёнку справа на нижнем острове аккаунта, чтобы открыть настройки.';
+      } else {
+        const accountButton = q('#accountButton');
+        if (accountButton?.getAttribute('aria-expanded') !== 'true') accountButton?.click();
+        await waitFrames();
+        target = q('#menuSettings') || accountButton;
+        stepText = 'На компьютере открой меню по аватару и имени внизу панели, затем нажми «Настройки».';
+      }
+    } else {
+      target = q(step.target);
+    }
+    if (!target && step.page === 'library') target = q('#main');
+    if (!target) target = q('main') || document.body;
+    target.scrollIntoView({ block: 'center', behavior: 'instant' });
+    await waitFrames();
+    const stickyHeader = q('.shell > header');
+    const headerBottom = stickyHeader && getComputedStyle(stickyHeader).position === 'sticky'
+      ? stickyHeader.getBoundingClientRect().bottom : 0;
+    const targetTop = target.getBoundingClientRect().top;
+    const clearTop = Math.max(12, headerBottom + 12);
+    if (targetTop < clearTop) {
+      window.scrollBy(0, targetTop - clearTop);
+      await waitFrames();
+    }
+    await waitFrames();
+    if (token !== positioningToken || root.hidden) { isTransitioning = false; return; }
+    currentTarget?.classList.remove('site-tour-target');
+    currentTarget = target;
+    currentTarget.classList.add('site-tour-target');
+    root.hidden = false;
+    const progress = `<div class="site-tour-progress" aria-label="Шаг ${stepNo+1} из ${tourSteps.length}">${tourSteps.map((_,i)=>`<i class="${i<stepNo?'done':''} ${i===stepNo?'current':''}"></i>`).join('')}</div>`;
+    card.className = 'site-tour-card';
+    const points = step.points?.length ? `<ul class="site-tour-points">${step.points.map(point=>`<li>${esc(point)}</li>`).join('')}</ul>` : '';
+    card.innerHTML = `<div class="site-tour-card-top"><span class="site-tour-kicker">ЭКСКУРСИЯ ПО MEMORA · ШАГ ${stepNo+1} ИЗ ${tourSteps.length}</span><button type="button" class="site-tour-close" data-tour-close aria-label="Завершить экскурсию">×</button></div>${progress}<h2 id="siteTourTitle">${esc(step.title)}</h2><p id="siteTourText">${esc(stepText)}</p>${points}<div class="site-tour-actions">${stepNo>0?'<button type="button" class="button" data-tour-back>Назад</button>':''}<button type="button" class="button primary" data-tour-next>${stepNo===tourSteps.length-1?'Завершить':'Дальше'} <span aria-hidden="true">${stepNo===tourSteps.length-1?'✓':'→'}</span></button></div><button type="button" class="site-tour-skip" data-tour-close>Закончить экскурсию</button>`;
+    const rect = spotlightRect(target);
+    positionSpotlight(rect);
+    placeCard(rect);
+    animateStep();
+    isTransitioning = false;
+    card.querySelector('[data-tour-next]')?.focus({ preventScroll: true });
+    if (!trackingFrame) trackingFrame = requestAnimationFrame(trackSpotlight);
+  }
+
+  function animateStep() {
+    highlightAnimation?.cancel();
+    cardAnimation?.cancel();
+    if (reduceMotion()) return;
+    const timing = { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' };
+    if (!ring.hidden) highlightAnimation = ring.firstElementChild.animate(
+      { opacity: [.15, 1] }, timing
+    );
+    cardAnimation = card.animate({ opacity: [0, 1], transform: ['translateY(8px)', 'none'] }, timing);
+  }
+
+  function trackSpotlight() {
+    trackingFrame = 0;
+    if (root.hidden || !currentTarget) return;
+    const rect = spotlightRect(currentTarget);
+    const ringRect = ring.getBoundingClientRect();
+    const pad = 4;
+    const expected = { left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 };
+    if (Math.max(
+      Math.abs(ringRect.left - expected.left),
+      Math.abs(ringRect.top - expected.top),
+      Math.abs(ringRect.width - expected.width),
+      Math.abs(ringRect.height - expected.height)
+    ) > .5) {
+      positionSpotlight(rect);
+      placeCard(rect);
+    }
+    trackingFrame = requestAnimationFrame(trackSpotlight);
+  }
+
+  function start() {
+    if (document.querySelector('#modal[open]')) return;
+    originPage = typeof page === 'string' ? page : 'home';
+    if (originPage !== 'home' && typeof go === 'function') go('home');
+    stepIndex = -1;
+    renderIntro();
+  }
+  function finish() {
+    positioningToken++;
+    isTransitioning = false;
+    if (repositionFrame) cancelAnimationFrame(repositionFrame);
+    repositionFrame = 0;
+    if (trackingFrame) cancelAnimationFrame(trackingFrame);
+    trackingFrame = 0;
+    highlightAnimation?.cancel();
+    cardAnimation?.cancel();
+    currentTarget?.classList.remove('site-tour-target');
+    currentTarget = null;
+    root.hidden = true;
+    if (typeof draft !== 'undefined') draft = null;
+    if (typeof go === 'function' && page !== originPage) go(originPage || 'home');
+  }
+
+  root.addEventListener('click', event => {
+    const close = event.target.closest('[data-tour-close]');
+    if (close) { event.preventDefault(); finish(); return; }
+    if (event.target.closest('[data-tour-back]')) { event.preventDefault(); if (!isTransitioning) enterStep(Math.max(0, stepIndex - 1)); return; }
+    if (event.target.closest('[data-tour-next]')) { event.preventDefault(); if (!isTransitioning) enterStep(stepIndex + 1); return; }
+    event.preventDefault();
+    event.stopPropagation();
+  });
+  document.addEventListener('click', event => {
+    if (!root.hidden && !card.contains(event.target)) { event.preventDefault(); event.stopPropagation(); return; }
+    if (!event.target.closest('#startSiteTour')) return;
+    event.preventDefault();
+    start();
+  });
+  document.addEventListener('keydown', event => {
+    if (root.hidden) return;
+    if (event.key === 'Escape') { event.preventDefault(); finish(); }
+    if (event.key === 'Tab') { const controls=[...card.querySelectorAll('button:not([disabled])')]; if(!controls.length)return; const first=controls[0],last=controls.at(-1); if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();} else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();} }
+    if (!isTransitioning && event.key === 'ArrowRight' && stepIndex >= 0) enterStep(stepIndex + 1);
+    if (!isTransitioning && event.key === 'ArrowLeft' && stepIndex > 0) enterStep(stepIndex - 1);
+  });
+  const reposition = () => {
+    if (root.hidden || !currentTarget || isTransitioning || repositionFrame) return;
+    repositionFrame = requestAnimationFrame(() => {
+      repositionFrame = 0;
+      if (root.hidden || !currentTarget || isTransitioning) return;
+      const rect = spotlightRect(currentTarget);
+      positionSpotlight(rect);
+      placeCard(rect);
+    });
+  };
+  window.addEventListener('resize', reposition);
+  window.addEventListener('scroll', reposition, {passive:true});
+})();
+
