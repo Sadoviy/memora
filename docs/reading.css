@@ -978,3 +978,13 @@ html[data-design="reading"]:not([data-appearance="dark"]) #design-app .edition-s
 html[data-design="reading"]:not([data-appearance="dark"]) #design-app .edition-stepper-button svg{stroke:var(--text)!important}
 html[data-design="reading"]:not([data-appearance="dark"]) #design-app .edition-scramble[data-glyph]::after{color:var(--text)!important}
 html[data-design="reading"]:not([data-appearance="dark"]) #design-app #mobileNavToggle .ellipsis-dots i{background:var(--text)!important;box-shadow:none!important}
+
+html[data-design="reading"]:not([data-appearance="dark"]) #design-app .session-checkbox{background:var(--surface)!important;border-color:var(--line)!important}
+html[data-design="reading"]:not([data-appearance="dark"]) #design-app .session-check-row>input:checked+.session-checkbox{background:var(--accent)!important;border-color:var(--accent)!important}
+html[data-design="reading"]:not([data-appearance="dark"]) #design-app .session-check-row>input:checked+.session-checkbox::after{border-color:#171713!important}
+html[data-design="reading"]:not([data-appearance="dark"]) #design-app .session-check-row>input:indeterminate+.session-checkbox{background:color-mix(in srgb,var(--accent) 18%,var(--surface))!important;border-color:var(--accent)!important}
+html[data-design="reading"]:not([data-appearance="dark"]) #design-app .session-mode-icon{background:var(--surface)!important;border-color:var(--line)!important;color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
+html[data-design="reading"]:not([data-appearance="dark"]) #design-app .session-mode-option.active .session-mode-icon{background:color-mix(in srgb,var(--accent) 16%,var(--surface))!important;border-color:var(--accent)!important}
+html[data-design="reading"]:not([data-appearance="dark"]) #design-app .edition-scramble[data-glyph]{color:transparent!important;-webkit-text-fill-color:transparent!important}
+html[data-design="reading"]:not([data-appearance="dark"]) #design-app .edition-scramble[data-glyph]::after{color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
+html[data-design="reading"]:not([data-appearance="dark"]) #design-app .edition-scramble:not([data-glyph]){color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
