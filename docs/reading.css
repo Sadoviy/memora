@@ -993,36 +993,3 @@ html:not([data-appearance="dark"]) #design-app .flashcard .edition-scramble[data
 html:not([data-appearance="dark"]) #design-app .flashcard .edition-scramble[data-glyph]::after{color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
 html:not([data-appearance="dark"]) #design-app .flashcard .edition-scramble:not([data-glyph]){color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
 html:not([data-appearance="dark"]) #design-app .flashcard .edition-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
-
-/* Guided site tour */
-.site-tour-layer[hidden]{display:none!important}
-.site-tour-layer{position:fixed;inset:0;z-index:100000;pointer-events:none;color:var(--text);font-family:var(--font)}
-.site-tour-layer{overflow:hidden;pointer-events:auto}
-.site-tour-layer.is-dimmed{background:rgba(4,4,6,.72)}
-.site-tour-ring{position:absolute;z-index:1;box-shadow:0 0 0 200vmax rgba(4,4,6,.72);pointer-events:none}
-.site-tour-outline{position:absolute;inset:0;border:2px solid var(--accent);border-radius:inherit;box-shadow:inset 0 0 10px color-mix(in srgb,var(--accent) 42%,transparent)}
-.site-tour-card{position:fixed;z-index:2;max-width:calc(100vw - 24px);padding:20px 20px 16px;border:1px solid color-mix(in srgb,var(--accent) 42%,var(--line));border-radius:calc(var(--corner,16px) + 5px);background:color-mix(in srgb,var(--surface) 97%,var(--accent));color:var(--text);box-shadow:0 18px 70px rgba(0,0,0,.48),0 0 0 1px rgba(0,0,0,.52);pointer-events:auto}
-.site-tour-card h2{margin:8px 0 8px;font-size:clamp(18px,4.4vw,23px);line-height:1.2;letter-spacing:-.02em;color:var(--text)}
-.site-tour-card p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
-.site-tour-points{display:grid;gap:8px;margin:12px 0 0;padding-left:19px;color:var(--text);font-size:13px;line-height:1.5}
-.site-tour-points li::marker{color:var(--accent)}
-.site-tour-kicker{display:block;color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.11em;line-height:1.35}
-.site-tour-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.site-tour-close{flex:0 0 30px;width:30px;height:30px;margin:-5px -5px 0 0;border:1px solid var(--line);border-radius:50%;background:var(--inset);color:var(--text);font-size:20px;line-height:1;display:grid;place-items:center;transition:transform 180ms ease,border-color 180ms ease,color 180ms ease}
-.site-tour-close:hover{transform:rotate(90deg);border-color:var(--accent);color:var(--accent)}
-.site-tour-progress{display:flex;gap:5px;margin:12px 0 15px}
-.site-tour-progress i{height:3px;flex:1;border-radius:99px;background:var(--line);transition:background 180ms ease,box-shadow 180ms ease}
-.site-tour-progress i.done{background:color-mix(in srgb,var(--accent) 62%,var(--line))}
-.site-tour-progress i.current{background:var(--accent);box-shadow:0 0 9px color-mix(in srgb,var(--accent) 48%,transparent)}
-.site-tour-actions,.site-tour-intro-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:18px}
-.site-tour-actions .button,.site-tour-intro-actions .button{min-height:40px}
-.site-tour-skip{display:block;margin:11px 0 0 auto;padding:3px 0;border:0;background:none;color:var(--muted);font-size:11px;cursor:pointer}
-.site-tour-skip:hover{color:var(--text)}
-.site-tour-card.is-intro{padding:26px;max-width:420px}
-.site-tour-card.is-intro h2{font-size:clamp(22px,5vw,28px);margin-top:11px}
-.site-tour-card.is-intro p{font-size:15px}
-.site-tour-intro-actions{justify-content:space-between;margin-top:22px}
-.page-top-actions{gap:9px}
-.tour-launch{border-color:color-mix(in srgb,var(--accent) 48%,var(--line));}
-.tour-launch>span{color:var(--accent)}
-@media(max-width:520px){.site-tour-card{padding:16px;border-radius:18px}.site-tour-card p{font-size:13px}.site-tour-card.is-intro{padding:20px}.site-tour-actions .button,.site-tour-intro-actions .button{padding-inline:13px}}
