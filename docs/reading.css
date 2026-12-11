@@ -973,3 +973,8 @@ html[data-design="reading"]:not([data-appearance="dark"]) .folder-edit-avatar>su
 html[data-design="reading"]:not([data-appearance="dark"]) .folder-edit-avatar .taxonomy-avatar-menu{background:var(--surface);color:var(--text);border-color:var(--line);box-shadow:0 12px 26px #35292422}
 html[data-design="reading"]:not([data-appearance="dark"]) .folder-edit-avatar .taxonomy-avatar-option{color:var(--text);background:var(--inset);border-color:var(--line)}
 html[data-design="reading"]:not([data-appearance="dark"]) .folder-edit-avatar .taxonomy-avatar-option:is(:hover,.selected){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+
+html[data-design="reading"]:not([data-appearance="dark"]) #design-app .edition-stepper-button{color:var(--text)!important;background:var(--surface)!important;border-color:var(--line)!important}
+html[data-design="reading"]:not([data-appearance="dark"]) #design-app .edition-stepper-button svg{stroke:var(--text)!important}
+html[data-design="reading"]:not([data-appearance="dark"]) #design-app .edition-scramble[data-glyph]::after{color:var(--text)!important}
+html[data-design="reading"]:not([data-appearance="dark"]) #design-app #mobileNavToggle .ellipsis-dots i{background:var(--text)!important;box-shadow:none!important}
