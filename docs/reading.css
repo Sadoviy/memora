@@ -968,3 +968,8 @@ html[data-design="reading"] #design-app .workshop-row > .toolbar > :nth-child(3)
     width: 100%;
   }
 }
+
+html[data-design="reading"]:not([data-appearance="dark"]) .folder-edit-avatar>summary{color:var(--text);background:var(--surface);border-color:var(--line)}
+html[data-design="reading"]:not([data-appearance="dark"]) .folder-edit-avatar .taxonomy-avatar-menu{background:var(--surface);color:var(--text);border-color:var(--line);box-shadow:0 12px 26px #35292422}
+html[data-design="reading"]:not([data-appearance="dark"]) .folder-edit-avatar .taxonomy-avatar-option{color:var(--text);background:var(--inset);border-color:var(--line)}
+html[data-design="reading"]:not([data-appearance="dark"]) .folder-edit-avatar .taxonomy-avatar-option:is(:hover,.selected){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
