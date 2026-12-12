@@ -1,0 +1,47 @@
+#design-app :is(#fieldHint,#toast,#lessonCalendar,#modal,.memora-select-menu,.account-menu){
+ background:var(--surface)!important;color:var(--text)!important;-webkit-text-fill-color:currentColor!important;
+ border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line))!important;
+ box-shadow:0 12px 32px #21150e22!important;
+}
+#design-app #fieldHint,#design-app #toast{
+ padding:10px 14px!important;border-radius:13px!important;font:500 14px/1.45 var(--font);overflow-wrap:anywhere;
+}
+#design-app #fieldHint{display:flex;align-items:center;gap:9px;margin:6px 0;flex-basis:100%;text-transform:none;letter-spacing:normal}
+#design-app #fieldHint::before{content:'!';display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;border:1px solid var(--accent);font-weight:700}
+#design-app [aria-invalid=true]{border-color:var(--accent)!important}
+#design-app #tutor :is(input,textarea)::placeholder{color:var(--subtle)!important;opacity:1;-webkit-text-fill-color:currentColor!important}
+#design-app #tutor :is(.field,input,textarea,.panel,.muted,.page-top p,#status,small),
+#design-app :is(#modalContent,.account-menu) :is(h2,h3,label,p,small,input,textarea),
+#design-app :is(.memora-select-trigger,.memora-select-trigger span,.memora-select-option,#chooseDate){
+ color:var(--text)!important;-webkit-text-fill-color:currentColor!important
+}
+#design-app :is(#chooseDate,.memora-select-trigger){width:100%;display:flex;align-items:center;justify-content:space-between;font:inherit;min-height:44px;background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:12px;padding:10px 12px}
+#chooseDate::after{content:'';width:16px;height:16px;border:1.6px solid var(--accent);border-radius:4px;background:linear-gradient(transparent 25%,var(--accent) 25% 35%,transparent 35%)}
+#design-app .memora-select:has([aria-expanded=true]){z-index:110}
+#design-app .memora-select-option{background:var(--surface)!important}
+#design-app .memora-select-option:is(:hover,:focus-visible,[aria-selected=true]),
+#design-app #lessonCalendar button:is(:hover,[aria-pressed=true],.apply),
+#design-app #tutor button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 16%,var(--surface))!important;border-color:var(--accent)!important;color:var(--text)!important}
+#design-app #lessonCalendar{width:min(370px,calc(100vw - 24px));max-height:92dvh;box-sizing:border-box;padding:0!important;margin:auto;border-radius:22px;overflow:auto}
+#lessonCalendar::backdrop{background:#17100d66;backdrop-filter:blur(3px)}
+#lessonCalendar form{padding:clamp(12px,4vw,22px);display:grid;gap:12px}
+#lessonCalendar :is(header,footer,.clockRow){display:flex;align-items:center;justify-content:space-between;gap:5px}
+#lessonCalendar strong{font:600 19px var(--heading);text-transform:capitalize}
+#lessonCalendar :is(.week,.days){display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+#lessonCalendar .week{font-size:13px;color:var(--subtle)}
+#design-app #lessonCalendar :is(button,input){background:transparent!important;color:var(--text)!important;-webkit-text-fill-color:currentColor!important;border:1px solid transparent!important;padding:0;min-width:0;min-height:38px;border-radius:11px;font:500 14px var(--font);font-variant-numeric:tabular-nums}
+#design-app #lessonCalendar button[aria-current]{text-decoration:underline;text-underline-offset:5px}
+#lessonCalendar button[data-step]{width:38px}
+#lessonCalendar button[data-step]::before{content:'';display:inline-block;width:9px;height:9px;border:solid var(--accent);border-width:2px 2px 0 0;transform:rotate(45deg);filter:drop-shadow(0 0 3px color-mix(in srgb,var(--accent) 30%,transparent))}
+#lessonCalendar button[data-step="-1"]::before{transform:rotate(-135deg)}
+#design-app #lessonCalendar footer button{padding:0 9px}
+#lessonCalendar .clockRow{border-block:1px solid var(--line);padding:12px 0;flex-wrap:wrap}
+#design-app #lessonCalendar input{width:64px;text-align:center;background:var(--inset)!important;border-color:var(--line)!important;font-size:16px}
+#lessonCalendar input:first-of-type{margin-left:auto}
+#design-app #lessonCalendar :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+html[data-design="reading"] #design-app #lessonCalendar :is(header,strong,.week,.week span,.clockRow,input,footer,button),
+html[data-design="reading"] #design-app :is(#fieldHint,#toast,#modalContent>p,#modalContent>h2,#tutor .memora-select-option,#tutor .memora-select-trigger span){
+ color:var(--text)!important;-webkit-text-fill-color:var(--text)!important
+}
+#design-app #lessonCalendar .clockRow input{width:58px!important;text-align:center;padding:6px!important}
+#design-app #lessonCalendar .clockRow #fieldHint{order:5}

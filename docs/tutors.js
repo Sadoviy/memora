@@ -1,0 +1,736 @@
+async function tutorPDF(file){
+ const lib=await import('./pdf.min.mjs')
+ lib.GlobalWorkerOptions.workerSrc='./pdf.worker.min.mjs'
+ return lib.getDocument({data:file instanceof ArrayBuffer?file:await file.arrayBuffer(),isEvalSupported:false}).promise
+}
+async function tutorScan(doc,n,width=1450){
+ const p=await doc.getPage(n), v=p.getViewport({scale:width/p.getViewport({scale:1}).width})
+ const canvas=document.createElement('canvas')
+ canvas.width=width;canvas.height=v.height
+ await p.render({canvasContext:canvas.getContext('2d'),viewport:v}).promise
+ return canvas
+}
+function isHomework(l){
+ return Boolean(l.kind==='homework'||l.hash||l.tasks.length||/· ДЗ$/.test(l.title))
+}
+const bookImports=new Map()
+function openBookDB(owner){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('memora-books:'+owner,1)
+  req.onupgradeneeded=()=>{
+   req.result.createObjectStore('entries')
+   req.result.createObjectStore('pdf')
+  }
+  req.onsuccess=()=>resolve(req.result)
+  req.onerror=()=>reject(req.error)
+ })
+}
+function bookRead(db,store,key){
+ return new Promise((resolve,reject)=>{
+  const table=db.transaction(store).objectStore(store)
+  const req=key?table.get(key):table.getAll()
+  req.onsuccess=()=>resolve(req.result)
+  req.onerror=()=>reject(req.error)
+ })
+}
+function saveBook(db,id,file,index){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(['entries','pdf'],'readwrite')
+  tx.oncomplete=resolve
+  tx.onabort=()=>reject(tx.error)
+  tx.objectStore('pdf').put(file.slice(0,file.size,'application/pdf'),id)
+  tx.objectStore('entries').put({id,name:file.name,grid:bookYears[id]?null:index},id)
+ })
+}
+function renderTutors(){
+ const homework=page==='homework'
+ const returnLabel=homework?'К домашним заданиям':'К занятиям'
+ const owner='memora-lessons:'+JSON.stringify(account?.username??null)
+ const lessons=JSON.parse(localStorage.getItem(owner)||'[]')
+ main.innerHTML='<section id="tutor"></section>'
+ const root=$('#tutor'), el=id=>root.querySelector('#'+id)
+ const btn=(id,label,primary=false)=>`<button type="button" class="button small ${primary?'primary':''}" id="${id}">${label}</button>`
+ const field=(title,id,attrs='')=>`<label class="field">${title}<input id="${id}" ${attrs}></label>`
+ const back=()=>{doc?.destroy();renderTutors()}
+ let doc,hash,grid,bookName
+ const cache=()=>caches.open(owner)
+ const path=id=>new URL('./books/'+id,location.href).href
+ async function readBook(store,id){
+  const db=await openBookDB(owner)
+  try{return await bookRead(db,store,id)}finally{db.close()}
+ }
+ async function loadBook(id){
+  const pdf=await readBook('pdf',id).catch(()=>null)
+  if(pdf)return pdf
+  const db=await cache(),url=path(id),meta=await db.match(url)
+  if(!meta)return
+  const count=Number(await meta.text()),parts=[]
+  if(!Number.isSafeInteger(count)||count<1)return
+  for(let i=0;i<count;i++){
+   const part=await db.match(url+'/'+i)
+   if(!part)return
+   parts.push(await part.blob())
+  }
+  return new Blob(parts)
+ }
+ async function legacyEntry(id){
+  const saved=await (await cache()).match(path(id)+'/index')
+  return saved?await saved.json():null
+ }
+ async function deleteBook(id){
+  if(window.caches){
+   const legacy=await cache(),url=path(id)
+   for(const request of await legacy.keys()){
+    if(request.url===url||request.url.startsWith(url+'/'))await legacy.delete(request)
+   }
+  }
+  const db=await openBookDB(owner)
+  try{
+   await new Promise((resolve,reject)=>{
+    const tx=db.transaction(['entries','pdf'],'readwrite')
+    tx.oncomplete=resolve
+    tx.onabort=()=>reject(tx.error)
+    tx.objectStore('entries').delete(id)
+    tx.objectStore('pdf').delete(id)
+   })
+  }finally{db.close()}
+ }
+ function save(){
+  try{localStorage.setItem(owner,JSON.stringify(lessons));tutorReminder();return true}
+  catch{toast('Не удалось сохранить занятие. Проверь свободное место.');return false}
+ }
+ function meeting(url){try{return new URL(url).protocol==='https:'?esc(url):''}catch{return ''}}
+ const pending=l=>l.tasks.filter(t=>t.ok===false)
+ const score=l=>l.tasks.filter(t=>t.ok).length
+ const done=l=>l.tasks.length?score(l)===l.tasks.length:l.finished
+ const missingText=(id,v,q)=>id===biology2024&&v===7&&q==='В12'
+ const missingNotice='В сборнике 2024 года у В12 варианта 7 нет условия. Это задание пропущено.'
+ const catalog=new Map()
+ async function prepareCourseWork(lesson){
+  const files=new Map(),output=[]
+  try{
+   for(const t of lesson.tasks){
+    const id=t.hash||lesson.hash,v=t.variant??lesson.variant
+    if(!id){output.push({q:t.q,a:t.a});continue}
+    if(!files.has(id)){
+     const file=await loadBook(id)
+     if(!file)throw Error('Загрузи исходный сборник')
+     const index=bookYears[id]?indexedBook(id):(await readBook('entries',id)||await legacyEntry(id))?.grid
+     if(!index)throw Error('Не найдена разметка сборника')
+     files.set(id,{pdf:await tutorPDF(file),index})
+    }
+    const {pdf,index}=files.get(id),group=index.variants[v-1]
+    const item=group?.find(x=>x.q===t.q)
+    if(!item?.a||missingText(id,v,t.q))throw Error('Нет условия или ключа для '+t.q)
+    const image=await taskScreenshot(pdf,id,group,item)
+    output.push({q:(t.bookName||lesson.bookName)+' · Вариант '+v+' · '+t.q,a:item.a,choices:item.choice?item.choices||5:0,image:image.toDataURL('image/jpeg',.9)})
+   }
+   return output
+  }finally{for(const {pdf} of files.values())pdf.destroy()}
+ }
+ function list(){
+  const visible=lessons.filter(l=>isHomework(l)===homework)
+  if(page==='notes'){
+   root.innerHTML='<div class="toolbar"></div>'
+   courseView(root,false,lessons.filter(isHomework),prepareCourseWork)
+   return
+  }
+  if(!homework){
+   root.innerHTML=`<div class="page-top"><div><h1>Репетиторы</h1><p>Планируй занятия и открывай материалы преподавателей.</p></div></div>
+   <div class="toolbar">${btn('newLesson','＋ Создать занятие',true)}${btn('materials','Мастерская преподавателей')}</div>`
+   el('newLesson').onclick=()=>editor()
+   el('materials').onclick=()=>navigate('teacher-workshop')
+   courseView(root,false,lessons.filter(isHomework),prepareCourseWork)
+   if(!visible.length&&!account)root.insertAdjacentHTML('beforeend','<section class="panel"><h2>Первое занятие</h2><p>Укажи тему, репетитора, дату и ссылку на встречу.</p></section>')
+   renderList(visible)
+   return
+  }
+  root.innerHTML=`<div class="page-top"><div><h1>Домашние задания</h1><p>Решай задания из сборников и повторяй темы с ошибками.</p></div></div>
+  <div class="toolbar homeworkActions">${btn('newLesson','＋ Создать задание',true)}
+  <div class="pdfPicker"><button type="button" class="button" id="book" aria-describedby="pdfHint"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg><span>Выбрать PDF</span></button>
+  <small id="pdfHint" class="muted">Выбери один или несколько сборников в «Файлах» или «Загрузках». Можно добавлять по одному.</small>
+  <progress id="pdfProgress" aria-label="Обработка сборников" hidden></progress>
+  <div id="imports" role="status"></div><div id="status" role="status"></div></div></div>
+  <input hidden type="file" id="file" multiple accept=".pdf,application/pdf">
+  <section id="books" class="panel"><h2>Мои сборники</h2><small>Сборники и прогресс сохраняются в этом браузере для текущего профиля.</small><button class="button primary" id="mix" hidden>Собрать домашнюю работу</button><p id="emptyBooks">Загружаю список…</p></section>`
+  el('newLesson').onclick=()=>editor()
+  el('book').onclick=()=>el('file').click()
+  if(!bookImports.has(owner))bookImports.set(owner,{busy:false,lines:[]})
+  const job=bookImports.get(owner)
+  function show(finished=false){
+   if(!root.isConnected||!el('books'))return
+   el('imports').textContent=job.lines.map((line,i)=>(i+1)+'/'+job.lines.length+' · '+line).join('\n')
+   el('book').querySelector('span').textContent=job.busy?'Добавить ещё PDF':'Выбрать PDF'
+   el('pdfProgress').hidden=!job.lines.length
+   el('books').querySelectorAll('.remove-book').forEach(button=>button.disabled=job.busy)
+   if(job.lines.length){
+    el('pdfProgress').max=job.lines.length
+    el('pdfProgress').value=job.value
+   }
+   if(finished&&!catalog.size)display()
+  }
+  function display(){
+   if(!root.isConnected||!el('books'))return
+   const books=el('books')
+   books.querySelectorAll('.book-row').forEach(row=>row.remove())
+   el('mix').hidden=!catalog.size
+   books.querySelector('h2').textContent='Мои сборники · '+catalog.size
+   el('emptyBooks').hidden=!!catalog.size
+   el('emptyBooks').textContent=job.busy?'Обрабатываю PDF…':'Загрузи PDF один раз, чтобы выбирать его здесь.'
+   for(const [id,{name,index}] of catalog){
+    const b=document.createElement('button')
+    b.className='button book-item'
+    b.textContent=name+' · Вариантов: '+index.variants.length
+    b.onclick=async()=>{
+     const status=el('status')
+     b.disabled=true
+     try{
+      status.textContent='Открываю сборник…'
+      const file=await loadBook(id)
+      if(!file)throw Error('Загрузи исходный PDF ещё раз')
+      const pdf=await tutorPDF(file)
+      if(!root.isConnected||!b.isConnected){pdf.destroy();return}
+      hash=id;bookName=name;doc=pdf;grid=index
+      editor(true)
+     }catch(err){status.textContent=err.message;b.disabled=false}
+    }
+    const row=document.createElement('div'),remove=document.createElement('button')
+    row.className='book-row'
+    remove.type='button'
+    remove.className='button small remove-book'
+    remove.disabled=job.busy
+    remove.textContent='Удалить'
+    remove.setAttribute('aria-label','Удалить сборник «'+name+'»')
+    remove.onclick=()=>{
+     const count=lessons.filter(l=>l.tasks.some(t=>(t.hash||l.hash)===id)).length
+     const warning=count?' Связанных домашних работ — '+count+'. Прогресс сохранится. Для решения понадобится снова загрузить этот PDF.':''
+     confirmAction('Удалить сборник?', '«'+name+'» исчезнет из библиотеки этого профиля. Исходный файл на устройстве останется.'+warning,async()=>{
+      b.disabled=remove.disabled=el('book').disabled=true
+      try{
+       await deleteBook(id)
+       catalog.delete(id)
+       job.lines=[]
+       display()
+       show()
+       toast('Сборник удалён')
+      }catch{toast('Не удалось удалить сборник. Обнови страницу и попробуй снова.')}
+      finally{
+       if(el('book'))el('book').disabled=false
+       b.disabled=remove.disabled=false
+      }
+     })
+     $('#confirmModal').textContent='Удалить сборник'
+    }
+    row.append(b,remove)
+    books.append(row)
+   }
+   if(catalog.size&&el('mix')){
+    el('mix').onclick=()=>editor(false,null,true)
+   }
+  }
+  async function library(){
+   let damaged=0
+   function add(id,entry){
+    const index=bookYears[id]?indexedBook(id):entry?.grid
+    if(!Array.isArray(index?.variants)||!index.variants.length||!index.variants.every(Array.isArray)){damaged++;return}
+    const name=entry?.name||lessons.find(l=>l.hash===id)?.bookName||(bookYears[id]?'Биология '+bookYears[id]:'Сборник '+id.slice(0,6))
+    catalog.set(id,{name,index})
+   }
+   try{for(const entry of await readBook('entries'))add(entry.id,entry)}
+   catch{if(el('status'))el('status').textContent='Хранилище PDF недоступно. Проверь настройки браузера.'}
+   try{
+    const db=await cache(),prefix=path('')
+    const urls=new Set((await db.keys()).map(r=>r.url))
+    for(const url of urls){
+     const id=url.slice(prefix.length)
+     if(!url.startsWith(prefix)||!/^[a-f0-9]{64}$/.test(id)||catalog.has(id))continue
+     try{
+      const count=Number(await (await db.match(url)).text())
+      if(!Number.isSafeInteger(count)||count<1)throw Error()
+      for(let i=0;i<count;i++)if(!urls.has(url+'/'+i))throw Error()
+      add(id,await legacyEntry(id))
+     }catch{damaged++}
+    }
+   }catch{toast('Не удалось прочитать старое хранилище сборников')}
+   if(damaged&&el('status'))el('status').textContent='Неполных сборников: '+damaged+'. Загрузи их PDF повторно.'
+   display()
+  }
+  function subscribe(){
+   job.notify=show
+   job.add=(id,entry)=>{catalog.set(id,entry);display()}
+  }
+  if(job.busy)subscribe()
+  show()
+  const ready=library().catch(()=>{if(el('emptyBooks'))el('emptyBooks').textContent='Не удалось открыть хранилище. Проверь настройки браузера и обнови страницу.'})
+  el('file').onchange=async e=>{
+   const files=Array.from(e.target.files)
+   e.target.value=''
+   if(!files.length)return
+   if(!job.busy){
+    job.files=[]
+    job.lines=[]
+    job.value=0
+   }
+   job.files.push(...files)
+   job.lines.push(...files.map(file=>file.name+' — В очереди'))
+   if(job.busy){job.notify();return}
+   subscribe()
+   job.busy=true
+   el('status').textContent=''
+   show()
+   await ready
+   for(const [i,file] of job.files.entries()){
+    const progress=(message,fraction=1)=>{
+     job.value=i+fraction
+     job.lines[i]=file.name+' — '+message
+     job.notify()
+    }
+    let pdf
+    try{
+     progress('Проверяю файл…',0)
+     if(!crypto.subtle)throw Error('Для загрузки открой сайт через HTTPS.')
+     const data=await file.arrayBuffer()
+     const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('')
+     if(catalog.has(id)){progress('Уже в библиотеке');continue}
+     if(!bookYears[id])pdf=await tutorPDF(data)
+     const index=await tutorIndex(pdf,id,progress)
+     progress('Сохраняю…',.98)
+     const db=await openBookDB(owner)
+     try{await saveBook(db,id,file,index)}finally{db.close()}
+     const entry={name:file.name,index}
+     catalog.set(id,entry)
+     job.add(id,entry)
+     progress('Готово')
+    }catch(err){
+     progress(err?.name==='QuotaExceededError'?'Недостаточно места в браузере':err?.name==='InvalidPDFException'?'Не удалось прочитать PDF':err?.message||'Ошибка импорта')
+    }finally{
+     await pdf?.destroy().catch(()=>{})
+     job.files[i]=null
+    }
+   }
+   job.busy=false
+   job.notify(true)
+   job.add=job.notify=null
+  }
+  courseView(root,true,visible,prepareCourseWork)
+  if(!visible.length)root.insertAdjacentHTML('beforeend','<section class="panel"><div class="eyebrow">ПЕРВОЕ ЗАДАНИЕ</div><h2>С чего начнём?</h2><p>Добавь вопросы с ответами или загрузи PDF со сборником. После теста ошибки автоматически попадут в повторение.</p></section>')
+  renderList(visible)
+ }
+ function renderList(visible){
+  for(const [label,filter] of [['Повторить',l=>pending(l).length],['В работе',l=>!done(l)&&!pending(l).length],['Пройдено',done]]){
+   const group=visible.filter(filter)
+   if(!group.length)continue
+   root.insertAdjacentHTML('beforeend','<h2>'+label+'</h2>')
+   for(const l of group){
+    const card=document.createElement('article'), n=pending(l).length, link=meeting(l.url)
+    card.className='panel'+(n?' due':'')
+    card.innerHTML=`<small class="muted">${[l.teacher,String(l.date||'').replace('T',' '),l.source].filter(Boolean).map(esc).join(' · ')}</small><h3>${esc(l.title)}</h3><p>${esc(l.notes)}</p> ${n&&Number.isFinite(l.reviewAt)?'<strong>'+(l.reviewAt<=Date.now()?'Пора повторить тему':'Повтори '+new Date(l.reviewAt).toLocaleDateString('ru-RU'))+'</strong>':''}
+    ${l.tasks.length?`<progress aria-label="Освоено" max="${l.tasks.length}" value="${score(l)}"></progress><p>Освоено ${score(l)} из ${l.tasks.length} · Попыток ${esc(l.tries||0)}${n?' · Повторить '+n:''}</p>`:''}
+    <div class="toolbar">${btn('start',n?'Повторить ошибки':l.tasks.length?'Решать тест':done(l)?'Вернуть в работу':homework?'Завершить задание':'Завершить занятие',true)}
+    ${link?`<a class="button small" target="_blank" rel="noopener noreferrer" href="${link}">К встрече</a>`:''}
+    ${homework?(l.tasks.length?btn('finish','Закончить ДЗ'):''):btn('add','Домашнее задание')}</div>`
+    root.append(card)
+    const on=(id,fn)=>{const b=card.querySelector('#'+id);if(b){b.removeAttribute('id');b.onclick=fn}}
+    on('start',()=>{if(l.tasks.length)quiz(l,n?pending(l):l.tasks).catch(e=>toast(e.message));else{l.finished=!l.finished;if(save())back()}})
+    on('add',()=>editor(false,l))
+    on('finish',()=>{
+     confirmAction('Закончить ДЗ?', 'Тест «'+l.title+'» и его результаты будут удалены. Сборники останутся в библиотеке.',()=>{
+      const i=lessons.indexOf(l)
+      if(i<0)return
+      lessons.splice(i,1)
+      if(save())back()
+      else lessons.splice(i,0,l)
+     })
+     $('#confirmModal').textContent='Удалить тест'
+    })
+   }
+  }
+ }
+ function addPart(){
+  const parts=el('parts'),row=document.createElement('div')
+  row.className='part'
+  row.innerHTML=`<label class="field">Сборник<select></select></label>
+   <div class="toolbar"><label class="field">Задание<select></select></label>
+   <label class="field">Варианты<input placeholder="2, 5, 8–10" required></label>
+   <button type="button" class="button" aria-label="Убрать задание">×</button></div>`
+  const [book,number]=row.querySelectorAll('select')
+  for(const [id,entry] of catalog)book.add(new Option(entry.name,id))
+  const previous=parts.lastElementChild
+  if(previous){
+   book.value=previous.querySelector('select').value
+   row.querySelector('input').value=previous.querySelector('input').value
+  }
+  function options(){
+   const all=catalog.get(book.value).index.variants.flat()
+   number.replaceChildren(...Array.from(new Set(all.map(t=>t.q)),q=>new Option(q,q)))
+   number.dispatchEvent(new Event('optionschanged'))
+  }
+  options()
+  book.onchange=options
+  row.onchange=row.oninput=collectParts
+  row.querySelector('button').onclick=()=>{row.remove();collectParts()}
+  parts.append(row)
+  enhanceCollectionSelect(book)
+  enhanceCollectionSelect(number)
+  collectParts()
+ }
+ function collectParts(){
+  const total=el('total'),tasks=new Map()
+  let n=0,skipped=false
+  for(const row of el('parts').children){
+   n++
+   const [book,number]=row.querySelectorAll('select'),id=book.value,q=number.value
+   const {name,index}=catalog.get(id)
+   const raw=row.querySelector('input').value.trim()
+   row.summary=name+' · '+q+' · '+raw
+   for(const token of raw.split(',')){
+    const match=token.trim().match(/^(\d+)(?:\s*[-–—]\s*(\d+))?$/)
+    const start=Number(match?.[1]),end=Number(match?.[2]||start)
+    if(!start||start>end||end>index.variants.length){
+     total.textContent='Строка '+n+' — укажи варианты от 1 до '+index.variants.length+', например 2, 5, 8–10'
+     return null
+    }
+    for(let v=start;v<=end;v++){
+     const item=index.variants[v-1].find(t=>t.q===q)
+     if(!item){total.textContent='В варианте '+v+' нет задания '+q;return null}
+     if(missingText(id,v,q)){skipped=true;continue}
+     tasks.set(id+':'+q+':'+v,{...item,variant:v,hash:id,bookName:name})
+    }
+   }
+  }
+  total.textContent=tasks.size?'Заданий без повторов — '+tasks.size:'Добавь задание'
+  if(skipped)total.textContent=(tasks.size?total.textContent+' · ':'')+missingNotice
+  return [...tasks.values()]
+ }
+
+ function editor(book=false,parent=null,mixed=false){
+  const variants=book?grid.variants:[]
+  root.innerHTML=`<form id="plan" class="panel">${btn('exit','← '+returnLabel)}<h2>${mixed?'Домашняя работа по сборникам':book?esc(bookName):parent||homework?'Домашнее задание':'Новое занятие'}</h2>
+  ${book?`<div class="toolbar">${btn('single','Один вариант')}${btn('series','Одно задание в разных вариантах')}</div><div class="toolbar" id="oneVariant"><label class="field">Вариант<select id="variant">${variants.map((v,i)=>`<option value="${i}">Вариант ${i+1} · ${v.length} заданий</option>`).join('')}</select></label><label class="field">От<select id="first"></select></label><label class="field">До<select id="last"></select></label></div><div id="manyVariants" hidden><div class="toolbar"><label class="field">Задание<select id="taskNo"></select></label><label class="field">С варианта<select id="fromV"></select></label><label class="field">По вариант<select id="toV"></select></label></div><p id="rangeInfo" role="status"></p></div><p id="notice"></p>`:''}
+  ${mixed?'<div id="parts"></div>'+btn('addPart','＋ Добавить задание')+'<p id="total" role="status"></p>':''}
+  ${mixed?'':`
+  ${field('Тема','topic',book?'placeholder="По названию сборника"':parent?'placeholder="Продолжение темы"':'required')}
+  <div class="toolbar">${field('Репетитор','teacher')}<div class="field">Дата занятия<input type="hidden" id="date"><button type="button" id="chooseDate" aria-haspopup="dialog">Выбрать дату и время</button></div></div>
+  ${field('Ссылка на встречу','url','type="url" placeholder="https://"')}
+  <label class="field">${homework||parent?'Материалы и домашнее задание':'Материалы занятия'}<textarea rows="3" id="notes"></textarea></label>`}
+  ${book||mixed||(!homework&&!parent)?'':'<div id="questions"></div>'+btn('question','＋ Добавить вопрос')}
+  ${mixed?'<button class="button" type="submit" value="save">Сохранить домашнюю работу</button>':''}<button class="button primary">${book||mixed?'Начать тест':'Сохранить'}</button></form>`
+  el('exit').onclick=back
+  if(!mixed)el('chooseDate').onclick=()=>lessonCalendar(el('chooseDate'),el('date'))
+  if(parent){el('teacher').value=parent.teacher||'';el('topic').value=parent.title+' · ДЗ'}
+  let series=false
+  function range(){
+   const from=+el('fromV').value,to=+el('toV').value
+   return variants.slice(from-1,to).map((tasks,i)=>{
+    const task=tasks.find(t=>t.q===el('taskNo').value)
+    return task?{...task,variant:from+i}:null
+   })
+  }
+  if(book){
+   const numbers=[...new Set(variants.flatMap(v=>v.map(t=>t.q)))]
+   el('taskNo').replaceChildren(...numbers.map(n=>new Option(n,n)))
+   for(const id of ['fromV','toV'])el(id).replaceChildren(...variants.map((_,i)=>new Option(i+1,i+1)))
+   el('toV').value=variants.length
+   function preview(){
+    const items=range()
+    const invalid=!items.length||items.includes(null)
+    el('rangeInfo').textContent=!items.length?'Начальный вариант должен быть не больше конечного.':invalid?'Задание найдено не во всех вариантах. Измени диапазон.':'Заданий в тесте — '+items.length
+    el('plan').querySelector('.primary').disabled=series&&invalid
+   }
+   el('manyVariants').onchange=preview
+   function switchMode(multi){
+    series=multi
+    el('oneVariant').style.display=multi?'none':''
+    el('manyVariants').hidden=!multi
+    el('single').setAttribute('aria-pressed',String(!multi))
+    el('series').setAttribute('aria-pressed',String(multi))
+    preview()
+   }
+   el('single').onclick=()=>switchMode(false)
+   el('series').onclick=()=>switchMode(true)
+   switchMode(false)
+   el('variant').onchange=()=>{
+    const tasks=variants[+el('variant').value]
+    el('first').innerHTML=el('last').innerHTML=tasks.map((t,i)=>`<option value="${i}">${esc(t.q)}</option>`).join('')
+    el('last').selectedIndex=tasks.length-1
+    for(const id of ['first','last'])el(id).dispatchEvent(new Event('optionschanged'))
+    el('notice').textContent=grid.known?'В части А выбери номер ответа. В части В введи ответ как в бланке.':'Номера распознаны по скану. Сверяй их со страницей. Для неполных ключей доступна самопроверка.'
+   }
+   el('variant').onchange()
+   root.querySelectorAll('select').forEach(enhanceCollectionSelect)
+  }else if(mixed){
+   el('addPart').onclick=addPart
+   addPart()
+  }else if(el('question'))el('question').onclick=()=>{
+   const row=document.createElement('div')
+   row.className='toolbar'
+   row.innerHTML='<label class="field">Вопрос<input required></label><label class="field">Ответ<input required></label><button class="button" type="button" aria-label="Убрать вопрос">×</button>'
+   row.querySelector('button').onclick=()=>row.remove()
+   el('questions').append(row)
+  }
+  el('plan').onsubmit=e=>{
+   e.preventDefault()
+   const v=book?+el('variant').value:0
+   const tasks=mixed?collectParts():series?range():book?variants[v].slice(+el('first').value,+el('last').value+1):Array.from(el('questions')?.children||[],row=>({q:row.children[0].firstElementChild.value.trim(),a:row.children[1].firstElementChild.value.trim()}))
+   if(!tasks||mixed&&!tasks.length)return
+   if(book){
+    const missing=tasks.findIndex(t=>t&&missingText(hash,t.variant??v+1,t.q))
+    if(missing>=0){
+     tasks.splice(missing,1)
+     toast(missingNotice)
+     if(!tasks.length)return
+    }
+   }
+   if(book&&!tasks.length||tasks.some(t=>!t||!t.q||!book&&!mixed&&!t.a))return toast('Проверь задания и диапазон')
+   const lesson={format:'memora-lesson-1',kind:homework||parent?'homework':'lesson',title:'Домашняя работа',tasks}
+   if(!mixed)Object.assign(lesson,{title:el('topic').value.trim()||bookName||parent?.title,teacher:el('teacher').value,date:el('date').value,url:el('url').value,notes:el('notes').value})
+   if(mixed)lesson.source=Array.from(el('parts').children,row=>row.summary).join(' · ')
+   else if(series)Object.assign(lesson,{hash,bookName,source:tasks[0].q+" · Варианты "+tasks[0].variant+"–"+tasks.at(-1).variant})
+   else if(book)Object.assign(lesson,{hash,bookName,source:'Вариант '+(v+1)+' · '+tasks[0].q+' – '+tasks.at(-1).q,variant:v+1})
+   lessons.unshift(lesson)
+   if(!save()){lessons.shift();return}
+   if(parent&&!homework){navigate('homework');return}
+   if(book||mixed&&e.submitter?.value!=='save')quiz(lesson,tasks).catch(e=>toast(e.message));else back()
+  }
+ }
+ async function quiz(l,tasks){
+  const available=tasks.filter(t=>!missingText(t.hash||l.hash,t.variant??l.variant,t.q))
+  if(available.length!==tasks.length){
+   toast(missingNotice)
+   if(!available.length)return
+   tasks=available
+  }
+  let pos=Math.max(0,tasks.findIndex(t=>!t.draft))
+  const normalize=s=>String(s).toUpperCase().replace(/\s+/g,'').replaceAll('A','А').replaceAll('B','В')
+  async function show(){
+   const t=tasks[pos],id=t.hash||l.hash,v=t.variant??l.variant
+   const index=id&&(catalog.get(id)?.index||(bookYears[id]?indexedBook(id):grid))
+   const group=index?.variants[v-1]
+   const original=group?.find(item=>item.q===t.q)
+   if(original)Object.assign(t,original)
+   root.innerHTML=`<section class="panel"><div class="toolbar">${btn('exit','← Занятия')}<small>${esc(l.title)} · ${pos+1} / ${tasks.length}</small></div>
+   <progress aria-label="Ход теста" max="${tasks.length}" value="${pos+1}"></progress>
+   <h2 class="question">${id?esc(t.bookName||l.bookName||'')+' · Вариант '+esc(v)+' · ':''}${esc(t.q)}</h2>
+   ${id?'<div class="paper" id="paper">Загружаю задание…</div>'+btn('zoom','Масштаб'):''}
+   <form id="reply" inert>${t.choice?`<div class="toolbar">${[1,2,3,4,5].slice(0,t.choices||5).map(x=>btn('opt'+x,x)).join('')}</div>`:field('Твой ответ','answer','required autocomplete="off"')}
+   <div class="toolbar" style="margin-top:16px">${pos?btn('previous','Назад'):''}<button class="button primary">${pos===tasks.length-1?'Завершить тест':'Дальше'}</button></div></form></section>`
+   el('exit').onclick=back
+   if(id){
+    const paper=el('paper')
+    try{
+     if(!doc||hash!==id){
+      const f=await loadBook(id)
+      if(!f)throw Error('Загрузи заново PDF «'+t.bookName+'»')
+      await doc?.destroy()
+      doc=await tutorPDF(f);hash=id
+     }
+     if(!original)throw Error('Не удалось определить границы задания.')
+     const image=await taskScreenshot(doc,id,group,original)
+     if(!paper.isConnected)return
+     paper.replaceChildren(image)
+     el('zoom').onclick=()=>paper.classList.toggle('zoom')
+    }catch(err){paper.textContent=err.message;return}
+   }
+   el('reply').inert=false
+   function pick(value){
+    t.draft=value
+    if(t.choice)for(let x=1;x<=(t.choices||5);x++)el('opt'+x).setAttribute('aria-pressed',String(value===String(x)))
+    save()
+   }
+   if(t.choice){
+    for(let x=1;x<=(t.choices||5);x++)el('opt'+x).onclick=()=>pick(String(x))
+    pick(t.draft||'')
+   }else{el('answer').value=t.draft||'';el('answer').oninput=e=>pick(e.target.value)}
+   if(pos)el('previous').onclick=()=>{pos--;show()}
+   el('reply').onsubmit=e=>{
+    e.preventDefault()
+    if(!t.draft?.trim())return toast('Сначала дай ответ')
+    if(++pos<tasks.length)show();else finish()
+   }
+  }
+  async function finish(){
+   for(const t of tasks){
+    t.answer=t.draft;delete t.draft
+    t.ok=t.a?t.a.split('/').some(s=>normalize(s)===normalize(t.answer)):null
+   }
+   l.tries=(l.tries||0)+1; l.reviewAt=pending(l).length?Date.now()+86400000:null
+   save()
+   root.innerHTML=`<section class="panel"><h2 id="score"></h2><p id="advice"></p><div class="toolbar">${btn('exit',returnLabel)}${btn('repeat','Повторить ошибки',true)}</div><div id="review"></div></section>`
+   function update(){
+    el('score').textContent='Верно '+tasks.filter(t=>t.ok).length+' из '+tasks.length
+    el('repeat').hidden=!pending(l).length
+    el('advice').textContent=tasks.some(t=>t.ok===null)?'Сверь ответы с таблицей в конце сборника и отметь результат.':pending(l).length?'Повтори тему «'+l.title+'». Закрой ответы, объясни каждую ошибку своими словами и реши эти задания снова завтра.':'Вспомни основные правила без подсказок через несколько дней.'
+   }
+   update()
+   el('exit').onclick=back
+   el('repeat').onclick=()=>quiz(l,pending(l))
+   for(const t of tasks){
+    const row=document.createElement('details')
+    row.open=!t.ok
+    row.innerHTML=`<summary></summary><div class="attemptStats"><p><small>Твой ответ</small><strong>${esc(t.answer)}</strong></p>${t.a?'<p><small>Правильный ответ</small><strong>'+esc(t.a)+'</strong></p>':'<button class="button">Верно</button> <button class="button">Ошибка</button>'}</div>`
+    const mark=()=>row.firstChild.textContent=(t.ok===null?'? ':t.ok?'✓ ':'× ')+(t.hash?t.bookName+' · ':'')+(t.variant?'Вариант '+t.variant+' · ':'')+t.q
+    mark()
+    row.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{t.ok=!i;mark();save();update()})
+    el('review').append(row)
+   }
+   if(tasks.some(t=>!t.a&&(t.hash||l.hash))){
+    const keys=document.createElement('details')
+    keys.innerHTML='<summary>Правильные ответы для самопроверки</summary>'
+    el('review').before(keys)
+    keys.ontoggle=async()=>{
+     if(!keys.open||keys.dataset.loaded)return
+     keys.dataset.loaded='1'
+     const seen=new Set()
+     for(const t of tasks.filter(t=>!t.a)){
+      const id=t.hash||l.hash,key=id+':'+t.keyPage
+      if(seen.has(key))continue
+      seen.add(key)
+      const pdf=await tutorPDF(await loadBook(id))
+      try{keys.append(await tutorScan(pdf,t.keyPage))}finally{pdf.destroy()}
+     }
+    }
+   }
+  }
+  await show()
+ }
+ list()
+}
+async function tutorIndex(doc,hash,progress){
+ if(bookYears[hash])return indexedBook(hash)
+ const base=new URL('./ocr/',location.href).href
+ const worker=await Tesseract.createWorker('rus',1,{workerPath:base+'worker.min.js',corePath:base+'tesseract-core-simd-lstm.wasm.js',langPath:base.slice(0,-1)})
+ try{
+  const variants=[],tables=[]
+  const label=line=>{
+   const m=line.match(/^\s*([АAВB])\s*(\d{1,2})[.)\s]+(.*)/i)
+   return m&&{q:(/[АA]/i.test(m[1])?'А':'В')+Number(m[2]),rest:m[3]}
+  }
+  async function read(p,keys){
+   // Answers are scanned backwards, then exercises forwards.
+   const fraction=keys ? .02 + .08 * (doc.numPages-p)/Math.min(5,doc.numPages) : .1 + .88 * (p-1)/(end-1)
+   progress((keys?'Ищу ответы':'Читаю задания')+' · '+p+' / '+doc.numPages,fraction)
+   const c=await tutorScan(doc,p,keys?1800:1400)
+   if(!keys)c.getContext('2d').clearRect(320,0,c.width-320,c.height)
+   if(keys){
+    const ctx=c.getContext('2d'),w=c.width,h=c.height,im=ctx.getImageData(0,0,w,h),px=im.data
+    // Remove long table borders and grey alternating row backgrounds.
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+     const k=4*(y*w+x)
+     const base=(px[k]+px[k+1]+px[k+2])/3
+     px[k]=px[k+1]=px[k+2]=base<90?0:255
+    }
+    for(const vertical of [true,false]){
+     const step=vertical?w:1,span=vertical?h:w
+     for(let j=0;j<(vertical?w:h);j++){
+      const offset=vertical?j:j*w
+      let run=0
+      for(let i=0;i<span;i++){
+       const k=(offset+i*step)*4
+       if(px[k]){run=0;continue}
+       if(++run===42)for(let a=1;a<42;a++)px.fill(255,k-a*step*4,k-a*step*4+3)
+       if(run>=42)px.fill(255,k,k+3)
+      }
+     }
+    }
+    ctx.putImageData(im,0,0)
+   }
+   if(keys)await worker.setParameters({tessedit_char_whitelist:'АВБГДЕЖЗИ0123456789 '})
+   else await worker.setParameters({tessedit_char_whitelist:''})
+   const {data}=await worker.recognize(c,{}, {blocks:true})
+   return (data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(par=>par.lines)).map(line=>({...label(line.text),y:Math.max(0,line.bbox.y0/c.height-.025),confidence:line.confidence})).filter(t=>t.q)
+  }
+  await worker.setParameters({tessedit_pageseg_mode:'6'})
+  for(let p=doc.numPages;p>Math.max(0,doc.numPages-5);p--){
+   const rows=(await read(p,true)).map(r=>({...r,values:r.rest.trim().split(/\s+/)})).filter(r=>r.values.every(s=>/^[\dА-Яа-я/-]+$/.test(s))&&r.values.some(s=>/\d/.test(s)))
+   if(rows.length>=4){
+    const widths=rows.map(t=>t.values.length).sort((a,b)=>a-b)
+    tables.unshift({p,rows,width:widths[Math.floor(widths.length/2)]})
+   }
+   else if(tables.length)break
+  }
+  const end=tables[0]?.p||doc.numPages
+  for(let p=1;p<end;p++){
+   for(const r of await read(p,false)){
+    if(r.q==='А1'&&(!variants.length||variants.at(-1).length>3))variants.push([])
+    const v=variants.at(-1)
+    if(!v||v.some(t=>t.q===r.q))continue
+    let col=variants.length-1,answer='',keyPage=end
+    for(const table of tables){
+     if(col>=table.width){col-=table.width;continue}
+     keyPage=table.p
+     const row=table.rows.find(t=>t.q===r.q)
+     if(row&&row.confidence>=90&&row.values.length===table.width&&(!r.q.startsWith('А')||row.values.every(x=>/^[1-5]$/.test(x))))answer=row.values[col]
+     break
+    }
+    const prev=v.at(-1),number=Number(r.q.slice(1))
+    if(prev&&prev.q[0]===r.q[0]){
+     const last=Number(prev.q.slice(1))
+     if(number<=last||number-last>8)continue
+     for(let j=last+1;j<number;j++){
+      v.push({q:r.q[0]+j,y:prev.y,p:prev.p,a:'',choice:r.q.startsWith('А'),keyPage})
+     }
+    }
+    v.push({q:r.q,y:r.y,p,a:answer,choice:r.q.startsWith('А'),keyPage})
+   }
+  }
+  if(!tables.length)throw Error('Таблица не распознана. Не могу проверить ответы по этому скану.');
+  if(!variants.length)throw Error('Не удалось найти начало вариантов А1 на скане.')
+  return {variants}
+ }finally{await worker.terminate()}
+}
+
+window.addEventListener('load',()=>{if(['#tutors','#homework'].includes(location.hash))navigate(location.hash.slice(1))})
+function tutorReminder(){
+ const nav=document.querySelector('[data-nav="homework"]')
+ if(!nav)return
+ nav.querySelector('b')?.remove()
+ try{
+  const items=JSON.parse(localStorage.getItem('memora-lessons:'+JSON.stringify(account?.username??null))||'[]')
+  const count=items.filter(l=>l.tasks.some(t=>t.ok===false)).length
+  if(count)nav.insertAdjacentHTML('beforeend','<b title="Темы для повторения">'+count+'</b>')
+ }catch{return}
+}
+async function taskScreenshot(pdf,id,group,task){
+ const page=await pdf.getPage(task.p),year=bookYears[id]
+ const width=year===2019?2200:1400
+ const viewport=page.getViewport({scale:width/page.getViewport({scale:1}).width})
+ let top,bottom,left=0,right=width
+ if(year){
+  const origin=year===2019?540:0,scale=year===2019?2:viewport.height/950
+  top=origin+Math.floor((task.top-5)*scale)
+  bottom=origin+Math.floor((task.bottom-5)*scale)
+  if(year===2019){left=392;right=1810}
+ }else{
+  const next=group[group.indexOf(task)+1]
+  top=task.y*viewport.height
+  bottom=(next?.p===task.p?next.y:0.97)*viewport.height
+  if(bottom<=top||(!task.y&&bottom>viewport.height*.9))throw Error('Границы задания не распознаны')
+ }
+ const canvas=document.createElement('canvas')
+ canvas.width=right-left
+ canvas.height=Math.ceil(bottom-top)
+ canvas.setAttribute('role','img')
+ canvas.setAttribute('aria-label','Задание '+task.q)
+ const ctx=canvas.getContext('2d')
+ await page.render({canvasContext:ctx,viewport,transform:[1,0,0,1,-left,-top]}).promise
+ if(task.bottom===938){
+  // Ignore a centred page number when locating the last line of the exercise.
+  const w=canvas.width,h=canvas.height,pixels=ctx.getImageData(0,0,w,h).data
+  let end=h
+  while(end>1){
+   let ink=0
+   for(let x=45;x<w-45;x+=2){
+    if(Math.abs(x-w/2)>60&&pixels[4*((end-1)*w+x)]<140)ink++
+   }
+   if(ink>6)break
+   end--
+  }
+  if(end>25&&end+26<h){
+   const data=ctx.getImageData(0,0,w,end+26)
+   canvas.height=data.height
+   ctx.putImageData(data,0,0)
+  }
+ }
+ return canvas
+}
+

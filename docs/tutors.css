@@ -1,0 +1,141 @@
+#tutor {display:grid;gap:20px;max-width:980px;margin:auto;overflow-wrap:anywhere}
+#tutor .panel {display:grid;gap:16px;min-width:0;margin:0;padding:clamp(16px,3vw,32px)}
+#tutor .toolbar {display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#tutor .field {margin:0;min-width:0;flex:1 1 165px}
+#tutor :is(input,textarea,select){max-width:100%;width:100%;box-sizing:border-box;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}
+#tutor button[aria-pressed=true]{border:2px solid var(--accent);background:var(--accent-soft);color:var(--text)}
+#tutor progress{width:100%;accent-color:var(--accent)}
+#tutor canvas {display:block;width:100%;height:auto;border-radius:8px}
+#tutor .paper{overflow:auto;max-height:53vh;overscroll-behavior:contain}
+#tutor .paper.zoom canvas{width:145%;max-width:none}
+#tutor p {white-space:pre-wrap;margin:0;line-height:1.55}
+#tutor h2,#tutor h3{margin:0}
+#tutor summary{cursor:pointer;padding:10px 0}
+#tutor .button{white-space:normal;height:auto;min-height:42px}
+#tutor .due{border-color:var(--accent)}
+#tutor .question{font-size:1.2rem}
+#tutor .panel :is(p,label,summary,small,h2,h3,strong){color:inherit!important}
+#tutor .panel :is(input,textarea,select){color:inherit!important;background:transparent!important}
+#tutor .panel option{background:var(--surface);color:var(--text)}
+#tutor #status:empty{display:none}
+#tutor .page-top{margin-bottom:4px}
+#tutor #reply .toolbar button[aria-pressed]{flex:1;min-width:40px;font-size:17px}
+#tutor #reply .toolbar button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)!important;background:var(--accent-soft)!important;color:inherit!important}
+#tutor #parts{display:grid;gap:16px;min-width:0}
+#tutor .part{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:16px;min-width:0}
+#tutor .part .memora-select-trigger span{overflow-wrap:anywhere;white-space:normal}
+#tutor .part .toolbar{align-items:flex-end}
+#tutor .part .field{flex-basis:125px}
+#tutor .paper{max-height:none;min-width:0}
+#tutor .paper.zoom canvas{width:max(155%,780px)}
+#tutor #zoom{justify-self:end}
+#tutor #mix[hidden]{display:none!important}
+#design-app #tutor .panel details,
+#design-app #tutor .panel details :is(summary,p){
+ color:var(--text)!important;
+ -webkit-text-fill-color:var(--text)!important;
+}
+#courses,#courseForm{display:grid;gap:16px;min-width:0}
+#courses .toolbar{justify-content:flex-start}
+#courses .toolbar h2{margin-right:auto}
+#courses code{font-size:15px;user-select:all;overflow-wrap:anywhere}
+#courses :is(p,small,strong,summary,h3,code),#design-app #courseForm :is(label,p,div,input,textarea,h2){color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
+#courses .panel .panel{border:1px solid var(--line);box-shadow:none}
+#tutor .paper img{width:100%;display:block}
+#tutor .paper.zoom img{width:max(155%,780px);max-width:none}
+#courseForm .field{min-width:0}
+#courseForm textarea{min-height:110px;width:100%;background:var(--inset);padding:12px;border-radius:12px}
+#courseForm [role=alert]:empty{display:none}
+#courseScope{display:grid;gap:10px;min-width:0;border:0;padding:0;margin:0}
+#courseScope legend{padding:0 0 8px}
+#courseScope [data-pick][hidden]{display:none!important}
+#courseScope .toolbar,#courseRecipients .toolbar{display:flex;flex-wrap:wrap;gap:8px}
+#courseScope .button{flex:auto;white-space:normal;height:auto;min-height:42px;overflow-wrap:anywhere}
+#design-app #courseRecipients{width:min(440px,calc(100vw - 28px));border-radius:20px;padding:20px;background:var(--surface)!important;border:1px solid var(--line);margin:auto}
+#courseRecipients::backdrop{background:#16100c80;backdrop-filter:blur(3px)}
+#courseRecipients form,.recipientList{display:grid;gap:12px}
+#courseRecipients .recipientList{max-height:48dvh;overflow:auto}
+#courseRecipients label{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;overflow-wrap:anywhere}
+#courseRecipients label{position:relative}
+#design-app :is(#courseRecipients,#courses .recommend) input[type=checkbox]{position:absolute;width:18px;height:18px;opacity:0;margin:0;padding:0;cursor:pointer}
+#design-app :is(#courseRecipients,#courses .recommend) .session-checkbox{pointer-events:none;background:var(--surface)!important;border-color:var(--subtle)!important}
+#design-app :is(#courseRecipients,#courses .recommend) input:checked+.session-checkbox{background:color-mix(in srgb,var(--accent) 22%,var(--surface))!important;border-color:var(--accent)!important}
+#design-app :is(#courseRecipients,#courses .recommend) input:checked+.session-checkbox::after{border-color:var(--text)!important;transform:translateY(-1px) rotate(-45deg)}
+#design-app :is(#courseRecipients,#courses .recommend) input:focus-visible+.session-checkbox{outline:2px solid var(--text);outline-offset:3px}
+#design-app #courseRecipients :is(h2,label,span,p),#design-app #courseScope legend{color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
+#design-app #courseScope .button[aria-pressed=true],#design-app #courseRecipients label:has(:checked){border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 15%,var(--surface))!important;color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
+#courses{container-type:inline-size;--wash:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+#design-app #courses :is(.courseDate,.courseDate b,.courseStatus,.courseResult span,h4){color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
+#courses :is(.workTop,.courseHead,.meetingLine,.courseResult summary){display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#courses .courseCopy{display:grid;gap:5px;flex:1 1 145px;min-width:0}
+#courses .courseCopy h3{font:600 23px/1.2 var(--heading);text-wrap:balance}
+#courses .courseCopy h3::first-letter{text-transform:uppercase}
+#courses .courseStatus{font-size:12px;font-weight:600;background:var(--wash);padding:6px 11px;border-radius:20px;align-self:flex-start;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line))}
+#courses .closed{background:var(--inset);border-color:var(--line)}
+#courses .courseDate{display:grid;justify-items:center;align-content:center;background:var(--wash);width:58px;height:66px;border-radius:14px;font-size:13px;font-weight:600}
+#courses .courseDate b{font:600 26px/1.1 var(--heading)}
+#courses .courseSections{display:grid;grid-template-columns:1.55fr 1fr;border-top:1px solid var(--line);padding-top:18px;gap:22px}
+#courses .courseSections section{min-width:0}
+#courses .courseSections section+section{padding-left:22px;border-left:1px solid var(--line)}
+#courses h4{margin:0 0 12px;font:600 17px var(--heading)}
+#courses .meetingLine+.meetingLine,#courses .courseNews+.courseNews{margin-top:14px}
+#courses .meetingLine .toolbar:empty{display:none}
+#design-app #courses .panel small{font-size:13px;line-height:1.5;color:var(--subtle)!important;-webkit-text-fill-color:var(--subtle)!important}
+#courses .courseResult{border-top:1px solid var(--line);padding-top:6px}
+#courses .courseResult summary:after{content:'';width:7px;height:7px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px}
+#courses .courseResult[open] summary:after{transform:rotate(225deg);margin-top:6px}
+#courses .courseResult summary span{font-weight:600;margin-right:auto}
+#courses .courseResult progress{width:clamp(72px,20cqw,180px);height:9px;accent-color:var(--accent)}
+#courses .courseResult summary strong{font:600 21px var(--heading)}
+@container(max-width:600px){
+ #courses .courseSections{grid-template-columns:1fr;gap:16px}
+ #courses .courseSections section+section{padding:0;border:none}
+ #courses .courseCopy h3{font-size:20px}
+ #courses .courseResult summary{gap:9px}
+ #courses .courseResult progress{display:none}
+ #courses .meetingLine,#courses .workTop{gap:9px}
+}
+#design-app [data-nav="notes"][hidden]{display:none!important}
+#courses .recommend{display:grid;gap:12px;padding:16px;background:var(--wash);border-radius:16px;min-width:0}
+#courses .recommend label{display:flex;align-items:center;gap:10px;cursor:pointer}
+#courses .recommend label{position:relative}
+#design-app #courses .recommend span{color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
+#courses .noteRow{display:grid;gap:5px;border-top:1px solid var(--line);padding:10px 0}
+#courses .courseResult button{margin-top:12px}
+#courses .studentNote h4{margin:0}
+#tutor .attemptReport,#tutor #review{display:grid;gap:12px;min-width:0}
+#tutor .attemptReport{padding:10px 0 4px}
+#tutor .attemptStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+#tutor .attemptStats>:is(div,p){display:grid;gap:5px;align-content:start;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--inset);min-width:0}
+#tutor .attemptStats strong{font:600 22px/1.2 var(--heading)}
+#design-app #tutor .attemptStats small{font-size:13px;color:var(--subtle)!important;-webkit-text-fill-color:var(--subtle)!important}
+#tutor .attemptReport h4{margin:6px 0 0}
+#tutor .attemptReport ul{list-style:none;padding:0;margin:0}
+#tutor .attemptReport li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+#tutor .attemptReport li span{flex:1 1 155px;line-height:1.45}
+#design-app #tutor .attemptReport li b{display:grid;place-items:center;min-width:30px;height:30px;border-radius:9px;background:var(--wash);color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
+#tutor .attemptReport button{justify-self:start;margin:0}
+#tutor #review details{padding:4px 14px;border:1px solid var(--line);border-radius:16px;min-width:0}
+#tutor #review details[open]{padding-bottom:14px}
+#tutor #review summary{font-weight:600}
+#tutor #review .attemptStats p:nth-child(2){background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+#courses .noteRow button{justify-self:start;margin-top:5px}
+#courses .courseNews .toolbar{margin-top:10px;gap:6px} #courses .courseNews .button{min-height:36px;padding:7px 11px}
+
+#tutor #imports{white-space:pre-line;overflow-wrap:anywhere;line-height:1.7}
+#tutor .pdfPicker{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;flex:1 0 100%;box-sizing:border-box;min-width:0;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+#tutor #book{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;color:var(--text);border-color:var(--accent);background:var(--accent-soft)}
+#tutor #pdfHint{line-height:1.5}
+#tutor .pdfPicker :is(progress,div){grid-column:1/-1}
+#tutor #imports:empty,#tutor #pdfProgress[hidden]{display:none}
+@media(pointer:coarse),(max-width:900px){
+ #tutor .homeworkActions>.button{flex:1;min-height:48px}
+ #tutor #books .button{min-height:48px}
+}
+@media(max-width:600px){
+ #tutor .pdfPicker{grid-template-columns:minmax(0,1fr);order:-1}
+ #tutor #pdfHint{text-align:center}
+}
+#tutor .book-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+#tutor #books .book-item{display:flex;min-width:0;justify-content:flex-start;white-space:normal;overflow-wrap:anywhere;text-align:left}
+#tutor #books .remove-book{min-height:44px;padding-inline:12px}

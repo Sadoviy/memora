@@ -1,1 +1,1 @@
-memora-alpha-1.4.1
+memora-alpha-1.5.0

@@ -1101,10 +1101,12 @@ html[data-appearance="light"] #design-app #modal .taxonomy-avatar-menu .taxonomy
 .site-tour-actions .button,.site-tour-intro-actions .button{min-height:40px}
 .site-tour-skip{display:block;margin:11px 0 0 auto;padding:3px 0;border:0;background:none;color:var(--muted);font-size:11px;cursor:pointer}
 .site-tour-skip:hover{color:var(--text)}
-.site-tour-card.is-intro{padding:26px;max-width:420px}
+.site-tour-card.is-intro{padding:26px;max-width:min(420px,100vw - 24px)}
 .site-tour-card.is-intro h2{font-size:clamp(22px,5vw,28px);margin-top:11px}
 .site-tour-card.is-intro p{font-size:15px}
-.site-tour-intro-actions{justify-content:space-between;margin-top:22px}
+.site-tour-intro-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;margin-top:22px}
+.site-tour-intro-actions .button{width:100%;height:auto;min-width:0;white-space:normal;justify-content:center}
+@media(max-width:370px){.site-tour-intro-actions{grid-template-columns:1fr;grid-auto-rows:1fr}}
 .page-top-actions{gap:9px}
 .tour-launch{border-color:color-mix(in srgb,var(--accent) 48%,var(--line));}
 .tour-launch>span{color:var(--accent)}

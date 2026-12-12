@@ -9,7 +9,7 @@
   document.body.append(root);
   const card = root.querySelector('.site-tour-card');
   const ring = root.querySelector('.site-tour-ring');
-  const tourSteps = [
+  const fullSteps = [
     { page: 'home', target: '.recent-section', title: 'Продолжай с того места, где остановился', text: 'На главной собраны три набора, с которыми ты занимался чаще всего за последние дни. Открой нужный и продолжи в выбранном режиме.' },
     { page: 'library', target: '.library-browser', title: '«Мои наборы» — это библиотека', text: 'Материалы разложены по папкам: класс → предмет → тема → подтема. Стрелки раскрывают уровень, а сами наборы карточек лежат внутри подтем.' },
     { page: 'library', target: '#sessionBuilder', title: 'Собери одно занятие из разных тем', text: 'Отметь нужные наборы или отдельные карточки, а затем запусти общее занятие в режиме карточек, заучивания или теста.' },
@@ -18,6 +18,19 @@
     { page: 'workshop', target: '.page-top', title: 'Мастерские помогают делиться материалами', text: 'В общих мастерских можно открыть или скачать опубликованные наборы и структуры. Установленная структура появится в «Моих наборах» вместе со вложенными материалами.' },
     { page: 'home', target: '#accountButton', title: 'Настрой интерфейс и аватар', text: 'Нажми на аватар и имя внизу боковой панели. На телефоне открой нижний остров аккаунта, затем выбери «Настройки».', points: ['Аватар: блок «Кастомизация» → «Аватар».', 'Цвет: раздел «Цвет интерфейса» — выбери готовую палитру или задай свой цвет.'] }
   ];
+  function updateSteps() {
+    const teacher = account?.role === 'teacher';
+    const steps = [
+      { page:'homework', target:'#book', title:'Загрузи сборники один раз', text:'Выбери один или несколько PDF. На телефоне их можно добавлять по одному. Пока Memora ищет задания и ответы, следи за полосой загрузки.' },
+      { page:'homework', target:'#books h2', title:'Собери тест из разных сборников', text:'После загрузки нажми «Собрать домашнюю работу». Для каждой строки выбери сборник, номер задания и варианты. Например, А2 из вариантов 3–7 и В12 из вариантов 2, 5 и 8–10.' },
+      { page:'homework', target:'#tutor #newLesson', title:'Создай свои вопросы или повтори ошибки', text:'В «Создать задание» можно ввести вопросы и ответы вручную. После теста выбери «Повторить ошибки». Кнопка «Закончить ДЗ» удалит тест и результаты, а сборники останутся.' },
+      { page:'tutors', target:'#courses .toolbar', title:teacher?'Пригласи учеников на курс':'Подключись к курсу', text:teacher?'Нажми «Создать курс» и передай ученикам токен. В курсе можно публиковать новости, назначать встречи всей группе или отдельным ученикам и менять ссылку.':'Нажми «Добавить курс» и введи токен от преподавателя. Здесь появятся новости курса, расписание и ссылки на общие и личные встречи.' },
+      { page:'homework', target:'#courses h2', title:teacher?'Назначай и проверяй работы':'Следи за сроками сдачи', text:teacher?'В курсе выбери готовую работу, получателей и срок сдачи. После дедлайна открой отчёт с попытками и ошибками ученика. Нажми «Работа проверена», когда закончишь.':'Задания от репетиторов собраны отдельно. Успей отправить ответы до дедлайна. Затем работа исчезнет из списка, а преподаватель увидит попытки, результат и ошибки.' }
+    ];
+    if (teacher) steps.push({ page:'notes', target:'#courses h2', title:'Подбери задания для повторения', text:'В автопометках собраны ошибки каждого ученика. Выбери задания для повторения и добавь их к основной работе. Использованные пометки исчезнут автоматически.' });
+    return steps;
+  }
+  let tourSteps = [], updateOnly = false;
   let stepIndex = -1;
   let originPage = 'home';
   let currentTarget = null;
@@ -98,6 +111,14 @@
     positionSpotlight();
     card.className = 'site-tour-card is-intro';
     card.innerHTML = `<span class="site-tour-kicker">КОРОТКАЯ ЭКСКУРСИЯ</span><h2 id="siteTourTitle">Покажу, что помогает учиться удобнее</h2><p id="siteTourText">Пройдём по главным функциям по шагам. На каждом можно остановиться и спокойно прочитать подсказку. Нажимай «Дальше», когда будешь готов; экскурсию можно закрыть в любой момент.</p><div class="site-tour-intro-actions"><button type="button" class="button" data-tour-close>Позже</button><button type="button" class="button primary" data-tour-next>Начать экскурсию <span aria-hidden="true">→</span></button></div>`;
+    if (updateOnly) {
+      card.querySelector('.site-tour-kicker').textContent = 'ЧТО НОВОГО В MEMORA';
+      card.querySelector('h2').textContent = 'Домашние задания и курсы';
+      card.querySelector('p').textContent = account?.role === 'teacher'
+        ? 'Покажем, как собрать тест, пригласить учеников и назначить повторение по их ошибкам.'
+        : 'Покажем, как собрать тест из PDF, подключиться к курсу и найти задания от репетитора.';
+      card.querySelector('[data-tour-close]').textContent = 'Пропустить';
+    }
     placeCard();
     animateStep();
     card.querySelector('[data-tour-next]').focus({ preventScroll: true });
@@ -122,7 +143,7 @@
     await waitFrames();
     let stepText = step.text;
     let target;
-    if (stepNo === tourSteps.length - 1) {
+    if (step.target === '#accountButton') {
       target = q('#mobileAccountSettings');
       if (target) {
         stepText = 'На телефоне нажми шестерёнку справа на нижнем острове аккаунта, чтобы открыть настройки.';
@@ -159,6 +180,7 @@
     card.className = 'site-tour-card';
     const points = step.points?.length ? `<ul class="site-tour-points">${step.points.map(point=>`<li>${esc(point)}</li>`).join('')}</ul>` : '';
     card.innerHTML = `<div class="site-tour-card-top"><span class="site-tour-kicker">ЭКСКУРСИЯ ПО MEMORA · ШАГ ${stepNo+1} ИЗ ${tourSteps.length}</span><button type="button" class="site-tour-close" data-tour-close aria-label="Завершить экскурсию">×</button></div>${progress}<h2 id="siteTourTitle">${esc(step.title)}</h2><p id="siteTourText">${esc(stepText)}</p>${points}<div class="site-tour-actions">${stepNo>0?'<button type="button" class="button" data-tour-back>Назад</button>':''}<button type="button" class="button primary" data-tour-next>${stepNo===tourSteps.length-1?'Завершить':'Дальше'} <span aria-hidden="true">${stepNo===tourSteps.length-1?'✓':'→'}</span></button></div><button type="button" class="site-tour-skip" data-tour-close>Закончить экскурсию</button>`;
+    if (updateOnly) card.querySelector('.site-tour-kicker').textContent = `ЧТО НОВОГО · ШАГ ${stepNo+1} ИЗ ${tourSteps.length}`;
     const rect = spotlightRect(target);
     positionSpotlight(rect);
     placeCard(rect);
@@ -182,6 +204,11 @@
   function trackSpotlight() {
     trackingFrame = 0;
     if (root.hidden || !currentTarget) return;
+    if (!currentTarget.isConnected && !isTransitioning) {
+      currentTarget = q(tourSteps[stepIndex].target) || q('main');
+      currentTarget?.classList.add('site-tour-target');
+      if (!currentTarget) return;
+    }
     const rect = spotlightRect(currentTarget);
     const ringRect = ring.getBoundingClientRect();
     const pad = 4;
@@ -198,12 +225,20 @@
     trackingFrame = requestAnimationFrame(trackSpotlight);
   }
 
-  function start() {
+  function start(short = false) {
     if (document.querySelector('#modal[open]')) return;
+    updateOnly = short;
+    const additions = updateSteps();
+    tourSteps = short ? additions : [...fullSteps.slice(0,-1), ...additions, fullSteps.at(-1)];
     originPage = typeof page === 'string' ? page : 'home';
     if (originPage !== 'home' && typeof go === 'function') go('home');
     stepIndex = -1;
     renderIntro();
+    if (short && account && !state.courseTourSeen) {
+      state.courseTourSeen = true;
+      try { persistCurrentState(); syncAccount(); }
+      catch { toast('Не удалось сохранить просмотр экскурсии.'); }
+    }
   }
   function finish() {
     positioningToken++;
@@ -231,9 +266,10 @@
   });
   document.addEventListener('click', event => {
     if (!root.hidden && !card.contains(event.target)) { event.preventDefault(); event.stopPropagation(); return; }
-    if (!event.target.closest('#startSiteTour')) return;
+    const launch = event.target.closest('#startSiteTour,#startUpdateTour');
+    if (!launch) return;
     event.preventDefault();
-    start();
+    start(launch.id === 'startUpdateTour');
   });
   document.addEventListener('keydown', event => {
     if (root.hidden) return;
@@ -243,6 +279,7 @@
     if (!isTransitioning && event.key === 'ArrowLeft' && stepIndex > 0) enterStep(stepIndex - 1);
   });
   const reposition = () => {
+    if (!root.hidden && stepIndex === -1) { placeCard(); return; }
     if (root.hidden || !currentTarget || isTransitioning || repositionFrame) return;
     repositionFrame = requestAnimationFrame(() => {
       repositionFrame = 0;
@@ -254,5 +291,8 @@
   };
   window.addEventListener('resize', reposition);
   window.addEventListener('scroll', reposition, {passive:true});
+  window.offerCourseTour = () => {
+    if (!account || state.courseTourSeen || page !== 'home' || !root.hidden || document.querySelector('dialog[open]')) return;
+    start(true);
+  };
 })();
-
