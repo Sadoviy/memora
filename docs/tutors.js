@@ -52,10 +52,12 @@ function tutorSelect(select){
  trigger.type='button'
  trigger.className='button task-trigger'
  trigger.setAttribute('aria-haspopup','dialog')
+ trigger.setAttribute('aria-controls','modal')
+ trigger.innerHTML='<svg class="task-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><strong></strong><span>Изменить</span><svg class="collection-dropdown-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 9 5 5 5-5"/></svg>'
  const title=select.parentElement.firstChild.textContent.trim()
  function sync(){
   const label=select.selectedOptions[0]?.textContent||'Выбрать'
-  trigger.textContent=label+' ⌄'
+  trigger.querySelector('strong').textContent=label
   trigger.setAttribute('aria-label',title+' '+label)
  }
  select.hidden=true
