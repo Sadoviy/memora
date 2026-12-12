@@ -152,3 +152,15 @@
 #modal .task-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:7px;max-height:55dvh;overflow:auto;overscroll-behavior:contain;padding:5px;margin:12px 0}
 #modal .task-grid .button{min-height:46px;padding:5px;font:600 16px system-ui,sans-serif;touch-action:manipulation}
 #design-app #modal .task-grid button[aria-pressed=true]{background:var(--accent-soft)!important;box-shadow:inset 0 0 0 2px var(--accent)!important}
+
+#tutor .variant-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+#tutor .variant-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(42px,1fr));gap:7px}
+#design-app #tutor .variant-grid .button{padding:4px;min-height:44px;font:600 16px system-ui;color:var(--text)!important;touch-action:manipulation}
+#design-app #tutor .variant-grid button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 18%,var(--surface))!important;border-color:var(--accent)!important}
+#tutor .variant-grid button:disabled{opacity:.42}
+#tutor .part .toolbar .field{flex:1}
+#tutor .part input{font-size:16px}
+#modal .task-grid strong{grid-column:1/-1;color:var(--text);padding:6px 0}
+#tutor .part .task-trigger{font-size:18px;border-color:var(--accent)}
+
+@media(max-width:600px){#tutor .variant-grid{grid-template-columns:repeat(5,minmax(0,1fr))}#tutor .part .toolbar .field{min-width:80px}}

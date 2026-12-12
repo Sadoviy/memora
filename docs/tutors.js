@@ -1,7 +1,7 @@
 async function tutorPDF(file){
  const lib=await import('./pdf.min.mjs')
  lib.GlobalWorkerOptions.workerSrc='./pdf.worker.min.mjs'
- return lib.getDocument({data:file instanceof ArrayBuffer?file:await file.arrayBuffer(),isEvalSupported:false}).promise
+ return lib.getDocument({data:file instanceof ArrayBuffer?file:await file.arrayBuffer(),wasmUrl:new URL("./wasm/",location.href).href,isEvalSupported:false}).promise
 }
 async function tutorScan(doc,n,width=1450){
  const p=await doc.getPage(n), v=p.getViewport({scale:width/p.getViewport({scale:1}).width})
@@ -43,7 +43,7 @@ function saveBook(db,id,file,index){
  })
 }
 function tutorSelect(select){
- if(!matchMedia('(any-pointer: coarse)').matches&&!navigator.maxTouchPoints)return enhanceCollectionSelect(select)
+ if(!select.closest('.part .toolbar')&&!matchMedia('(any-pointer: coarse)').matches&&!navigator.maxTouchPoints)return enhanceCollectionSelect(select)
  if(!select.matches('#taskNo,#first,#last,.part .toolbar select')){
   select.classList.add('touch-select')
   return
@@ -68,7 +68,15 @@ function tutorSelect(select){
   content.innerHTML='<h2>Выбери задание</h2><div class="task-grid"></div><button type="button" class="button">Отмена</button>'
   content.lastElementChild.onclick=()=>modal.close()
   const grid=content.querySelector('.task-grid')
+  let section=''
   for(const option of select.options){
+   const prefix=option.textContent[0]
+   if(prefix!==section&&/[АВ]/.test(prefix)){
+    section=prefix
+    const title=document.createElement('strong')
+    title.textContent='Часть '+prefix
+    grid.append(title)
+   }
    const item=document.createElement('button')
    item.type='button'
    item.className='button small'
@@ -295,6 +303,22 @@ function renderTutors(){
      }catch{damaged++}
     }
    }catch{toast('Не удалось прочитать старое хранилище сборников')}
+   for(const [id,entry] of catalog){
+    if(entry.index.known||entry.index.parser===2||entry.index.variants.length!==1)continue
+    let pdf
+    try{
+     if(!root.isConnected)return
+     if(el('emptyBooks'))el('emptyBooks').textContent='Уточняю варианты · '+entry.name
+     const file=await loadBook(id)
+     if(!file)continue
+     pdf=await tutorPDF(file)
+     const updated=await textBookIndex(pdf,()=>{})
+     if(!updated||updated.variants.length<=1)continue
+     const db=await openBookDB(owner)
+     try{await saveBook(db,id,new File([file],entry.name,{type:'application/pdf'}),updated)}finally{db.close()}
+     entry.index=updated
+    }catch{damaged++}finally{await pdf?.destroy().catch(()=>{})}
+   }
    if(damaged&&el('status'))el('status').textContent='Неполных сборников: '+damaged+'. Загрузи их PDF повторно.'
    display()
   }
@@ -334,16 +358,17 @@ function renderTutors(){
      if(!crypto.subtle)throw Error('Для загрузки открой сайт через HTTPS.')
      const data=await file.arrayBuffer()
      const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('')
-     if(catalog.has(id)){progress('Уже в библиотеке');continue}
+     if(catalog.has(id)&&(bookYears[id]||catalog.get(id).index.parser===2)){progress('Уже в библиотеке');continue}
      if(!bookYears[id])pdf=await tutorPDF(data)
      const index=await tutorIndex(pdf,id,progress)
+     if(catalog.has(id)&&index.variants.length<catalog.get(id).index.variants.length)throw Error('Сохранена прежняя разметка с большим числом вариантов')
      progress('Сохраняю…',.98)
      const db=await openBookDB(owner)
      try{await saveBook(db,id,file,index)}finally{db.close()}
      const entry={name:file.name,index}
      catalog.set(id,entry)
      job.add(id,entry)
-     progress('Готово')
+     progress('Готово · вариантов — '+index.variants.length)
     }catch(err){
      progress(err?.name==='QuotaExceededError'?'Недостаточно места в браузере':err?.name==='InvalidPDFException'?'Не удалось прочитать PDF':err?.message||'Ошибка импорта')
     }finally{
@@ -394,8 +419,10 @@ function renderTutors(){
   row.className='part'
   row.innerHTML=`<label class="field">Сборник<select></select></label>
    <div class="toolbar"><label class="field">Задание<select></select></label>
-   <label class="field">Варианты<input placeholder="2, 5, 8–10" required></label>
-   <button type="button" class="button" aria-label="Убрать задание">×</button></div>`
+
+   <button type="button" class="button" aria-label="Убрать задание">Убрать</button></div>
+   <div class="variant-head"><strong>Варианты</strong><button class="button small" type="button" data-all>Выбрать все</button></div>
+   <div class="variant-grid"></div><label class="field">Номера или диапазон<input placeholder="Например, 1–3, 5" required></label>`
   const [book,number]=row.querySelectorAll('select')
   for(const [id,entry] of catalog)book.add(new Option(entry.name,id))
   const previous=parts.lastElementChild
@@ -403,12 +430,46 @@ function renderTutors(){
    book.value=previous.querySelector('select').value
    row.querySelector('input').value=previous.querySelector('input').value
   }
+  const input=row.querySelector('input'),grid=row.querySelector('.variant-grid'),allButton=row.querySelector('[data-all]')
+  function syncVariants(){
+   const variants=catalog.get(book.value).index.variants
+   const ranges=input.value.split(/[,;]+/).map(x=>x.trim().split(/[-–—−]/).map(Number))
+   let selected=0,available=0
+   for(const [i,b] of Array.from(grid.children).entries()){
+    b.disabled=!variants[i].some(t=>t.q===number.value)||missingText(book.value,i+1,number.value)
+    const active=!b.disabled&&ranges.some(([a,z=a])=>a<=i+1&&z>=i+1)
+    b.setAttribute('aria-pressed',String(active))
+    if(!b.disabled)available++
+    if(active)selected++
+   }
+   allButton.textContent=selected===available?'Сбросить':'Выбрать все'
+   allButton.onclick=()=>choose(selected===available?[]:Array.from(grid.children).filter(b=>!b.disabled))
+  }
+  function choose(buttons){
+   input.value=buttons.map(b=>b.textContent).join(', ')
+   input.dispatchEvent(new Event('input',{bubbles:true}))
+  }
+  grid.onclick=e=>{
+   const button=e.target.closest('button')
+   if(!button)return
+   choose(Array.from(grid.children).filter(b=>(b===button)!==(b.getAttribute('aria-pressed')==='true')))
+  }
+  input.oninput=number.onchange=syncVariants
   function options(){
    const previousNumber=number.value
    const all=catalog.get(book.value).index.variants.flat()
    number.replaceChildren(...Array.from(new Set(all.map(t=>t.q)),q=>new Option(q,q)))
    if(all.some(t=>t.q===previousNumber))number.value=previousNumber
    number.dispatchEvent(new Event('optionschanged'))
+   grid.replaceChildren(...catalog.get(book.value).index.variants.map((_,i)=>{
+    const b=document.createElement('button')
+    b.type='button'
+    b.className='button small'
+    b.textContent=i+1
+    b.setAttribute('aria-label','Вариант '+(i+1))
+    return b
+   }))
+   syncVariants()
   }
   options()
   book.onchange=options
@@ -428,11 +489,12 @@ function renderTutors(){
    const {name,index}=catalog.get(id)
    const raw=row.querySelector('input').value.trim()
    row.summary=name+' · '+q+' · '+raw
-   for(const token of raw.split(',')){
-    const match=token.trim().match(/^(\d+)(?:\s*[-–—]\s*(\d+))?$/)
+   if(!raw){total.textContent='Выбери варианты для задания '+q;return null}
+   for(const token of raw.split(/[,;]+/)){
+    const match=token.trim().match(/^(\d+)(?:\s*[-–—−]\s*(\d+))?$/)
     const start=Number(match?.[1]),end=Number(match?.[2]||start)
     if(!start||start>end||end>index.variants.length){
-     total.textContent='Строка '+n+' — укажи варианты от 1 до '+index.variants.length+', например 2, 5, 8–10'
+     total.textContent=index.variants.length===1?'Распознан один вариант. Проверь PDF и таблицу ответов.':'Строка '+n+' — укажи варианты от 1 до '+index.variants.length
      return null
     }
     for(let v=start;v<=end;v++){
@@ -444,6 +506,8 @@ function renderTutors(){
    }
   }
   total.textContent=tasks.size?'Заданий без повторов — '+tasks.size:'Добавь задание'
+  const manual=[...tasks.values()].filter(t=>!t.a).length
+  if(manual)total.textContent+=' · Для самопроверки — '+manual+' (ответы не распознаны)'
   if(skipped)total.textContent=(tasks.size?total.textContent+' · ':'')+missingNotice
   return [...tasks.values()]
  }
@@ -645,14 +709,130 @@ function tutorWorker(){
  const base=new URL('./ocr/',location.href).href
  return Tesseract.createWorker('rus',1,{workerPath:base+'worker.min.js',corePath:base+'tesseract-core-simd-lstm.wasm.js',langPath:base.slice(0,-1)})
 }
+// PDF text layers often confuse the label А1 with АЛ, АЗ with А3, etc.
+// Correct only task identifiers. Never rewrite a question or infer an answer.
+function bookLabel(raw){
+ const s=raw.toUpperCase().replace(/[\s.<>/]/g,'')
+ const m=/^([AАДЛ4BВБS3856])([0-9ОЛIЗЪБSТВ]{1,2})$/.exec(s)
+ if(!m)return ''
+ const digits=m[2].replace(/[ОЛIЗЪБSТВ]/g,c=>({'О':0,'Л':1,I:1,'З':3,'Ъ':3,'Б':6,S:5,'Т':7,'В':8})[c])
+ return Number(digits)?(/[AАДЛ4]/.test(m[1])?'А':'В')+Number(digits):''
+}
+function answerGrid(items,p){
+ const key=s=>/^[1-9]\d?\.?$/.test(s)?String(parseInt(s)):bookLabel(s)
+ const rows=[]
+ for(const item of items.slice().sort((a,b)=>a.y-b.y)){
+  if(!rows.length||item.y-rows.at(-1)[0].y>.005)rows.push([])
+  rows.at(-1).push(item)
+ }
+ const lines=rows.map(row=>row.sort((a,b)=>a.x-b.x).map(x=>x.text.replace(/\s/g,'')))
+ const valid=lines.filter(row=>row.length>1&&key(row[0]))
+ if(valid.length<4)return
+ const width=valid.map(r=>r.length-1).sort((a,b)=>a-b)[Math.floor(valid.length/2)]
+ const cells=new Map()
+ const numbered=valid.some(r=>key(r[0])==='1')&&valid.some(r=>key(r[0])==='2')&&valid.some(r=>key(r[0])==='3')
+ for(const row of valid){
+  const q=numbered?key(row[0]):bookLabel(row[0])
+  if(!q)continue
+  if(row.length!==width+1||cells.has(q)){cells.set(q,[]);continue}
+  cells.set(q,row.slice(1).map(a=>q.startsWith('А')?(/^[1-9]$/.test(a)?a:''):(/^[\dА-ЯЁа-яё/-]+$/.test(a)&&!/[А-Я][ЗБ][А-Я]/.test(a)?a:'')))
+ }
+ if([...cells.values()].filter(r=>r.some(Boolean)).length>=4)return {cells,width,p,numbered}
+}
+async function textBookIndex(doc,progress){
+ const pages=[],tables=[]
+ for(let p=doc.numPages;p>=1;p--){
+  progress('Проверяю разметку · '+(doc.numPages-p+1)+' / '+doc.numPages,.01)
+  const page=await doc.getPage(p),view=page.getViewport({scale:1})
+  const {items}=await page.getTextContent()
+  const parts=[]
+  for(const item of items){
+   if(!item.str?.trim())continue
+   const [x,y]=view.convertToViewportPoint(item.transform[4],item.transform[5])
+   parts.push({text:item.str.trim(),x:x/view.width,y:y/view.height,h:item.height/view.height})
+  }
+  if(p>doc.numPages-10){
+   const table=answerGrid(parts,p)
+   if(table){tables.unshift(table);continue}
+  }
+  if(!tables.length&&p<=doc.numPages-5)return
+  const labels=[]
+  const numbered=tables[0]?.numbered
+  for(const [i,r] of parts.entries()){
+   if(r.x>.20)continue
+   const next=parts[i+1]
+   const prefix=next&&Math.abs(next.y-r.y)<.004&&next.x-r.x<.05&&r.text.length<4&&!r.text.endsWith('.')?r.text+next.text:r.text
+   const correctedPrefix=prefix.replace(/^\/[15](?=\d\d\s*\.)/,'А').replace(/^£5(?=\d\s*\.)/,'В').replace(/^([АA])Z[OО0](?=\s*\.)/,'$1З0').replace(/^\/И(?=\s*З\s*\.)/,'А1')
+   const m=correctedPrefix.match(/^[<>/]?\s*([АAДЛ4ВBБS3856]\s*[0-9ОЛIЗЪБSТВ](?:\s*[0-9ОЛIЗЪБSТВ])?)\s*(?:[.)]|$)/i)
+   const q=numbered?r.text.match(/^(?:№\s*)?([1-9]\d?)\.(?:\s|$)/)?.[1]:m&&bookLabel(m[1])
+   if(q||/^[AА][МM]\s*\./.test(prefix)||/^\.\s+[А-Я]/.test(prefix))labels.push({q:q||'',p,textTop:Math.max(0,r.y-r.h-.002),y:Math.max(0,r.y-r.h-.025)})
+  }
+  if(labels.length){
+   labels.sort((a,b)=>a.y-b.y)
+   // Resolve an isolated misread number only between two consecutive neighbours.
+   for(let j=1;j<labels.length-1&&!numbered;j++){
+    const a=labels[j-1].q,b=labels[j].q,c=labels[j+1].q
+    if(a[0]===c[0]&&+c.slice(1)===+a.slice(1)+2&&(!b||a[0]===b[0]&&+b.slice(1)<=+a.slice(1))){
+     const corrected=a[0]+(+a.slice(1)+1)
+     if(tables.some(t=>t.cells.has(corrected)))labels[j].q=corrected
+    }
+   }
+   const last=labels.at(-1),nextPage=pages[0]?.[0]
+   if(!numbered&&last.q.startsWith('А')&&nextPage?.q.startsWith('А')&&nextPage.p===p+1&&+nextPage.q.slice(1)===+last.q.slice(1)+2){
+    // A missing label at the page break can be anchored by two complete option lists.
+    const prompts=parts.filter((r,i)=>r.y>last.y+.04&&r.x<.18&&/^[А-ЯA-Z].{8}/.test(r.text)&&
+     parts.slice(0,i).some(t=>t.y>last.y&&t.y<r.y&&/^4[)]/.test(t.text))&&
+     parts.slice(i+1,i+5).some(t=>t.y>r.y&&/^1(?:[)]|$)/.test(t.text)))
+    if(prompts.length===1){
+     const r=prompts[0]
+     labels.push({q:'А'+(+last.q.slice(1)+1),p,textTop:r.y-r.h-.002,y:r.y-r.h-.025})
+    }
+   }
+   pages.unshift(labels.filter(t=>t.q))
+  }
+ }
+ if(!tables.length)return
+ const variants=[]
+ const numbered=tables[0].numbered
+ for(const labels of pages){
+  const first=labels.findIndex(t=>t.q===(numbered?'1':'А1'))
+  const start=first>=0&&first<3&&labels.slice(first+1,first+6).some(t=>/^(А)?[234]$/.test(t.q))
+  if(start)variants.push([])
+  const v=variants.at(-1)
+  if(!v)continue
+  for(const item of labels.slice(start?first:0)){
+   const q=item.q,prev=v.at(-1)
+   if(q.startsWith('В')&&prev?.q.startsWith('А')&&+q.slice(1)>3)continue
+   if(q.startsWith('В')&&prev?.q.startsWith('А')&&labels.some(t=>t.y>item.y&&t.q.startsWith('А')&&+t.q.slice(1)>+prev.q.slice(1)))continue
+   if(numbered&&(!tables.some(t=>t.cells.has(q))||prev&&+q<=+prev.q))continue
+   if(!numbered&&prev&&(q[0]<prev.q[0]||q[0]===prev.q[0]&&(+q.slice(1)<=+prev.q.slice(1)||+q.slice(1)>+prev.q.slice(1)+8)))continue
+   v.push(item)
+  }
+ }
+ if(!variants.length||variants.some(v=>v.length<3))return
+ const columns=tables.flatMap(t=>Array.from({length:t.width},(_,col)=>({t,col})))
+ if(variants.length!==columns.length)return
+ for(const [i,v] of variants.entries()){
+  const {t,col}=columns[i]
+  for(const item of v){
+   const choice=item.q.startsWith('А')
+   Object.assign(item,{choice,scan:!numbered&&item.q.startsWith('В'),a:t.cells.get(item.q)?.[col]||'',keyPage:t.p})
+  }
+ }
+ return {variants,parser:2}
+}
+
+
 async function tutorIndex(doc,hash,progress){
  if(bookYears[hash])return indexedBook(hash)
+ const direct=await textBookIndex(doc,progress)
+ if(direct)return direct
  const worker=await tutorWorker()
  try{
   const variants=[],tables=[]
   const label=line=>{
-   const m=line.match(/^\s*([АAВB])\s*(\d{1,2})[.)\s]+(.*)/i)
-   return m&&{q:(/[АA]/i.test(m[1])?'А':'В')+Number(m[2]),rest:m[3]}
+   const m=line.match(/^\s*[,«'’]?\s*([АAДЛВBБS]\s*[0-9ОЛIЗЪБSТВ]{1,2})[.)\s]+(.*)/i)
+   return m&&{q:bookLabel(m[1]),rest:m[2]}
   }
   async function read(p,keys){
    // Answers are scanned backwards, then exercises forwards.
@@ -699,8 +879,13 @@ async function tutorIndex(doc,hash,progress){
   }
   const end=tables[0]?.p||doc.numPages
   for(let p=1;p<end;p++){
-   for(const r of await read(p,false)){
-    if(r.q==='А1'&&(!variants.length||variants.at(-1).length>3))variants.push([])
+   const labels=await read(p,false)
+   const first=labels.findIndex(r=>/^А[1-3]$/.test(r.q))
+   const restart=first>=0&&first<=2&&labels.slice(first+1,first+6).some(r=>/^А[2-6]$/.test(r.q)&&r.q>labels[first].q)
+   const prevGroup=variants.at(-1)
+   const newVariant=restart&&(!prevGroup||prevGroup.some(t=>t.q.startsWith('В'))||prevGroup.length>6)
+   if(newVariant)variants.push([])
+   for(const r of labels.slice(newVariant?first:0)){
     const v=variants.at(-1)
     if(!v||v.some(t=>t.q===r.q))continue
     let col=variants.length-1,answer='',keyPage=end
@@ -715,16 +900,16 @@ async function tutorIndex(doc,hash,progress){
     if(prev&&prev.q[0]===r.q[0]){
      const last=Number(prev.q.slice(1))
      if(number<=last||number-last>8)continue
-     for(let j=last+1;j<number;j++){
-      v.push({q:r.q[0]+j,y:prev.y,p:prev.p,a:'',choice:r.q.startsWith('А'),keyPage})
-     }
+
     }
     v.push({q:r.q,y:r.y,p,a:answer,choice:r.q.startsWith('А'),keyPage})
    }
   }
   if(!tables.length)throw Error('Таблица не распознана. Не могу проверить ответы по этому скану.');
-  if(!variants.length)throw Error('Не удалось найти начало вариантов А1 на скане.')
-  return {variants}
+  if(!variants.length)throw Error('Не удалось определить варианты. Проверь качество скана и нумерацию заданий.')
+  const columns=tables.reduce((sum,t)=>sum+t.width,0)
+  if(variants.length!==columns)throw Error('Распознано вариантов — '+variants.length+', столбцов с ответами — '+columns+'. Не удалось надёжно сопоставить ответы с заданиями.')
+  return {variants,parser:2}
  }finally{await worker.terminate()}
 }
 
@@ -751,11 +936,11 @@ async function taskScreenshot(pdf,id,group,task){
   if(year===2019){left=392;right=1810}
  }else{
   const next=group[group.indexOf(task)+1]
-  top=(task.y+.016)*viewport.height
-  bottom=(next?.p===task.p?next.y+.020:0.98)*viewport.height
+  top=(task.textTop??(task.y+.016))*viewport.height
+  bottom=(next?.p===task.p?(next.textTop??(next.y+.020)):0.98)*viewport.height
   if(bottom<=top||(!task.y&&bottom>viewport.height*.9))throw Error('Границы задания не распознаны')
  }
- const bounds={page,viewport,top,bottom}
+ const bounds={page,viewport,top,bottom,scan:task.scan}
  top=Math.max(0,Math.floor(top-5))
  bottom=Math.min(viewport.height,Math.ceil(bottom+Math.min(96,viewport.height*.04)))
  left=Math.max(0,left-70)
@@ -811,13 +996,14 @@ async function taskScreenshot(pdf,id,group,task){
 
 function readableTask(raw,q,count){
  const text=raw.replace(/([а-яё])-\s*\n\s*(?=[а-яё])/gi,'$1').replace(/\s+/g,' ').trim()
- const label=text.match(/^([АAВB])\s*(\d{1,2})[.)]\s*/i)
+ const label=text.match(/^([АAВB]?)\s*(\d{1,2})[.)]\s*/i)
  if(!label||label[1].toUpperCase().replace('A','А').replace('B','В')+label[2]!==q)return
  const body=text.slice(label[0].length)
  if(body.length<16||/[�□]|рисунк|рисун[ок]|изображ|схем|таблиц|диаграм|график|иллюстрац|фотограф|формул|соответстви|(?:^|\s)[АAВB]\s*\d{1,2}[.)]/i.test(body))return
- if(!count)return /[.?!:]$/.test(body)?body:null
+ if(!count&&!/\d\)/.test(body))return /[.?!:]$/.test(body)?body:null
  const markers=[...body.matchAll(/(?:^|\s)(\d+)\)\s*/g)]
- if(markers.length!==count)return
+ if(!count&&markers.length>=2&&markers.length<=12)count=markers.length
+ if(!count||markers.length!==count)return
  const options=new Array(count)
  for(const [i,m] of markers.entries()){
   const n=Number(m[1])
@@ -842,9 +1028,9 @@ async function showTaskText(paper,image,q,count,zoom){
     const y=viewport.convertToViewportPoint(item.transform[4],item.transform[5])[1]
     return y>=top&&y<=bottom
    })
-   text=readableTask(lines.map(x=>x.str+(x.hasEOL?'\n':'')).join(' '),q,count)
+   if(!image.taskBounds.scan)text=readableTask(lines.map(x=>x.str+(x.hasEOL?'\n':'')).join(' '),q,count)
   }
-  if(!text&&paper.isConnected&&count){
+  if(!text&&paper.isConnected){
    clearTimeout(readerTimeout)
    taskReader??=tutorWorker().catch(err=>{taskReader=null;throw err})
    const worker=await taskReader
