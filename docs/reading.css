@@ -1133,3 +1133,9 @@ html[data-appearance="light"] #design-app #modal .taxonomy-avatar-menu .taxonomy
   translate:none!important;
   filter:none!important;
 }
+
+html[data-appearance="light"] #design-app :is(.set-icon-choice>span,.set-icon-choice>small,.tour-launch>span,.survey-prompt-icon,.recent-empty>span){color:color-mix(in srgb,var(--accent) 32%,var(--text))!important;-webkit-text-fill-color:currentColor!important}
+html[data-appearance="light"] #design-app #tutor #book :is(span,svg){color:var(--text)!important;-webkit-text-fill-color:currentColor!important}
+
+html[data-appearance="light"] #design-app :is(.site-tour-kicker,.nav[data-nav="builder"]>span:first-child){color:color-mix(in srgb,var(--accent) 32%,var(--text))!important;-webkit-text-fill-color:currentColor!important}
+html[data-design="reading"][data-appearance="light"] #design-app .sidebar nav#mainNav .nav[data-nav="builder"] span{color:color-mix(in srgb,var(--accent) 32%,var(--text))!important;-webkit-text-fill-color:currentColor!important}

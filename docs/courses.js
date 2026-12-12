@@ -236,6 +236,8 @@ function courseTest(root,id,work,btn){
   ${task.choices?`<div class="toolbar">${Array.from({length:task.choices},(_,i)=>btn('pick',i+1,i+1)).join('')}</div>`:'<label class="field">Ответ<input required maxlength="500" autocomplete="off"></label>'}
   <p role="alert"></p><div class="toolbar">${pos?btn('prev','Назад'):''}<button class="button primary">${pos===answers.length-1?'Сдать работу':'Дальше'}</button></div></form>`
   const form=root.querySelector('form'),input=form.querySelector('input')
+  const image=form.querySelector('.paper img')
+  if(image)image.decode().then(()=>showTaskText(image.parentElement,image,task.q.split(' · ').at(-1),task.choices,form.querySelector('[data-operation=zoom]'))).catch(()=>{})
   function sync(){form.querySelectorAll('[data-operation=pick]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===answers[pos])))}
   if(input){input.value=answers[pos];input.oninput=()=>answers[pos]=input.value}
   sync()

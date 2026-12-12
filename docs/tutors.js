@@ -42,6 +42,49 @@ function saveBook(db,id,file,index){
   tx.objectStore('entries').put({id,name:file.name,grid:bookYears[id]?null:index},id)
  })
 }
+function tutorSelect(select){
+ if(!matchMedia('(any-pointer: coarse)').matches&&!navigator.maxTouchPoints)return enhanceCollectionSelect(select)
+ if(!select.matches('#taskNo,#first,#last,.part .toolbar select')){
+  select.classList.add('touch-select')
+  return
+ }
+ const trigger=document.createElement('button')
+ trigger.type='button'
+ trigger.className='button task-trigger'
+ trigger.setAttribute('aria-haspopup','dialog')
+ const title=select.parentElement.firstChild.textContent.trim()
+ function sync(){
+  const label=select.selectedOptions[0]?.textContent||'Выбрать'
+  trigger.textContent=label+' ⌄'
+  trigger.setAttribute('aria-label',title+' '+label)
+ }
+ select.hidden=true
+ select.after(trigger)
+ select.addEventListener('change',sync)
+ select.addEventListener('optionschanged',sync)
+ sync()
+ trigger.onclick=()=>{
+  const modal=$('#modal'),content=$('#modalContent')
+  content.innerHTML='<h2>Выбери задание</h2><div class="task-grid"></div><button type="button" class="button">Отмена</button>'
+  content.lastElementChild.onclick=()=>modal.close()
+  const grid=content.querySelector('.task-grid')
+  for(const option of select.options){
+   const item=document.createElement('button')
+   item.type='button'
+   item.className='button small'
+   item.textContent=option.textContent
+   item.setAttribute('aria-pressed',String(option.selected))
+   item.onclick=()=>{
+    select.value=option.value
+    select.dispatchEvent(new Event('change',{bubbles:true}))
+    modal.close()
+   }
+   grid.append(item)
+  }
+  modal.showModal()
+  grid.querySelector('[aria-pressed=true]')?.focus()
+ }
+}
 function renderTutors(){
  const homework=page==='homework'
  const returnLabel=homework?'К домашним заданиям':'К занятиям'
@@ -361,8 +404,10 @@ function renderTutors(){
    row.querySelector('input').value=previous.querySelector('input').value
   }
   function options(){
+   const previousNumber=number.value
    const all=catalog.get(book.value).index.variants.flat()
    number.replaceChildren(...Array.from(new Set(all.map(t=>t.q)),q=>new Option(q,q)))
+   if(all.some(t=>t.q===previousNumber))number.value=previousNumber
    number.dispatchEvent(new Event('optionschanged'))
   }
   options()
@@ -370,8 +415,8 @@ function renderTutors(){
   row.onchange=row.oninput=collectParts
   row.querySelector('button').onclick=()=>{row.remove();collectParts()}
   parts.append(row)
-  enhanceCollectionSelect(book)
-  enhanceCollectionSelect(number)
+  tutorSelect(book)
+  tutorSelect(number)
   collectParts()
  }
  function collectParts(){
@@ -457,7 +502,7 @@ function renderTutors(){
     el('notice').textContent=grid.known?'В части А выбери номер ответа. В части В введи ответ как в бланке.':'Номера распознаны по скану. Сверяй их со страницей. Для неполных ключей доступна самопроверка.'
    }
    el('variant').onchange()
-   root.querySelectorAll('select').forEach(enhanceCollectionSelect)
+   root.querySelectorAll('select').forEach(tutorSelect)
   }else if(mixed){
    el('addPart').onclick=addPart
    addPart()
@@ -529,6 +574,7 @@ function renderTutors(){
      if(!paper.isConnected)return
      paper.replaceChildren(image)
      el('zoom').onclick=()=>paper.classList.toggle('zoom')
+     showTaskText(paper,image,original.q,original.choice?original.choices||5:0,el('zoom'))
     }catch(err){paper.textContent=err.message;return}
    }
    el('reply').inert=false
@@ -595,10 +641,13 @@ function renderTutors(){
  }
  list()
 }
+function tutorWorker(){
+ const base=new URL('./ocr/',location.href).href
+ return Tesseract.createWorker('rus',1,{workerPath:base+'worker.min.js',corePath:base+'tesseract-core-simd-lstm.wasm.js',langPath:base.slice(0,-1)})
+}
 async function tutorIndex(doc,hash,progress){
  if(bookYears[hash])return indexedBook(hash)
- const base=new URL('./ocr/',location.href).href
- const worker=await Tesseract.createWorker('rus',1,{workerPath:base+'worker.min.js',corePath:base+'tesseract-core-simd-lstm.wasm.js',langPath:base.slice(0,-1)})
+ const worker=await tutorWorker()
  try{
   const variants=[],tables=[]
   const label=line=>{
@@ -702,17 +751,42 @@ async function taskScreenshot(pdf,id,group,task){
   if(year===2019){left=392;right=1810}
  }else{
   const next=group[group.indexOf(task)+1]
-  top=task.y*viewport.height
-  bottom=(next?.p===task.p?next.y:0.97)*viewport.height
+  top=(task.y+.016)*viewport.height
+  bottom=(next?.p===task.p?next.y+.020:0.98)*viewport.height
   if(bottom<=top||(!task.y&&bottom>viewport.height*.9))throw Error('Границы задания не распознаны')
  }
+ const bounds={page,viewport,top,bottom}
+ top=Math.max(0,Math.floor(top-5))
+ bottom=Math.min(viewport.height,Math.ceil(bottom+Math.min(96,viewport.height*.04)))
+ left=Math.max(0,left-70)
+ right=Math.min(width,right+70)
  const canvas=document.createElement('canvas')
+ canvas.taskBounds=bounds
  canvas.width=right-left
  canvas.height=Math.ceil(bottom-top)
  canvas.setAttribute('role','img')
  canvas.setAttribute('aria-label','Задание '+task.q)
  const ctx=canvas.getContext('2d')
  await page.render({canvasContext:ctx,viewport,transform:[1,0,0,1,-left,-top]}).promise
+ // Keep a line crossing the estimated edge, stopping in the gap before the next task.
+ const edge=Math.max(0,Math.floor(bounds.bottom-top))
+ if(edge<canvas.height){
+  const w=canvas.width,strip=ctx.getImageData(0,edge,w,canvas.height-edge)
+  let gap=0
+  for(let y=0;y<strip.height;y++){
+   let ink=0
+   for(let x=25;x<w-25;x+=2)if(strip.data[(y*w+x)*4]<145)ink++
+   gap=ink<8?gap+1:0
+   if(gap>=9){
+    const data=ctx.getImageData(0,0,w,edge+y+1)
+    canvas.height=data.height+8
+    ctx.fillStyle='white'
+    ctx.fillRect(0,0,w,canvas.height)
+    ctx.putImageData(data,0,0)
+    break
+   }
+  }
+ }
  if(task.bottom===938){
   // Ignore a centred page number when locating the last line of the exercise.
   const w=canvas.width,h=canvas.height,pixels=ctx.getImageData(0,0,w,h).data
@@ -732,5 +806,74 @@ async function taskScreenshot(pdf,id,group,task){
   }
  }
  return canvas
+}
+
+
+function readableTask(raw,q,count){
+ const text=raw.replace(/([а-яё])-\s*\n\s*(?=[а-яё])/gi,'$1').replace(/\s+/g,' ').trim()
+ const label=text.match(/^([АAВB])\s*(\d{1,2})[.)]\s*/i)
+ if(!label||label[1].toUpperCase().replace('A','А').replace('B','В')+label[2]!==q)return
+ const body=text.slice(label[0].length)
+ if(body.length<16||/[�□]|рисунк|рисун[ок]|изображ|схем|таблиц|диаграм|график|иллюстрац|фотограф|формул|соответстви|(?:^|\s)[АAВB]\s*\d{1,2}[.)]/i.test(body))return
+ if(!count)return /[.?!:]$/.test(body)?body:null
+ const markers=[...body.matchAll(/(?:^|\s)(\d+)\)\s*/g)]
+ if(markers.length!==count)return
+ const options=new Array(count)
+ for(const [i,m] of markers.entries()){
+  const n=Number(m[1])
+  const value=body.slice(m.index+m[0].length,markers[i+1]?.index).trim()
+  if(!value||n<1||n>count||options[n-1]||!/[.;?!]$/.test(value))return
+  options[n-1]=n+') '+value
+ }
+ const prompt=body.slice(0,markers[0].index).trim()
+ if(!prompt)return
+ return [prompt,...options].join('\n')
+}
+
+let taskReader,readerTimeout
+async function showTaskText(paper,image,q,count,zoom){
+ try{
+  let text
+  if(image.taskBounds){
+   const {page,viewport,top,bottom}=image.taskBounds
+   const {items}=await page.getTextContent()
+   const lines=items.filter(item=>{
+    if(!item.str)return false
+    const y=viewport.convertToViewportPoint(item.transform[4],item.transform[5])[1]
+    return y>=top&&y<=bottom
+   })
+   text=readableTask(lines.map(x=>x.str+(x.hasEOL?'\n':'')).join(' '),q,count)
+  }
+  if(!text&&paper.isConnected&&count){
+   clearTimeout(readerTimeout)
+   taskReader??=tutorWorker().catch(err=>{taskReader=null;throw err})
+   const worker=await taskReader
+   try{
+    if(!paper.isConnected)return
+    const {data}=await worker.recognize(image)
+    if(data.confidence>=90)text=readableTask(data.text,q,count)
+   }finally{
+    clearTimeout(readerTimeout)
+    readerTimeout=setTimeout(()=>{worker.terminate();taskReader=null},30000)
+   }
+  }
+  if(!text||!paper.isConnected||paper.classList.contains('zoom'))return
+  const block=document.createElement('p'),toggle=document.createElement('button')
+  block.className='task-text'
+  block.textContent=text
+  toggle.type='button'
+  toggle.className='button small'
+  function display(original){
+   paper.replaceChildren(original?image:block)
+   zoom.hidden=!original
+   paper.classList.remove('zoom')
+   toggle.textContent=original?'Показать текст':'Показать оригинал'
+  }
+  toggle.onclick=()=>display(paper.contains(block))
+  paper.after(toggle)
+  display(false)
+ }catch{
+  // The original remains available if text extraction fails.
+ }
 }
 

@@ -32,7 +32,7 @@ header{background:#171622ed;border-color:var(--border)}
 @media(prefers-reduced-motion:reduce){.add-theme,.add-theme.selected{animation:none;transition:none}}
 /* Requested red, black and white palette */
 :root{color-scheme:dark;--accent:#ed2638;--accent-soft:#351115;--bg:#090909;--ink:#fff;--muted:#fff;--border:#383838;--card-bg:#111}
-body,body *{color:#fff}
+:where(html:not([data-appearance="light"])) body,:where(html:not([data-appearance="light"])) body *{color:#fff}
 body{background:#090909}
 .sidebar,header,.shell,.stat,.set-card,.panel,.button,.icon-btn,.date-tag,.chip,.search input,.card-face,.answer,.section-banner,dialog,.editor-card,.field input,.field textarea,.field select,.answer-input,.tabs button{background-color:#141414;border-color:#383838}
 header{background:#101010}
