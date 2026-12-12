@@ -1139,3 +1139,11 @@ html[data-appearance="light"] #design-app #tutor #book :is(span,svg){color:var(-
 
 html[data-appearance="light"] #design-app :is(.site-tour-kicker,.nav[data-nav="builder"]>span:first-child){color:color-mix(in srgb,var(--accent) 32%,var(--text))!important;-webkit-text-fill-color:currentColor!important}
 html[data-design="reading"][data-appearance="light"] #design-app .sidebar nav#mainNav .nav[data-nav="builder"] span{color:color-mix(in srgb,var(--accent) 32%,var(--text))!important;-webkit-text-fill-color:currentColor!important}
+
+html[data-design="reading"] #design-app #modal .settings-titlebar{background:var(--surface)!important}
+#design-app #modal .settings-close:not(:hover){background:var(--inset);color:var(--text);border-color:var(--line)}
+#design-app #modal .avatar-grid{grid-template-columns:repeat(auto-fit,minmax(68px,1fr));max-height:min(310px,42dvh);overflow-y:auto;padding:3px;scroll-padding:4px}
+#design-app #modal .avatar-choice{min-width:0;background:var(--inset)!important;border-color:var(--line);color:var(--text)}
+#design-app #modal .avatar-choice small{color:var(--text)!important;font-size:11px}
+#design-app #modal .avatar-choice:is(:hover,.selected){border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 15%,var(--surface))!important}
+#design-app #modal .avatar-choice.selected{outline:2px solid var(--accent);outline-offset:0}

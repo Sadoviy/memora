@@ -314,6 +314,28 @@ function openAuthDialog(tab='login'){
 }
 function openProfileDialog(){const sets=state.sets.length,groups=state.groups.length,roleLabel=account?.role==='teacher'?'Преподаватель':'Ученик';$('#modalContent').innerHTML=`<h2>Профиль</h2><div class="panel"><p><strong>${esc(account?.nickname||'Гость')}</strong>${account?` <span class="muted">@${esc(account.username)}</span>`:''}</p><p class="muted">${account?`${roleLabel} · локальный аккаунт на этом компьютере`:'Без аккаунта · гостевые данные хранятся отдельно'}</p><p class="muted">${sets} наборов · ${groups} оглавлений · ${state.sessions} занятий</p></div><p class="muted">Юзернейм уникален и задаётся при регистрации. Ник можно повторять и менять в разделе «Настройки → Кастомизация».</p><button class="button" id="closeProfile">Закрыть</button>`;$('#modal').showModal();$('#closeProfile').onclick=()=>$('#modal').close();}
 function openPrivacyDialog(){const checked=privacy.saveProgress;$('#modalContent').innerHTML=`<h2>Конфиденциальность</h2><p class="muted">Выбери, сохранять ли учебный прогресс для этого аккаунта.</p><label class="check-field"><input type="checkbox" id="saveProgressToggle" ${checked?'checked':''}>Сохранять прогресс и историю занятий</label><p class="muted">Если выключить, счётчики прогресса и занятий будут очищены и не попадут в файл аккаунтов. Наборы и карточки останутся.</p><div class="toolbar"><button class="button" id="cancelPrivacy">Отмена</button><button class="button primary" id="savePrivacy">Сохранить</button></div>`;$('#modal').showModal();$('#cancelPrivacy').onclick=()=>$('#modal').close();$('#savePrivacy').onclick=()=>{privacy.saveProgress=$('#saveProgressToggle').checked;if(!privacy.saveProgress){state.progress={};state.sessions=0;}save();$('#modal').close();toast('Настройки конфиденциальности сохранены');};}
+function profilePictures(){
+ const presets=[
+  ['Лиса','🦊'],['Кот','🐱'],['Панда','🐼'],['Сова','🦉'],['Лягушка','🐸'],['Кит','🐳'],
+  ['Кролик','🐰'],['Енот','🦝'],['Тигр','🐯'],['Пингвин','🐧'],['Коала','🐨'],['Дракон','🐲'],
+  ['Планета','🪐'],['Ракета','🚀'],['Луна','🌙'],['Солнце','☀️'],['Комета','☄️'],['Кристалл','💎'],
+  ['Кактус','🌵'],['Вишня','🍒'],['Гриб','🍄'],['Цветок','🌸'],['Клён','🍁'],['Волна','🌊']
+ ]
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=144
+ const ctx=canvas.getContext('2d')
+ if(!ctx)return []
+ ctx.textAlign='center'
+ ctx.textBaseline='middle'
+ ctx.font='92px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'
+ return presets.map(([label,emoji],i)=>{
+  ctx.fillStyle=['#ffe2c8','#fbe1ed','#d5eee3','#eee0ff','#e5f0cc','#d8edff'][i%6]
+  ctx.fillRect(0,0,144,144)
+  ctx.fillStyle='#322922'
+  ctx.fillText(emoji,72,76,120)
+  return [canvas.toDataURL(),label]
+ })
+}
 function openSettingsDialog(){
  const serverMode=location.protocol!=='file:',fonts=[['manrope','Manrope'],['system','Системный'],['georgia','Georgia'],['arial','Arial'],['verdana','Verdana']],avatars=[['person','Человек'],['leaf','Лист'],['dna','ДНК'],['math','Математика'],['book','Книга'],['star','Звезда']],palettes=[['#ed2638','Красный'],['#ff4fa3','Розовый'],['#ff7a28','Оранжевый'],['#efa532','Золотой'],['#9b5cff','Фиолетовый'],['#3485ff','Синий'],['#20c7d9','Бирюзовый'],['#19ae90','Морская волна'],['#3dbb6b','Зелёный'],['#a8c83a','Лаймовый']];
  const currentAccent=validAccent(uiPreferences.accent)?uiPreferences.accent:defaultAccent;
@@ -324,9 +346,21 @@ function openSettingsDialog(){
   const closeSettings=()=>{const dialog=$('#modal');dialog.classList.add('closing');window.setTimeout(()=>{if(dialog.open)dialog.close();dialog.classList.remove('closing');},180);};
   $('#closeSettingsTop').onclick=closeSettings;$('#settingsExport').onclick=()=>download({version:1,sets:state.sets,groups:state.groups},'Memora — резервная копия');$('#closeSettings').onclick=closeSettings;
  if(account){
+  const grid=$('#modal .avatar-grid')
+  for(const [image,label] of profilePictures()){
+   const button=document.createElement('button')
+   button.type='button'
+   button.className='avatar-choice'
+   button.dataset.avatarChoice=image
+   button.setAttribute('aria-label',label)
+   button.innerHTML='<span class="avatar"></span><small></small>'
+   button.lastChild.textContent=label
+   paintAvatar(button.firstChild,image)
+   grid.append(button)
+  }
   let picked=account.avatar||'person',pickedAccent=currentAccent,pickedEffect=['matte','neon'].includes(uiPreferences.effect)?uiPreferences.effect:'neon';
-  const setEffect=effect=>{if(!['matte','neon'].includes(effect))return;pickedEffect=effect;$('#customEffect').value=effect;$$('[data-effect-choice]').forEach(b=>{const selected=b.dataset.effectChoice===effect;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});};$$('[data-effect-choice]').forEach(button=>button.onclick=()=>setEffect(button.dataset.effectChoice));setEffect(pickedEffect);const avatarPreview=$('#avatarPreview'),setAvatar=value=>{picked=value;paintAvatar(avatarPreview,value);avatarPreview.classList.toggle('has-image',String(value).startsWith('data:image/'));$$('[data-avatar-choice]').forEach(b=>b.classList.toggle('selected',b.dataset.avatarChoice===value));};setAvatar(picked);
-  $$('[data-avatar-choice]').forEach(button=>button.onclick=()=>setAvatar(button.dataset.avatarChoice));
+  const setEffect=effect=>{if(!['matte','neon'].includes(effect))return;pickedEffect=effect;$('#customEffect').value=effect;$$('[data-effect-choice]').forEach(b=>{const selected=b.dataset.effectChoice===effect;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});};$$('[data-effect-choice]').forEach(button=>button.onclick=()=>setEffect(button.dataset.effectChoice));setEffect(pickedEffect);const avatarPreview=$('#avatarPreview'),setAvatar=value=>{picked=value;paintAvatar(avatarPreview,value);avatarPreview.classList.toggle('has-image',String(value).startsWith('data:image/'));grid.querySelectorAll('button').forEach(b=>{const selected=b.dataset.avatarChoice===value;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected))});};setAvatar(picked);
+  grid.querySelectorAll('button').forEach(button=>button.onclick=()=>setAvatar(button.dataset.avatarChoice));
   $('#resetAvatar').onclick=()=>setAvatar('person');
   $('#avatarUpload').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024){$('#customError').textContent='Выбери PNG, JPG или WebP размером до 5 МБ.';e.target.value='';return;}try{const bitmap=await createImageBitmap(file),edge=Math.min(bitmap.width,bitmap.height),canvas=document.createElement('canvas');canvas.width=canvas.height=512;canvas.getContext('2d').drawImage(bitmap,(bitmap.width-edge)/2,(bitmap.height-edge)/2,edge,edge,0,0,512,512);bitmap.close?.();let imageData=canvas.toDataURL('image/webp',.82);if(imageData.length>800000)imageData=canvas.toDataURL('image/jpeg',.76);if(imageData.length>800000)throw Error('Картинка слишком большая после сжатия. Выбери изображение попроще.');$('#customError').textContent='';setAvatar(imageData);}catch(err){$('#customError').textContent=err.message||'Не удалось обработать изображение.';}finally{e.target.value='';}};
   const setAccent=color=>{if(!validAccent(color))return;pickedAccent=color;$('#customAccent').value=color;$('.effect-picker').style.setProperty('--accent',color);$$('[data-accent]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.accent.toLowerCase()===color.toLowerCase())));};$$('[data-accent]').forEach(button=>button.onclick=()=>setAccent(button.dataset.accent));$('#customAccent').oninput=e=>setAccent(e.target.value);
