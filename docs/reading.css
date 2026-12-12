@@ -1147,3 +1147,5 @@ html[data-design="reading"] #design-app #modal .settings-titlebar{background:var
 #design-app #modal .avatar-choice small{color:var(--text)!important;font-size:11px}
 #design-app #modal .avatar-choice:is(:hover,.selected){border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 15%,var(--surface))!important}
 #design-app #modal .avatar-choice.selected{outline:2px solid var(--accent);outline-offset:0}
+
+#design-app #saveSet{width:100%;margin-top:14px;justify-content:center}
