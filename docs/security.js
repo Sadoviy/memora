@@ -1,5 +1,27 @@
 'use strict'
 const otpField='<label class="field">Код из приложения<input name="code" id="authCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code" placeholder="000000"></label>'
+function showMailCode(form,result,anchor){
+ form.dataset.challenge=result.challenge
+ form.dataset.stage=result.stage||''
+ let label=form.querySelector('.mail-code')
+ if(!label){
+  anchor.insertAdjacentHTML('beforebegin','<label class="field mail-code"><span></span><input name="mailCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code" placeholder="000000"><small class="muted">Код действует 5 минут. Если письма нет, проверь «Спам».</small><button type="button" class="button small">Отправить ещё раз</button></label>')
+  label=form.querySelector('.mail-code')
+  label.querySelector('button').onclick=()=>{
+   delete form.dataset.challenge
+   delete form.dataset.stage
+   label.remove()
+   form.requestSubmit()
+  }
+ }
+ label.querySelector('span').textContent=result.stage==='old'?'Код с текущей почты':result.stage==='new'?'Код с новой почты':'Код из письма Memora'
+ const field=label.querySelector('input')
+ field.value=''
+ field.focus()
+}
+function addMailCode(form,body){
+ if(form.dataset.challenge)Object.assign(body,{challenge:form.dataset.challenge,stage:form.dataset.stage,mailCode:form.elements.mailCode.value})
+}
 async function securityRequest(route,body){
  const response=await apiFetch('/api/'+route,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
  const result=await response.json()
@@ -19,40 +41,38 @@ function securityDialog(mode='security',token=''){
   message.textContent='Проверяем настройки…'
   securityRequest('security').then(s=>{
    message.textContent=''
-   fields.innerHTML='<p>'+(s.enabled?'Двухфакторная защита включена.':'Добавь второй шаг входа через приложение-аутентификатор.')+'</p>'+(s.enabled?'':'<button class="button primary" id="enableMfa" type="button">Подключить 2FA</button>')+(s.mailReady?'<p>'+(s.verified?'Почта подтверждена.':'Подтверди почту для восстановления пароля.')+'</p><button class="button" type="button" id="addMail">'+(s.verified?'Изменить почту':'Добавить почту')+'</button>':'<p class="muted">Восстановление по почте пока недоступно. Сохрани резервную копию ключа аутентификатора в надёжном месте.</p>')
-   if(!s.enabled)fields.querySelector('#enableMfa').onclick=()=>securityDialog('mfa-start')
-   if(s.mailReady)fields.querySelector('#addMail').onclick=()=>securityDialog('email',s.enabled)
+   const description=s.verified?'Код для входа приходит на подтверждённую почту.':s.legacy?'Сейчас вход защищён приложением. После подтверждения почты коды будут приходить на неё.':'Привяжи почту, чтобы получать коды входа и восстанавливать пароль. Для ранее созданных аккаунтов это по желанию.'
+   fields.innerHTML='<p>'+description+'</p>'+(s.mailReady?'<button class="button primary" type="button" id="addMail">'+(s.verified?'Изменить почту':'Привязать почту')+'</button>':'<p>Почтовый сервис временно недоступен.</p>')+'<p><a href="mailto:sadoviy8@gmail.com">Написать в поддержку</a></p>'
+   if(s.mailReady)fields.querySelector('#addMail').onclick=()=>securityDialog('email',s.legacy)
   }).catch(e=>message.textContent=e.message)
   return
  }
  submit.hidden=false
  if(mode==='forgot')fields.innerHTML='<label class="field">Юзернейм<input name="username" required maxlength="24" autocomplete="username"></label>'
  if(mode==='reset')fields.innerHTML='<label class="field">Новый пароль<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>'
- if(mode==='verify-email')submit.textContent='Подтвердить почту'
- if(mode==='email')fields.innerHTML='<label class="field">Почта<input name="email" type="email" required maxlength="254" autocomplete="email"></label>'+password+(token?otpField:'')
- if(mode==='mfa-start')fields.innerHTML='<p>Подтверди пароль. При подключении другие сеансы завершатся.</p>'+password
+ if(mode==='email')fields.innerHTML='<p>После подтверждения почты другие сеансы завершатся. Для входа понадобятся пароль и код из письма.</p>'+'<label class="field">Почта<input name="email" type="email" required maxlength="254" autocomplete="email"></label>'+password
  form.onsubmit=async e=>{
   e.preventDefault()
   const data=Object.fromEntries(new FormData(form))
-  if(mode==='reset'||mode==='verify-email')data.token=token
+  addMailCode(form,data)
+  if(mode==='reset')data.token=token
   submit.disabled=true
   message.textContent=''
   try{
    const result=await securityRequest(mode,data)
-   if(mode==='mfa-start'){
-    mode='mfa-confirm'
-    fields.insertAdjacentHTML('beforeend','<p>Введи ключ вручную в приложение-аутентификатор. Выбери код по времени (TOTP). Сохрани ключ в надёжном месте. Без него восстановить 2FA нельзя.</p><code style="display:block;overflow-wrap:anywhere;user-select:all"></code>'+otpField)
-    fields.querySelector('code').textContent=result.secret
-    fields.querySelector('#authCode').focus()
-    submit.textContent='Включить 2FA'
+   if(result.mailRequired){
+    showMailCode(form,result,message)
+    fields.querySelector('[name=email]').readOnly=true
+    if(token&&result.stage==='new'&&!fields.querySelector('#authCode'))fields.insertAdjacentHTML('beforeend',otpField)
+    submit.textContent='Подтвердить'
     return
    }
-   done({'mfa-confirm':'Защита включена. Для следующего входа дождись нового кода.',email:'Проверь почту и подтверди адрес в течение 15 минут.',forgot:'Если почта подтверждена, на неё придёт ссылка на 15 минут.',reset:'Пароль изменён. Все сеансы завершены. Войди заново.','verify-email':'Почта подтверждена.'}[mode])
+   done({email:'Почта подтверждена. При следующем входе мы отправим код на неё.',forgot:'Если почта подтверждена, на неё придёт одноразовая ссылка на 15 минут.',reset:'Пароль изменён. Все сеансы завершены. Войди заново.'}[mode])
   }catch(err){message.textContent=err.message}finally{submit.disabled=false}
  }
 }
 {
- const action=location.hash.match(/^#(reset|verify-email)=([a-f0-9]{64})$/)
+ const action=location.hash.match(/^#(reset)=([a-f0-9]{64})$/)
  if(action){
   history.replaceState(null,'',location.pathname+location.search)
   window.addEventListener('load',()=>securityDialog(action[1],action[2]),{once:true})
