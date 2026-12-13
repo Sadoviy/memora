@@ -1082,7 +1082,7 @@ html[data-appearance="light"] #design-app #modal .taxonomy-avatar-menu .taxonomy
 .site-tour-layer{position:fixed;inset:0;z-index:100000;pointer-events:none;color:var(--text);font-family:var(--font)}
 .site-tour-layer{overflow:hidden;pointer-events:auto}
 .site-tour-layer.is-dimmed{background:rgba(4,4,6,.72)}
-.site-tour-ring{position:absolute;z-index:1;box-shadow:0 0 0 200vmax rgba(4,4,6,.72);pointer-events:none}
+.site-tour-ring{position:absolute;border-radius:16px;z-index:1;box-shadow:0 0 0 200vmax rgba(4,4,6,.72);pointer-events:none}
 .site-tour-outline{position:absolute;inset:0;border:2px solid var(--accent);border-radius:inherit;box-shadow:inset 0 0 10px color-mix(in srgb,var(--accent) 42%,transparent)}
 .site-tour-card{position:fixed;z-index:2;max-width:calc(100vw - 24px);padding:20px 20px 16px;border:1px solid color-mix(in srgb,var(--accent) 42%,var(--line));border-radius:calc(var(--corner,16px) + 5px);background:color-mix(in srgb,var(--surface) 97%,var(--accent));color:var(--text);box-shadow:0 18px 70px rgba(0,0,0,.48),0 0 0 1px rgba(0,0,0,.52);pointer-events:auto}
 .site-tour-card h2{margin:8px 0 8px;font-size:clamp(18px,4.4vw,23px);line-height:1.2;letter-spacing:-.02em;color:var(--text)}
@@ -1092,11 +1092,11 @@ html[data-appearance="light"] #design-app #modal .taxonomy-avatar-menu .taxonomy
 .site-tour-kicker{display:block;color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.11em;line-height:1.35}
 .site-tour-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .site-tour-close{flex:0 0 30px;width:30px;height:30px;margin:-5px -5px 0 0;border:1px solid var(--line);border-radius:50%;background:var(--inset);color:var(--text);font-size:20px;line-height:1;display:grid;place-items:center;transition:transform 180ms ease,border-color 180ms ease,color 180ms ease}
-.site-tour-close:hover{transform:rotate(90deg);border-color:var(--accent);color:var(--accent)}
+@media(hover:hover){.site-tour-close:hover{transform:rotate(12deg);border-color:var(--accent);color:var(--accent)}}
 .site-tour-progress{display:flex;gap:5px;margin:12px 0 15px}
 .site-tour-progress i{height:3px;flex:1;border-radius:99px;background:var(--line);transition:background 180ms ease,box-shadow 180ms ease}
-.site-tour-progress i.done{background:color-mix(in srgb,var(--accent) 62%,var(--line))}
-.site-tour-progress i.current{background:var(--accent);box-shadow:0 0 9px color-mix(in srgb,var(--accent) 48%,transparent)}
+.site-tour-progress .done i{background:color-mix(in srgb,var(--accent) 62%,var(--line))}
+.site-tour-progress .current i{background:var(--accent);box-shadow:0 0 9px color-mix(in srgb,var(--accent) 48%,transparent)}
 .site-tour-actions,.site-tour-intro-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:18px}
 .site-tour-actions .button,.site-tour-intro-actions .button{min-height:40px}
 .site-tour-skip{display:block;margin:11px 0 0 auto;padding:3px 0;border:0;background:none;color:var(--muted);font-size:11px;cursor:pointer}
@@ -1149,3 +1149,24 @@ html[data-design="reading"] #design-app #modal .settings-titlebar{background:var
 #design-app #modal .avatar-choice.selected{outline:2px solid var(--accent);outline-offset:0}
 
 #design-app #saveSet{width:100%;margin-top:14px;justify-content:center}
+
+.site-tour-curtain{position:absolute;inset:0;z-index:1;pointer-events:none;background:#17171b;opacity:0}
+html[data-appearance="light"] .site-tour-curtain{background:#48484c}
+.site-tour-card{overscroll-behavior:contain}
+.site-tour-progress button{min-width:0;flex:1;background:none;color:var(--muted);font:inherit;border:0;cursor:pointer;touch-action:manipulation}
+.site-tour-card .site-tour-progress{gap:0;margin:0 -2px 3px}
+.site-tour-progress button{display:flex;align-items:center;padding:0 2px;min-height:30px}
+.site-tour-progress i{transform-origin:left}
+.site-tour-card button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(hover:hover){.site-tour-progress button:hover i{background:var(--accent)}}
+@media(prefers-reduced-motion:reduce){.site-tour-layer *{animation:none!important;transition:none!important}.site-tour-card button:active,.site-tour-close:hover{transform:none}}
+
+
+/* Keep the preview still as the editor switches panels. */
+#design-app .builder-motion, #design-app .builder-editor-panel,
+#design-app .builder-motion :is(.editor-card,.builder-preview,#preview){animation:none}
+@media (prefers-reduced-motion:no-preference){
+  #design-app:not(.motion-off) :is(.tabs button,#mainNav .nav){
+    transition:background-color .24s ease,color .2s ease,border-color .24s ease,box-shadow .24s ease,transform .15s ease;
+  }
+}
