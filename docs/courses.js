@@ -36,7 +36,7 @@ function courseView(root,homework,works,prepare){
   return `<time class="courseDate" datetime="${d.toISOString()}" aria-label="${when(time)}"><b>${d.getDate()}</b>${d.toLocaleString('ru',{month:'short'}).replace('.','')}</time>`
  }
  function meetingCard(p,c){
-  return `<div class="meetingLine">${dateMark(p.stamp)}<div class="courseCopy"><strong>${esc(p.body)}</strong><small>${when(p.stamp)} · ${audience(p,c)}</small></div><div class="toolbar">${p.url?`<a class="button small" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">К встрече ↗</a>`:''}${teacher?btn('link',p.url?'Изменить ссылку':'Добавить ссылку',p.id):''}</div></div>`
+  return `<div class="meetingLine">${dateMark(p.stamp)}<div class="courseCopy"><strong>${esc(p.body)}</strong><small>${when(p.stamp)} · ${audience(p,c)}</small></div><div class="toolbar">${/^https:\/\//i.test(p.url)?`<a class="button small" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">К встрече ↗</a>`:''}${teacher?btn('link',p.url?'Изменить ссылку':'Добавить ссылку',p.id):''}</div></div>`
  }
  function audience(item,c){
   if(!item.personal)return 'Весь курс'

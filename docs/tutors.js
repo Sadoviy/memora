@@ -208,7 +208,7 @@ function renderTutors(){
   <section id="books" class="panel"><h2>Мои сборники</h2><small>Сборники и прогресс сохраняются в этом браузере для текущего профиля.</small><button class="button primary" id="mix" hidden>Собрать домашнюю работу</button><p id="emptyBooks">Загружаю список…</p></section>`
   el('newLesson').onclick=()=>editor()
   el('book').onclick=()=>el('file').click()
-  if(!bookImports.has(owner))bookImports.set(owner,{busy:false,lines:[]})
+  if(!bookImports.has(owner))bookImports.set(owner,{busy:false,lines:[],files:[]})
   const job=bookImports.get(owner)
   function show(finished=false){
    if(!root.isConnected||!el('books'))return
@@ -335,6 +335,10 @@ function renderTutors(){
    const files=Array.from(e.target.files)
    e.target.value=''
    if(!files.length)return
+   const rejectFile=()=>{el('status').textContent='Выбери до 10 PDF по 100 МБ, суммарно до 300 МБ.'}
+   if(files.length>10||files.some(f=>!f.size||f.size>100*1024**2||!/[.]pdf$/i.test(f.name)||!['','application/pdf'].includes(f.type)))return rejectFile()
+   for(const file of files)if(await file.slice(0,5).text()!=='%PDF-')return rejectFile()
+   if([...files,...job.files.filter(Boolean)].reduce((sum,f)=>sum+f.size,0)>300*1024**2)return rejectFile()
    if(!job.busy){
     job.files=[]
     job.lines=[]

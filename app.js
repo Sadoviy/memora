@@ -1,8 +1,7 @@
 'use strict';
 const remoteApiOrigin=location.hostname.toLowerCase()==='sadoviy.github.io'?'https://sivwqhfipbxzxupavanf.supabase.co/functions/v1/memora-api':'';
 const remoteApiTokenKey='memora-remote-api-token-v1';
-const remoteApiPublicKey='sb_publishable_K2i6fNm4KRn6BwsA2wx5qQ_aML3o0Yk';
-function apiFetch(path,options={}){const headers=new Headers(options.headers||{});headers.set('apikey',remoteApiPublicKey);try{const token=localStorage.getItem(remoteApiTokenKey);if(token)headers.set('Authorization',`Bearer ${token}`);}catch{}return fetch(`${remoteApiOrigin}${path}`,{...options,headers,credentials:'omit'});}
+function apiFetch(path,options={}){const headers=new Headers(options.headers||{});try{const token=localStorage.getItem(remoteApiTokenKey);if(token)headers.set('Authorization',`Bearer ${token}`);}catch{}return fetch(`${remoteApiOrigin}${path}`,{...options,headers,credentials:'omit'});}
 const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

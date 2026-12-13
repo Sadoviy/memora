@@ -1,5 +1,4 @@
 const SUPABASE_API = 'https://sivwqhfipbxzxupavanf.supabase.co/functions/v1/memora-api';
-const SUPABASE_KEY = 'sb_publishable_K2i6fNm4KRn6BwsA2wx5qQ_aML3o0Yk';
 const allowedOrigins = new Set(['https://sadoviy.github.io']);
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -12,7 +11,7 @@ async function identify(request) {
   if (!token) return null;
   try {
     const response = await fetch(`${SUPABASE_API}/api/account`, {
-      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15000),
+      headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) return null;
     return normalizeUser((await response.json()).user);
