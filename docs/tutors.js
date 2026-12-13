@@ -1,6 +1,6 @@
 async function tutorPDF(file){
- const lib=await import('./pdf.min.mjs')
- lib.GlobalWorkerOptions.workerSrc='./pdf.worker.min.mjs'
+ const lib=await import('./pdf.min.mjs?v=6.5.438')
+ lib.GlobalWorkerOptions.workerSrc='./pdf.worker.min.mjs?v=6.5.438'
  return lib.getDocument({data:file instanceof ArrayBuffer?file:await file.arrayBuffer(),wasmUrl:new URL("./wasm/",location.href).href,isEvalSupported:false}).promise
 }
 async function tutorScan(doc,n,width=1450){
@@ -104,7 +104,7 @@ function renderTutors(){
  const root=$('#tutor'), el=id=>root.querySelector('#'+id)
  const btn=(id,label,primary=false)=>`<button type="button" class="button small ${primary?'primary':''}" id="${id}">${label}</button>`
  const field=(title,id,attrs='')=>`<label class="field">${title}<input id="${id}" ${attrs}></label>`
- const back=()=>{doc?.destroy();renderTutors()}
+ const back=()=>{doc?.loadingTask.destroy();renderTutors()}
  let doc,hash,grid,bookName
  const cache=()=>caches.open(owner)
  const path=id=>new URL('./books/'+id,location.href).href
@@ -179,7 +179,7 @@ function renderTutors(){
     output.push({q:(t.bookName||lesson.bookName)+' · Вариант '+v+' · '+t.q,a:item.a,choices:item.choice?item.choices||5:0,image:image.toDataURL('image/jpeg',.9)})
    }
    return output
-  }finally{for(const {pdf} of files.values())pdf.destroy()}
+  }finally{for(const {pdf} of files.values())pdf.loadingTask.destroy()}
  }
  function list(){
   const visible=lessons.filter(l=>isHomework(l)===homework)
@@ -242,7 +242,7 @@ function renderTutors(){
       const file=await loadBook(id)
       if(!file)throw Error('Загрузи исходный PDF ещё раз')
       const pdf=await tutorPDF(file)
-      if(!root.isConnected||!b.isConnected){pdf.destroy();return}
+      if(!root.isConnected||!b.isConnected){pdf.loadingTask.destroy();return}
       hash=id;bookName=name;doc=pdf;grid=index
       editor(true)
      }catch(err){status.textContent=err.message;b.disabled=false}
@@ -319,7 +319,7 @@ function renderTutors(){
      const db=await openBookDB(owner)
      try{await saveBook(db,id,new File([file],entry.name,{type:'application/pdf'}),updated)}finally{db.close()}
      entry.index=updated
-    }catch{damaged++}finally{await pdf?.destroy().catch(()=>{})}
+    }catch{damaged++}finally{await pdf?.loadingTask.destroy().catch(()=>{})}
    }
    if(damaged&&el('status'))el('status').textContent='Неполных сборников: '+damaged+'. Загрузи их PDF повторно.'
    display()
@@ -378,7 +378,7 @@ function renderTutors(){
     }catch(err){
      progress(err?.name==='QuotaExceededError'?'Недостаточно места в браузере':err?.name==='InvalidPDFException'?'Не удалось прочитать PDF':err?.message||'Ошибка импорта')
     }finally{
-     await pdf?.destroy().catch(()=>{})
+     await pdf?.loadingTask.destroy().catch(()=>{})
      job.files[i]=null
     }
    }
@@ -636,7 +636,7 @@ function renderTutors(){
      if(!doc||hash!==id){
       const f=await loadBook(id)
       if(!f)throw Error('Загрузи заново PDF «'+t.bookName+'»')
-      await doc?.destroy()
+      await doc?.loadingTask.destroy()
       doc=await tutorPDF(f);hash=id
      }
      if(!original)throw Error('Не удалось определить границы задания.')
@@ -702,7 +702,7 @@ function renderTutors(){
       if(seen.has(key))continue
       seen.add(key)
       const pdf=await tutorPDF(await loadBook(id))
-      try{keys.append(await tutorScan(pdf,t.keyPage))}finally{pdf.destroy()}
+      try{keys.append(await tutorScan(pdf,t.keyPage))}finally{pdf.loadingTask.destroy()}
      }
     }
    }
