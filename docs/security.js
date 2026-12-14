@@ -86,3 +86,111 @@ async function validImageFile(file,max){
  if(file.type==='image/jpeg')return starts(255,216,255)
  return file.type==='image/webp'&&starts(82,73,70,70)&&String.fromCharCode(...bytes.slice(8))==='WEBP'
 }
+
+const presenceUI=(()=>{
+ let current=null, online=false, owner=false, pending=null
+ const menu=document.getElementById('accountMenu')
+ const button=document.createElement('button')
+ button.type='button'
+ button.setAttribute('role','menuitem')
+ button.textContent='Статистика пользователей'
+ button.id='menuStatistics'
+ button.hidden=true
+ document.getElementById('menuProfile').after(button)
+ function clearStats(){
+  const view=document.getElementById('userStatistics')
+  if(!view)return
+  view.remove()
+  document.getElementById('modal').close()
+ }
+ function paint(){
+  button.hidden=!owner
+  const label=document.getElementById('accountStatus')
+  if(!current){delete label.dataset.online;return}
+  label.dataset.online=String(online)
+  label.textContent=(online?'Онлайн':'Офлайн')+' · @'+current.username
+  document.getElementById('menuSub').textContent=(online?'Онлайн':'Офлайн')+' · '+(current.role==='teacher'?'Преподаватель':'Ученик')+' · @'+current.username
+ }
+ function show(users){
+  const view=document.getElementById('userStatistics')
+  if(!view)return
+  const count=users.filter(u=>u.online).length
+  for(const [id,n] of [['total',users.length],['online',count],['offline',users.length-count]])view.querySelector('[data-count='+id+']').textContent=n
+  const search=view.querySelector('input'),list=view.querySelector('ul')
+  const renderList=()=>{
+   const q=search.value.trim().toLowerCase()
+   const rows=users.filter(u=>(u.nickname+' @'+u.username).toLowerCase().includes(q))
+   list.replaceChildren()
+   for(const user of rows){
+    const row=document.createElement('li'),identity=document.createElement('div'),login=document.createElement('small'),status=document.createElement('span')
+    identity.textContent=user.nickname
+    login.textContent='@'+user.username
+    identity.append(login)
+    status.dataset.online=String(user.online)
+    status.textContent=user.online?'Онлайн':'Офлайн'
+    row.append(identity,status)
+    list.append(row)
+   }
+   if(!rows.length)list.textContent='Совпадений нет'
+  }
+  search.oninput=renderList
+  renderList()
+  view.querySelector('[role=status]').textContent='Обновлено в '+new Date().toLocaleTimeString('ru-RU')+' · Онлайн за последние 90 секунд'
+ }
+ async function refresh(){
+  pending?.abort()
+  if(!current||document.hidden)return
+  const controller=pending=new AbortController()
+  const timer=setTimeout(()=>controller.abort(),12000)
+  const stats=owner&&!!document.getElementById('userStatistics')
+  try{
+   if(!navigator.onLine)throw Error()
+   const response=await apiFetch('/api/presence'+(stats?'?stats=1':''),{method:'POST',cache:'no-store',signal:controller.signal})
+   const data=await response.json()
+   if(pending!==controller)return
+   if(!response.ok||data.username!==current.username)throw Error()
+   online=true
+   owner=data.owner===true
+   if(!owner)clearStats()
+   else if(stats&&Array.isArray(data.users))show(data.users)
+  }catch{
+   if(pending!==controller)return
+   online=owner=false
+   if(document.getElementById('userStatistics')){clearStats();toast('Не удалось обновить статистику')}
+  }finally{
+   clearTimeout(timer)
+   if(pending===controller){pending=null;paint()}
+  }
+ }
+ button.onclick=()=>{
+  if(!owner)return
+  menu.classList.add('hidden')
+  $('#accountButton').setAttribute('aria-expanded','false')
+  $('#modalContent').innerHTML=`<section id="userStatistics" aria-labelledby="statsTitle">
+    <div class="toolbar"><h2 id="statsTitle">Пользователи</h2><button class="button small" type="button" aria-label="Закрыть статистику">Закрыть</button></div>
+    <div class="user-totals"><div><strong data-count="total">…</strong>Всего</div><div><strong data-count="online">…</strong>Онлайн</div><div><strong data-count="offline">…</strong>Офлайн</div></div>
+    <input type="search" aria-label="Поиск по нику или юзернейму" placeholder="Ник или @юзернейм" autocomplete="off">
+    <ul aria-label="Зарегистрированные пользователи"></ul><small role="status">Обновляем список…</small></section>`
+  const dialog=$('#modal'),view=$('#userStatistics')
+  view.querySelector('button').onclick=()=>dialog.close()
+  dialog.addEventListener('close',()=>view.remove(),{once:true})
+  dialog.showModal()
+  refresh()
+ }
+ setInterval(refresh,30000)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+ window.addEventListener('online',refresh)
+ window.addEventListener('offline',refresh)
+ window.addEventListener('storage',e=>{if(!e.key||e.key===remoteApiTokenKey){pending?.abort();pending=null;online=owner=false;clearStats();paint();refresh()}})
+ return user=>{
+  if(user!==current){
+   pending?.abort()
+   pending=null
+   current=user
+   online=owner=false
+   clearStats()
+   refresh()
+  }
+  paint()
+ }
+})()
