@@ -1,0 +1,55 @@
+#daily:not([hidden]){display:grid;grid-template-columns:auto minmax(210px,1fr) auto auto;gap:14px 28px;align-items:center;padding:22px;margin:0 0 22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(110deg,var(--accent-soft),transparent 40%),var(--surface);color:var(--text);font-variant-numeric:tabular-nums}
+.dailyTitle{display:flex;align-items:center;gap:8px;font-size:21px}
+.dailyTitle svg{width:30px;color:var(--accent)}
+#daily small,#daily details,.dailyWeek,.dailyQuiz small{color:var(--subtle);font-size:13px}
+.dailyWeek{display:flex;justify-content:space-between;gap:3px;text-align:center}
+.dailyWeek b{display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;width:clamp(26px,4vw,36px);aspect-ratio:1;margin-top:6px;color:var(--text)}
+.dailyWeek .hit b{background:var(--accent-soft);border-color:var(--accent)}
+.dailyWeek span:last-child b{outline:2px solid var(--accent);outline-offset:1px}
+.dailyBar{height:6px;background:var(--line);border-radius:9px;margin-top:10px}
+.dailyBar i{display:block;background:var(--accent);height:100%;border-radius:inherit}
+#daily details{grid-column:1/-1;line-height:1.55}
+#daily summary{cursor:pointer;width:fit-content}
+.dailyQuiz{display:grid;gap:22px;overflow-wrap:anywhere}
+.dailyQuiz .review-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:0 0 18px;line-height:1.45;text-align:left}
+.dailyQuiz .review-row strong{font-size:16px}
+.dailyQuiz .review-row p{font-size:16px;white-space:pre-wrap;margin:0}
+.dailyQuiz .review-row small{display:block;font-weight:600;margin-bottom:2px}
+.dailyQuiz button{min-height:44px}
+@media(max-width:1150px){#daily:not([hidden]){grid-template-columns:1fr 1.3fr;gap:16px}}
+@media(max-width:650px){#daily:not([hidden]){grid-template-columns:1fr;padding:16px}.dailyWeek b{width:clamp(26px,8vw,36px)}#daily button{min-height:46px}.dailyTitle{font-size:19px}}
+.goalRing{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:conic-gradient(var(--accent) var(--pct),var(--line) 0)}
+.goalRing svg{background:var(--surface);border-radius:50%;padding:6px;box-sizing:border-box;width:42px;height:42px}
+#daily .dailyTitle svg{width:42px}
+#daily .milestone,.awards,#reminder{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;font-size:14px}
+#daily .milestone{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px;justify-content:space-between}
+#daily summary{min-height:36px;padding:7px 0}
+#daily .awards{gap:6px;margin:10px 0}
+.award{flex:1;padding:10px 6px;text-align:center;border-radius:12px;border:1px solid var(--line)}
+.award.earned{color:var(--text);background:var(--accent-soft);border-color:var(--accent)}
+#daily details p,#reminder{margin:12px 0}
+#reminder input,#reminder button{min-height:44px;width:auto}
+#reminder p{flex-basis:100%}
+@media(max-width:450px){#daily .milestone{display:grid;gap:5px}.award{font-size:12px}.dailyTitle strong{font-size:20px}}
+#design-app .cardTask{display:block;color:var(--text);background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:12px 15px;font:600 16px/1.45 var(--interface,system-ui);overflow-wrap:anywhere;white-space:normal;text-align:left;margin:12px 0}
+#design-app .dailyQuiz .cardTask{margin:0}
+.taskEditor{margin:16px 0 24px;padding:16px;background:var(--inset);border:1px solid var(--line);border-radius:16px}
+.taskEditor small{color:var(--subtle);line-height:1.55}
+.taskChoices{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#design-app .taskChoices button{font-size:13px;min-height:40px;padding:8px 12px;white-space:normal}
+#design-app [data-instruction],#design-app #setInstruction{width:100%;min-width:0;text-overflow:ellipsis}
+.dailyQuiz .quizTop{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:5px 0;background:var(--surface);box-shadow:0 -32px 0 var(--surface)}
+#design-app #exitDaily{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:50%;padding:0;background:color-mix(in srgb,var(--text) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--text) 45%,var(--surface));color:var(--text);cursor:pointer}
+#design-app #exitDaily:is(:hover,:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.dailyQuiz [data-quiz]{scroll-margin-top:76px}
+.hero + #daily:not([hidden]){margin-top:22px}
+
+#daily .dailyTitle .dailyShelf{padding:0}
+.dailyQuiz .dailyShelf{width:72px;margin:0 auto;border-radius:50%;background:var(--inset);outline:3px solid var(--accent)}
+.dailyShelf:not(.filled){filter:grayscale(1);opacity:.8}
+.dailyShelf:not(.filled) .shelfBook{opacity:0}
+.dailyShelf .shelfBook{transform:rotate(var(--tilt))}
+@keyframes shelve{0%{opacity:0;transform:translateY(-14px) rotate(-7deg)}45%{opacity:1;transform:translateY(0) rotate(0)}65%{transform:translateY(-1px) rotate(var(--tilt))}100%{transform:translateY(0) rotate(var(--tilt))}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.motion-off) .dailyShelf.celebrate .shelfBook{animation:shelve 820ms cubic-bezier(.23,1,.32,1) calc(var(--i)*160ms) both}
+}

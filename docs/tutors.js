@@ -669,6 +669,7 @@ function renderTutors(){
     t.answer=t.draft;delete t.draft
     t.ok=t.a?t.a.split('/').some(s=>normalize(s)===normalize(t.answer)):null
    }
+   daily.count(tasks.map(t=>JSON.stringify(['pdf',t.hash||l.hash,t.variant??l.variant,t.q])))
    l.tries=(l.tries||0)+1; l.reviewAt=pending(l).length?Date.now()+86400000:null
    save()
    root.innerHTML=`<section class="panel"><h2 id="score"></h2><p id="advice"></p><div class="toolbar">${btn('exit',returnLabel)}${btn('repeat','Повторить ошибки',true)}</div><div id="review"></div></section>`
