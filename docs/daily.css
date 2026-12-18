@@ -36,7 +36,7 @@
 #reminder input,#reminder button{min-height:44px;width:auto}
 #reminder p{flex-basis:100%}
 @media(max-width:450px){#daily .milestone{display:grid;gap:5px}.award{font-size:12px}.dailyTitle strong{font-size:20px}}
-#design-app .cardTask{display:block;color:var(--text);background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:12px 15px;font:600 16px/1.45 var(--interface,system-ui);overflow-wrap:anywhere;white-space:normal;text-align:left;margin:12px 0}
+#design-app .cardTask{display:block;color:var(--text);background:var(--accent-soft);border-radius:12px;padding:12px 15px;font:600 16px/1.45 var(--interface,system-ui);overflow-wrap:anywhere;white-space:normal;text-align:left;margin:12px 0}
 #design-app .dailyQuiz .cardTask{margin:0}
 .taskEditor{margin:16px 0 24px;padding:16px;background:var(--inset);border:1px solid var(--line);border-radius:16px}
 .taskEditor small{color:var(--subtle);line-height:1.55}

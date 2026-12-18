@@ -1,1 +1,1 @@
-memora-alpha-1.5.24
+memora-alpha-1.5.25
