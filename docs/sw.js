@@ -1,31 +1,88 @@
-'use strict';
-const CACHE='memora-shell-memora-alpha-1.5.21';
-const BASE=new URL('./',self.location).pathname;
-const SHELL=[BASE,BASE+'index.html',BASE+'style.css?v=memora-alpha-1.5.21',BASE+'reading.css?v=memora-alpha-1.5.21',BASE+'server-config.js?v=memora-alpha-1.5.21',BASE+'tutors.css?v=memora-alpha-1.5.21',BASE+'ocr/tesseract.min.js?v=memora-alpha-1.5.21',BASE+'biology-2024.js?v=memora-alpha-1.5.21',BASE+'popups.css?v=memora-alpha-1.5.21',BASE+'popups.js?v=memora-alpha-1.5.21',BASE+'book-cuts.js?v=memora-alpha-1.5.21',BASE+'courses.js?v=memora-alpha-1.5.21',BASE+'tutors.js?v=memora-alpha-1.5.21',BASE+'security.js?v=memora-alpha-1.5.21',BASE+'tour-motion.js?v=memora-alpha-1.5.21',BASE+'daily.css?v=memora-alpha-1.5.21',BASE+'daily.js?v=memora-alpha-1.5.21',BASE+'app.js?v=memora-alpha-1.5.21',BASE+'reading.js?v=memora-alpha-1.5.21',BASE+'site-tour.js?v=memora-alpha-1.5.21',BASE+'manifest.webmanifest',BASE+'assets/cover-ecosystems.png',BASE+'assets/cover-genetics.png',BASE+'assets/cover-human-body.png',BASE+'assets/role-student.png',BASE+'assets/role-teacher.png',BASE+'assets/style-matte-paint.png',BASE+'assets/set-art/ecosystems.png',BASE+'assets/set-art/english.png',BASE+'assets/set-art/living.png',BASE+'assets/set-art/methods.png',BASE+'assets/set-art/cellwork.png',BASE+'assets/set-art/cell.png',BASE+'assets/set-art/division.png',BASE+'assets/set-art/fungi.png',BASE+'assets/set-art/kingdoms.png',BASE+'assets/set-art/protists.png',BASE+'assets/set-art/bacteria.png',BASE+'assets/set-art/plants.png',BASE+'assets/set-art/math.png',BASE+'assets/set-art/genetics.png',BASE+'assets/set-art/human.png',BASE+'assets/set-art/photosynthesis.svg'];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('memora-shell-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',event=>{
-  const request=event.request,url=new URL(request.url);
-  if(request.method!=='GET'||url.origin!==self.location.origin||!url.pathname.startsWith(BASE)||url.pathname.includes('/api/'))return;
-  event.respondWith(fetch(request).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy));}return response;}).catch(async()=>await caches.match(request)||await caches.match(BASE+'index.html')));
-});
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+'use strict'
+const scope = self.registration.scope
+const prefix = 'memora-shell-' + scope
+const cacheName = prefix + 'install-3'
+const files = [
+  "index.html",
+  "manifest.webmanifest",
+  "style.css?v=memora-alpha-1.5.22",
+  "reading.css?v=memora-alpha-1.5.22",
+  "daily.css?v=memora-alpha-1.5.22",
+  "assets/memora-180.png",
+  "ios.css",
+  "assets/memora-512.png",
+  "server-config.js?v=memora-alpha-1.5.22",
+  "tutors.css?v=memora-alpha-1.5.22",
+  "ocr/tesseract.min.js?v=memora-alpha-1.5.22",
+  "biology-2024.js?v=memora-alpha-1.5.22",
+  "popups.css?v=memora-alpha-1.5.22",
+  "popups.js?v=memora-alpha-1.5.22",
+  "book-cuts.js?v=memora-alpha-1.5.22",
+  "courses.js?v=memora-alpha-1.5.22",
+  "tutors.js?v=memora-alpha-1.5.22",
+  "security.js?v=memora-alpha-1.5.22",
+  "tour-motion.js?v=memora-alpha-1.5.22",
+  "daily.js?v=memora-alpha-1.5.22",
+  "app.js?v=memora-alpha-1.5.22",
+  "reading.js?v=memora-alpha-1.5.22",
+  "site-tour.js?v=memora-alpha-1.5.22",
+  "ios.js",
+  "assets/cover-ecosystems.png",
+  "assets/cover-genetics.png",
+  "assets/cover-human-body.png",
+  "assets/memora-192.png",
+  "assets/role-student.png",
+  "assets/role-teacher.png",
+  "assets/style-matte-paint.png",
+  "assets/set-art/bacteria.png",
+  "assets/set-art/cell.png",
+  "assets/set-art/cellwork.png",
+  "assets/set-art/division.png",
+  "assets/set-art/ecosystems.png",
+  "assets/set-art/english.png",
+  "assets/set-art/fungi.png",
+  "assets/set-art/genetics.png",
+  "assets/set-art/hist-agriculture.svg",
+  "assets/set-art/hist-church-east.svg",
+  "assets/set-art/hist-civil-war.svg",
+  "assets/set-art/hist-crusades.svg",
+  "assets/set-art/hist-farm-town.svg",
+  "assets/set-art/hist-feudal.svg",
+  "assets/set-art/hist-grand-duchy.svg",
+  "assets/set-art/hist-pagan-christian.svg",
+  "assets/set-art/hist-parliament.svg",
+  "assets/set-art/hist-peasant.svg",
+  "assets/set-art/hist-polotsk-turov.svg",
+  "assets/set-art/hist-state.svg",
+  "assets/set-art/hist-town-rights.svg",
+  "assets/set-art/hist-trade.svg",
+  "assets/set-art/hist-union.svg",
+  "assets/set-art/hist-writing.svg",
+  "assets/set-art/human.png",
+  "assets/set-art/kingdoms.png",
+  "assets/set-art/living.png",
+  "assets/set-art/math.png",
+  "assets/set-art/methods.png",
+  "assets/set-art/photosynthesis.svg",
+  "assets/set-art/plants.png",
+  "assets/set-art/protists.png"
+]
+const urls = new Set(files.map(file => new URL(file, scope).href))
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(cacheName).then(cache =>
+    cache.addAll(files.map(file => new Request(new URL(file,scope), {cache:'reload'})))))
+})
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys
+    .filter(key => key.startsWith(prefix) && key !== cacheName)
+    .map(key => caches.delete(key)))).then(() => self.clients.claim()))
+})
+self.addEventListener('fetch', event => {
+  const request = event.request
+  if (request.method !== 'GET') return
+  const url = new URL(request.url)
+  const home = request.mode === 'navigate' && [scope,scope+'index.html'].includes(url.origin+url.pathname)
+  if (!home && !urls.has(url.href)) return
+  const key = home ? scope+'index.html' : request.url
+  event.respondWith(caches.open(cacheName).then(cache => cache.match(key)).then(hit => hit || fetch(request)))
+})

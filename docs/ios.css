@@ -1,0 +1,30 @@
+.ios-device body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-inline:max(env(safe-area-inset-left),env(safe-area-inset-right))}
+.ios-device dialog{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px)}
+#iosGuide{box-sizing:border-box;width:min(410px,92vw);max-height:85dvh;overflow:auto;padding:24px;border:1px solid var(--line);border-radius:24px;background:var(--surface,#18171a);color:var(--text);text-align:left;line-height:1.45}
+#iosGuide::backdrop{background:#0009}
+#iosGuide form{float:right}
+#iosGuide img{border-radius:14px}
+#iosGuide h2{font-size:22px;line-height:1.2;margin:16px 0 8px}
+#iosGuide p{font-size:14px;margin:8px 0}
+#iosGuide ol{padding:0;margin:20px 0;display:grid;gap:16px}
+#iosGuide li{display:grid;grid-template-columns:26px 1fr;gap:12px;font-size:15px}
+#iosGuide svg{width:24px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#iosGuide .ios-copy,#modalContent .ios-install{width:100%;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);color:var(--text);min-height:46px;font-weight:650;margin:12px 0;cursor:pointer}
+html:not(.can-install-ios) [data-ios-install]{display:none!important}
+#iosLaunch{display:none}
+@media(display-mode:standalone){
+ #iosLaunch{position:fixed;inset:0;display:grid;place-items:center;background:#151217;z-index:200000;pointer-events:none;animation:ios-ready .22s .35s both}
+}
+@keyframes ios-ready{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#iosLaunch{display:none}}
+#iosGuide form button{width:44px;height:44px;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text);border:0;border-radius:50%;font-size:24px;cursor:pointer}
+
+#iosGuide [hidden]{display:none!important}
+#iosGuide .platforms{display:flex;gap:12px}
+#iosGuide .platforms button{margin-bottom:0}
+#iosGuide a.ios-copy{display:grid;place-items:center;text-decoration:none}
+#design-app #iosGuide button[data-back]{display:flex;align-items:center;justify-content:center;gap:4px;margin:0 auto;padding:0 18px 0 12px;min-height:44px;border:0;border-radius:22px;background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text);font:inherit;font-size:14px;font-weight:600;box-shadow:none;cursor:pointer}
+#iosGuide [data-back] svg{width:18px;height:18px;stroke:currentColor;stroke-width:2}
+#design-app #iosGuide [data-back]:is(:hover,:active){background:color-mix(in srgb,var(--accent) 15%,transparent)}
+#iosGuide [data-back]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#iosGuide h2:focus{outline:none}
