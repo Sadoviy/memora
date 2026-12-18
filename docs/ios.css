@@ -28,3 +28,9 @@ html:not(.can-install-ios) [data-ios-install]{display:none!important}
 #design-app #iosGuide [data-back]:is(:hover,:active){background:color-mix(in srgb,var(--accent) 15%,transparent)}
 #iosGuide [data-back]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #iosGuide h2:focus{outline:none}
+
+html, #design-app, #design-app .sidebar :is(#mainNav,#accountMenu) {overscroll-behavior-y:none}
+html:not(.homework-view) {touch-action:pan-x pan-y}
+@media (pointer:coarse) {
+  html.ios-device:not(.homework-view) #design-app :is(input,textarea,select):focus {font-size:max(16px,1rem)}
+}

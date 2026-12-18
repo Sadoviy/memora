@@ -414,6 +414,7 @@ function render() {
   if(page!=='home')daily.profile();
   const previous = renderedPage;
   renderedPage = page;
+  document.documentElement.classList.toggle('homework-view',page === 'homework');
   header();
   if (page === 'home') renderHome();
   else if (page === 'library') renderLibrary();

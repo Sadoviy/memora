@@ -2,7 +2,16 @@
   const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-  if (ios) document.documentElement.classList.add('ios-device')
+  if (ios) {
+    document.documentElement.classList.add('ios-device')
+    const preventZoom = event => {
+      if (!document.documentElement.classList.contains('homework-view') && event.cancelable) event.preventDefault()
+    }
+    document.addEventListener('gesturestart', preventZoom, {passive:false})
+    document.addEventListener('touchmove', event => {
+      if (event.touches.length > 1) preventZoom(event)
+    }, {passive:false})
+  }
   if (window.MemoraFiles) {
     document.addEventListener('click', event => {
       if (event.target.closest('[data-pin-widget]')) window.MemoraFiles.pinWidget()
