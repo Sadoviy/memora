@@ -3,6 +3,13 @@
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   if (ios) document.documentElement.classList.add('ios-device')
+  if (window.MemoraFiles) {
+    document.addEventListener('click', event => {
+      if (event.target.closest('[data-pin-widget]')) window.MemoraFiles.pinWidget()
+      if (event.target.closest('[data-check-update]')) window.MemoraFiles.checkUpdates()
+    })
+    return
+  }
   if ('serviceWorker' in navigator && isSecureContext && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'}).then(reg => {
       let checked = Date.now()
@@ -30,7 +37,7 @@
     <section hidden data-guide="android">
       <p>Скачайте APK на телефон и откройте его в «Загрузках». Нажмите «Установить».</p>
       <p class="muted">Если Android запросит разрешение на установку из браузера, проверьте источник файла. После установки разрешение можно отключить.</p>
-      <a class="ios-copy" href="./Memora-1.5.21.apk" download="Memora-1.5.21.apk">Скачать APK · 11,7 МБ</a>
+      <a class="ios-copy" href="./Memora-1.5.23.apk" download="Memora-1.5.23.apk">Скачать APK · 11,7 МБ</a>
     </section>
     <section hidden data-guide="ios">
     <p class="muted">Открой сайт в Safari на iPhone или iPad.</p>

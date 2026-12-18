@@ -1,4 +1,4 @@
-#daily:not([hidden]){display:grid;grid-template-columns:auto minmax(210px,1fr) auto auto;gap:14px 28px;align-items:center;padding:22px;margin:0 0 22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(110deg,var(--accent-soft),transparent 40%),var(--surface);color:var(--text);font-variant-numeric:tabular-nums}
+#daily:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;gap:14px 28px;align-items:center;padding:22px;margin:0 0 22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(110deg,var(--accent-soft),transparent 40%),var(--surface);color:var(--text);font-variant-numeric:tabular-nums}
 .dailyTitle{display:flex;align-items:center;gap:8px;font-size:21px}
 .dailyTitle svg{width:30px;color:var(--accent)}
 #daily small,#daily details,.dailyWeek,.dailyQuiz small{color:var(--subtle);font-size:13px}
@@ -16,8 +16,13 @@
 .dailyQuiz .review-row p{font-size:16px;white-space:pre-wrap;margin:0}
 .dailyQuiz .review-row small{display:block;font-weight:600;margin-bottom:2px}
 .dailyQuiz button{min-height:44px}
-@media(max-width:1150px){#daily:not([hidden]){grid-template-columns:1fr 1.3fr;gap:16px}}
-@media(max-width:650px){#daily:not([hidden]){grid-template-columns:1fr;padding:16px}.dailyWeek b{width:clamp(26px,8vw,36px)}#daily button{min-height:46px}.dailyTitle{font-size:19px}}
+@media(min-width:1281px){
+ #daily .dailyWeek{grid-column:2/4;min-width:330px}
+ #daily>div:has(.dailyBar){grid-column:1/3}
+ #dailyStart{min-width:156px}
+}
+@media(max-width:1280px){#daily:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(245px,1.3fr);gap:16px}}
+@media(max-width:760px){#daily:not([hidden]){grid-template-columns:1fr;padding:16px}.dailyWeek b{width:clamp(26px,8vw,36px)}#daily button{min-height:46px}.dailyTitle{font-size:19px}}
 .goalRing{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:conic-gradient(var(--accent) var(--pct),var(--line) 0)}
 .goalRing svg{background:var(--surface);border-radius:50%;padding:6px;box-sizing:border-box;width:42px;height:42px}
 #daily .dailyTitle svg{width:42px}
@@ -53,3 +58,18 @@
 @media(prefers-reduced-motion:no-preference){
  body:not(.motion-off) .dailyShelf.celebrate .shelfBook{animation:shelve 820ms cubic-bezier(.23,1,.32,1) calc(var(--i)*160ms) both}
 }
+
+#daily .dailyWeek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding-inline:3px}
+#daily .dailyWeek b{width:min(100%,36px);margin-inline:auto}
+#daily .dailyBar{height:clamp(7px,.65vw,10px);width:100%;overflow:hidden}
+#daily summary{display:flex;align-items:center;gap:10px;list-style:none;color:var(--text);font-weight:600}
+#daily summary::-webkit-details-marker{display:none}
+#daily summary svg{width:22px;height:22px;flex:none;border-radius:50%;background:var(--accent-soft);stroke:var(--accent);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#daily details[open] summary svg{transform:rotate(90deg)}
+@media(prefers-reduced-motion:no-preference){#daily summary svg{transition:transform .18s ease}}
+.memora-device{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-block:10px}
+#daily .memora-device{grid-column:1/-1;margin:0}
+.memora-device button{min-height:44px}
+
+#design-app .memora-device .button,#design-app #daily #dailyStart{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));color:var(--text);box-shadow:none}
+#design-app .memora-device .button:hover,#design-app #daily #dailyStart:hover{background:color-mix(in srgb,var(--accent) 18%,var(--surface))}

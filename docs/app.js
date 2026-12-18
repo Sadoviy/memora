@@ -343,6 +343,7 @@ function openSettingsDialog(){
  $('#modal').showModal();
  if(!account&&serverAvailable===false){$('#customLogin').remove();$('#customRegister').remove();$('.customization>p.muted').textContent='В публичной версии наборы сохраняются в этом браузере. Аккаунты и персональная кастомизация доступны только локально.';}
   $('#modalContent h2').outerHTML='<div class="settings-titlebar"><h2>Настройки</h2><button type="button" class="settings-close" id="closeSettingsTop" aria-label="Закрыть настройки" title="Закрыть настройки">×</button></div>';
+  if(window.MemoraFiles?.checkUpdates)$('#modalContent .settings-titlebar').insertAdjacentHTML('afterend','<div class="memora-device"><button class="button small" data-pin-widget>Добавить виджет</button><button class="button small" data-check-update>Проверить обновления</button></div>');
   const closeSettings=()=>{const dialog=$('#modal');dialog.classList.add('closing');window.setTimeout(()=>{if(dialog.open)dialog.close();dialog.classList.remove('closing');},180);};
   if(account)$('#securityOpen').onclick=()=>securityDialog();
   $('#closeSettingsTop').onclick=closeSettings;$('#settingsExport').onclick=()=>download({version:1,sets:state.sets,groups:state.groups},'Memora — резервная копия');$('#closeSettings').onclick=closeSettings;
