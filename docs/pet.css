@@ -1,0 +1,194 @@
+/* Memora · Мемо */
+html[data-design] #design-app main:has(#memoPet){max-width:clamp(960px,133dvh,1240px)}
+#memoPet {
+  --pet-accent:color-mix(in srgb,var(--accent) 56%,var(--text));
+  --pet-edge:color-mix(in srgb,var(--line) 75%,transparent);
+  --pet-surface:color-mix(in srgb,var(--paper) 80%,var(--surface));
+  --pet-border:1px solid var(--pet-edge);
+  --pet-radius:22px;
+  max-width:1152px;
+  margin:auto;
+  color:var(--text);
+  font-family:var(--font,system-ui),sans-serif;
+  container:memo / inline-size;
+}
+#memoPet [hidden]{display:none!important}
+#memoPet button {
+  position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;
+  font:inherit;font-weight:600;line-height:1.2;color:inherit;background:transparent;
+  padding:0;border:0;border-radius:12px;box-shadow:none;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+#memoPet button:focus-visible,#memoPet a:focus-visible {outline:3px solid var(--pet-accent);outline-offset:2px}
+#memoPet button:disabled{cursor:default}
+#memoPet svg{display:block;width:21px;height:21px;flex-shrink:0;pointer-events:none}
+#memoPet .mp-art>svg,#memoPet .mp-thumb>svg {width:100%;height:100%}
+#memoPet :is(.mp-head,.mp-name,.mp-label,.mp-tools,.mp-meter,.mp-control,.mp-price,.mp-wallet){
+  display:flex;align-items:center;gap:10px;
+}
+#memoPet :is(.mp-head,.mp-label){justify-content:space-between}
+#memoPet .mp-head{margin-bottom:18px}
+#memoPet .mp-info{min-width:0}
+#memoPet h1{text-overflow:ellipsis;white-space:nowrap;font-size:clamp(31px,4cqw,42px);margin:0;overflow-wrap:anywhere}
+#memoPet h2{margin:0;font-size:24px}
+#memoPet .mp-info p{margin:5px 0 0;color:var(--subtle);font-size:15px}
+#memoPet .mp-round{flex:none;width:44px;height:44px;border-radius:15px;border:var(--pet-border);background:var(--surface)}
+#memoPet [data-action=edit]{width:38px;height:38px;background:var(--surface);color:var(--pet-accent)}
+#memoPet [data-action=edit] svg{width:18px;height:18px}
+#memoPet .mp-layout{display:grid;align-items:start;grid-template-columns:minmax(0,1.54fr) minmax(352px,1fr);gap:clamp(14px,2.1cqw,26px)}
+#memoPet :is(.mp-play,.mp-shop){background:var(--surface);border:var(--pet-border);border-radius:var(--pet-radius);min-width:0}
+#memoPet .mp-play{overflow:hidden}
+#memoPet .mp-stage{position:relative;isolation:isolate;aspect-ratio:720/580;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#memoPet .mp-art{position:absolute;inset:0}
+#memoPet .mp-touch{position:absolute;inset:11% 22% 16%;border-radius:46%;cursor:pointer;touch-action:pan-y}
+#memoPet .mp-touch:focus-visible{outline:2px dashed #fff4bf;outline-offset:3px}
+#memoPet .mp-wallet,#memoPet [data-action=sound]{
+  position:absolute;top:14px;background:var(--surface);color:var(--text);border:1px solid var(--line);
+  border-radius:16px;height:44px;box-shadow:0 2px 6px #240e231c;
+}
+#memoPet .mp-wallet{left:14px;padding:0 15px 0 10px;gap:7px;min-width:76px;font:700 19px/1 system-ui;font-variant-numeric:tabular-nums}
+#memoPet .mp-wallet svg{width:26px;height:26px}
+#memoPet [data-action=sound]{right:14px}
+#memoPet .mp-meter{padding:17px 22px 19px;gap:16px}
+
+#memoPet .mp-meter svg{width:30px;height:30px;color:var(--pet-accent)}
+#memoPet .mp-pop{position:absolute;z-index:3;display:flex;align-items:center;pointer-events:none;color:white;text-shadow:0 2px 6px #632031,0 1px 3px #442438;
+  font:900 24px/1 system-ui;gap:3px}
+#memoPet .mp-pop svg{height:25px;width:25px}
+#memoPet .mp-shop{padding:clamp(14px,1.8cqw,22px);display:flex;flex-direction:column;gap:16px;align-self:stretch}
+#memoPet .mp-label>span{font-size:13px;color:var(--subtle);font-weight:600;font-variant-numeric:tabular-nums}
+#memoPet .mp-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+#memoPet [data-tab]{flex-direction:column;font-size:12px;letter-spacing:-.02em;color:var(--subtle);min-height:60px;border-radius:13px}
+#memoPet [data-tab][aria-pressed=true]{color:var(--text);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--pet-accent)}
+#memoPet [data-tab][aria-pressed=true] svg{color:var(--pet-accent)}
+#memoPet .mp-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;flex:1}
+#memoPet .mp-tile{
+  padding:8px 4px 10px;flex-direction:column;gap:4px;background:var(--pet-surface);
+  border:1px solid var(--pet-edge);border-radius:15px;font-size:13px;
+}
+#memoPet .mp-tile b{font-weight:650;overflow-wrap:anywhere}
+#memoPet .mp-tile[aria-pressed=true]{border-color:var(--pet-accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--pet-accent)}
+#memoPet .mp-thumb{display:block;width:100%;height:clamp(54px,8.5cqw,104px)}
+#memoPet .mp-price{min-height:17px;gap:4px;font:600 12px/1.1 system-ui;color:var(--subtle)}
+#memoPet .mp-price svg{width:16px;height:16px;color:var(--pet-accent)}
+#memoPet .mp-control{border-top:var(--pet-border);padding-top:14px;min-height:61px;font-size:13px}
+#memoPet .mp-control>span{flex:1}
+#memoPet .mp-control>svg{color:var(--pet-accent);margin-right:4px}
+#memoPet .mp-control small{font-size:12px;display:block;margin-top:1px;color:var(--subtle)}
+#memoPet .mp-control .mp-round{width:38px;height:38px}
+#memoPet .mp-get{display:flex;align-items:center;justify-content:center;min-height:44px;gap:5px;border-radius:16px;font-weight:650;text-decoration:none;
+ color:var(--text);background:var(--accent-soft);border:1px solid var(--pet-accent);padding:8px 13px}
+#memoPet .mp-get:disabled{opacity:1;border-color:var(--line);background:var(--inset);color:var(--subtle)}
+#memoPet .mp-get svg{width:17px;height:17px}
+#memoPet .mp-dialog{padding:24px;width:min(410px,92vw);border-radius:22px;max-height:85dvh;border:var(--pet-border);color:var(--text);background:var(--surface);overflow-y:auto}
+#memoPet .mp-dialog::backdrop{background:#140e1ac2}
+#memoPet .mp-dialog:has(img){width:min(780px,95vw,calc((92dvh - 156px)*1.24 + 48px));max-height:94dvh;padding:16px}
+#memoPet .mp-dialog img{display:block;width:100%;margin:12px 0 16px;border-radius:14px}
+#memoPet .mp-dialog p{line-height:1.5;margin:12px 0 0}
+#memoPet .mp-dialog input{width:100%;font-size:16px;padding:12px 14px;margin:12px 0 16px;background:var(--paper);color:var(--text);border:var(--pet-border);border-radius:12px}
+#memoPet form button{width:100%}
+#memoPet .mp-reader{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+#memoPet .mp-save:not(:empty){margin-top:16px;color:var(--subtle)}
+#memoPet .memo-smile,#memoPet .memo-mouth{opacity:0}
+#memoPet .mp-happy :is(.memo-smile,.memo-mouth){opacity:1}
+#memoPet .mp-happy .memo-eyes{opacity:0}
+#memoPet .mp-thumb :is(.memo-smile,.memo-mouth){display:none}
+@media (hover:hover) and (pointer:fine){
+ #memoPet :is(.mp-tile,[data-tab],.mp-get,.mp-round):enabled:hover{border-color:var(--pet-accent);background:var(--accent-soft);color:var(--text)}
+ #memoPet [data-action=sound]:hover{background:var(--accent-soft);color:var(--pet-accent)}
+}
+@media (prefers-reduced-motion:no-preference){
+ body:not(.motion-off) #memoPet .mp-art .memo-tail{transform-origin:437px 441px;animation:memo-tail 4.4s ease-in-out infinite}
+ body:not(.motion-off) #memoPet .mp-art .memo-head{transform-origin:360px 331px;animation:memo-nod 4.4s ease-in-out infinite}
+ body:not(.motion-off) #memoPet .mp-art .memo-eyes{transform-origin:360px 247px;animation:memo-blink 5.3s infinite}
+ body:not(.motion-off) #memoPet .mp-art .memo-dust{animation:memo-stars 3.2s ease-in-out infinite alternate}
+ body:not(.motion-off) #memoPet .mp-art .memo-steam{animation:memo-steam 2.8s ease-out infinite}
+ body:not(.motion-off) #memoPet .mp-art .memo-cat{transform-origin:360px 477px;transition:transform .18s ease-out}
+ body:not(.motion-off) #memoPet .mp-stage:has(.mp-touch:active) .memo-cat{transform:scale(1.02,.96);transition-duration:.08s}
+ body:not(.motion-off) #memoPet .mp-tile{transition:background .16s ease-out,border-color .16s ease-out}
+}
+@keyframes memo-tail{0%,100%{transform:rotate(0)}50%{transform:rotate(5deg)}}
+@keyframes memo-nod{0%,100%{transform:translateY(0)}48%{transform:translateY(4px) rotate(1deg)}}
+@keyframes memo-blink{0%,42%,46%,100%{transform:scaleY(1)}44%{transform:scaleY(.04)}}
+@keyframes memo-stars{from{opacity:.3}to{opacity:1}}
+@keyframes memo-steam{0%{opacity:0;transform:translateY(7px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-9px)}}
+@media(max-width:780px){
+  #design-app:has(#memoPet) .shell>header{display:none}
+  #design-app .sidebar nav#mainNav{max-height:calc(100dvh - var(--edition-sidebar-height,65px) - 114px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+  #design-app .sidebar nav#mainNav .nav{flex-shrink:0}
+  #design-app main:has(#memoPet){padding-top:6px;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+}
+@container memo (max-width:755px){
+ #memoPet .mp-layout{display:flex;flex-direction:column;gap:9px;max-width:600px;margin:auto}
+ #memoPet .mp-head{max-width:600px;margin:0 auto 9px}
+ #memoPet .mp-play{width:100%}
+ #memoPet .mp-shop{padding:10px 12px;gap:7px}
+ #memoPet .mp-meter{padding:8px 15px 10px;gap:10px}
+ #memoPet .mp-meter svg{width:24px;height:24px}
+ #memoPet .mp-items{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:2px;gap:7px}
+ #memoPet .mp-tile{flex:none;width:clamp(88px,26cqw,112px);font-size:12px;padding:4px 3px 6px;gap:3px;scroll-snap-align:start}
+ #memoPet .mp-thumb{height:clamp(48px,14cqw,74px)}
+ #memoPet .mp-info p{font-size:13px;margin:0}
+ #memoPet .mp-round{width:40px;height:40px}
+ #memoPet .mp-wallet,#memoPet [data-action=sound]{top:9px;height:40px}
+ #memoPet .mp-wallet{left:9px;font-size:17px;min-width:66px}
+ #memoPet [data-action=sound]{right:9px}
+ #memoPet .mp-tabs button{font-size:11px;gap:4px;min-height:46px}
+ #memoPet .mp-control{padding-top:7px;min-height:52px}
+ #memoPet .mp-label h2{font-size:20px}
+}
+@container memo (max-width:360px){
+ #memoPet .mp-info p{font-size:12px}
+ #memoPet .mp-tools{gap:4px}
+ #memoPet .mp-control{gap:6px;font-size:12px}
+ #memoPet .mp-get{padding-inline:7px}
+ #memoPet .mp-tools .mp-round{width:37px;height:37px}
+ #memoPet .mp-tabs button{font-size:10px}
+ #memoPet .mp-tabs svg{height:19px;width:19px}
+}
+@container memo (min-width:756px) and (max-width:946px) {
+  #memoPet .mp-shop{gap:10px;padding:13px}
+  #memoPet .mp-tile{padding-block:6px 7px}
+  #memoPet .mp-tabs button{min-height:50px}
+  #memoPet .mp-control{min-height:54px;padding-top:9px}
+}
+@media (max-width:780px) and (max-height:800px) {
+ #memoPet .mp-head{margin-bottom:6px}
+ #memoPet .mp-info p{display:none}
+ #memoPet .mp-shop>.mp-label{display:none}
+ #memoPet .mp-play{max-width:max(210px,calc((100dvh - 436px - env(safe-area-inset-bottom))*1.24));align-self:center}
+ #memoPet .mp-meter{padding:7px 12px}
+ #memoPet .mp-meter svg{width:20px;height:20px}
+ #memoPet .mp-shop{padding:7px;gap:6px}
+ #memoPet .mp-control{padding-top:4px;min-height:49px}
+ #memoPet .mp-thumb{height:47px}
+}
+@media (max-width:539px) and (max-height:620px) {
+  #memoPet .mp-meter{padding:4px 10px}
+  #memoPet .mp-meter svg{display:none}
+  #memoPet .mp-shop{gap:4px}
+  #memoPet .mp-thumb{height:39px}
+  #memoPet .mp-wallet,#memoPet [data-action=sound]{height:32px;top:6px;font-size:14px}
+  #memoPet .mp-wallet{min-width:45px;padding-inline:5px 8px;left:6px;gap:4px}
+  #memoPet .mp-wallet svg{width:18px;height:18px}
+  #memoPet [data-action=sound]{width:32px;right:6px}
+}
+@media (min-width:540px) and (max-height:540px) {
+  #memoPet .mp-head{margin-bottom:5px}
+  #memoPet .mp-info p,#memoPet .mp-shop>.mp-label{display:none}
+  #memoPet .mp-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,1.15fr);align-items:center;gap:10px;max-width:680px}
+  #memoPet .mp-play{max-width:clamp(195px,calc((100dvh - 206px)*1.24),320px);justify-self:center}
+  #memoPet .mp-meter{padding:5px 9px;gap:5px}
+  #memoPet .mp-meter svg{display:none}
+  #memoPet .mp-shop{padding:6px;gap:4px}
+  #memoPet .mp-tile{width:78px;gap:2px;font-size:11px}
+  #memoPet .mp-thumb{height:40px}
+  #memoPet .mp-tabs button{font-size:10px;gap:3px}
+  #memoPet .mp-control{padding-top:4px;min-height:49px;gap:5px}
+  #memoPet .mp-control,#memoPet .mp-control small{font-size:11px}
+  #memoPet .mp-get{padding-inline:7px}
+  #memoPet .mp-wallet,#memoPet [data-action=sound]{height:32px;top:5px;font-size:14px}
+  #memoPet .mp-wallet{min-width:54px;padding-inline:5px 9px;left:5px;gap:4px}
+  #memoPet .mp-wallet svg{width:18px;height:18px}
+  #memoPet [data-action=sound]{width:32px;right:5px}
+}

@@ -1,0 +1,217 @@
+/* School expedition */
+#memoPet .mp-meter{
+  display:flex;width:100%;min-height:48px;justify-content:flex-start;border-radius:0;padding:12px 18px;
+  background:var(--accent-soft);color:var(--text);gap:10px;font-size:15px;border:1px solid var(--pet-accent);border-radius:16px;width:calc(100% - 20px);margin:10px
+}
+#memoPet .mp-meter span{margin-left:auto;color:var(--pet-accent);font-size:.9em;display:flex;align-items:center;gap:6px}
+#memoPet .mp-meter span svg{width:17px;height:17px}
+#memoPet .mp-pop{color:#ff97a4}
+body:has(.ms-school[open]){overflow:hidden;overscroll-behavior:none}
+#memoPet:has(.ms-school[open]) .mp-art *{animation-play-state:paused!important}
+#memoPet .ms-school{
+  --hair:1px solid var(--line);
+  position:fixed;inset:0;box-sizing:border-box;padding:0;margin:auto;width:min(952px,95vw);max-width:100%;
+  max-height:94dvh;border:var(--hair);border-radius:26px;overflow:auto;overscroll-behavior:contain;
+  background:var(--paper);
+  color:var(--text);font:500 15px/1.45 var(--font,system-ui),sans-serif;box-shadow:0 20px 90px #130a1b99;
+  scrollbar-width:thin;-webkit-tap-highlight-color:transparent;
+}
+#memoPet .ms-school::backdrop{background:#140e19ed;backdrop-filter:none}
+#memoPet .ms-running::backdrop{background:#140e19}
+#memoPet:has(.ms-school[open])>.mp-layout{visibility:hidden}
+#memoPet .ms-school :is(h2,h3,p,button,small,b,span){margin:0;color:inherit;letter-spacing:normal;text-transform:none}
+#memoPet .ms-school :is(h2,h3){font-family:Georgia,serif;font-weight:bold;font-size:clamp(23px,3vw,34px);line-height:1.15}
+#memoPet .ms-school h3{font-size:23px}
+#memoPet .ms-school button{border:var(--hair);background:var(--surface);border-radius:16px;min-height:44px;white-space:normal;line-height:1.3}
+#memoPet .ms-school button:focus-visible{outline:2px solid var(--pet-accent);outline-offset:2px}
+#memoPet .ms-school :is(small,p,.ms-sub span){color:var(--subtle);display:block;font-size:14px;line-height:1.45}
+#memoPet .ms-home{padding:clamp(16px,3vw,32px);display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#memoPet .ms-school :is(.ms-top,.ms-start,.ms-sub,.ms-bar,.ms-footer,.ms-top b,.ms-bar span,.ms-stats em){display:flex;align-items:center;gap:10px}
+#memoPet .ms-school .ms-top b{margin-left:auto;gap:6px;color:var(--pet-accent);font-size:18px}
+#memoPet .ms-top button,#memoPet .ms-bar button{width:44px;flex-shrink:0;font:500 26px/1 system-ui}
+#memoPet .ms-nav{display:flex;align-items:center;gap:10px;margin-bottom:-5px}
+#memoPet .ms-nav span{font-size:13px;color:var(--subtle);margin-right:auto}
+#memoPet .ms-nav button{width:42px;min-height:40px;border-radius:14px}
+#memoPet .ms-nav button:disabled{opacity:.42}
+#memoPet .ms-levels{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 36px)/4);gap:12px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+#memoPet .ms-levels::-webkit-scrollbar{display:none}
+#memoPet .ms-stats{display:grid;gap:12px}
+#memoPet .ms-levels small{display:flex!important;align-items:center;gap:4px;padding-bottom:3px}
+#memoPet .ms-levels small svg{width:14px;height:14px}
+#memoPet .ms-levels button:focus-visible{outline-offset:-3px}
+#memoPet .ms-levels button{align-items:stretch;flex-direction:column;gap:0;overflow:hidden;text-align:left;border:var(--hair);scroll-snap-align:start}
+#memoPet .ms-levels canvas{width:100%;height:auto;aspect-ratio:420/206;display:block}
+#memoPet .ms-levels span{padding:9px 13px 12px}
+#memoPet .ms-levels small{font-size:12px;font-weight:600}
+#memoPet .ms-levels b{font-size:16px}
+#memoPet .ms-levels [aria-pressed=true]{border-color:var(--pet-accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--pet-accent)}
+#memoPet .ms-levels [aria-pressed=true] small{color:var(--pet-accent)}
+#memoPet .ms-levels button:disabled{opacity:.87}
+#memoPet .ms-levels button:disabled canvas{filter:saturate(.72)}
+#memoPet .ms-start,#memoPet .ms-sub,#memoPet .ms-footer{justify-content:space-between}
+#memoPet .ms-start{min-height:65px}
+#memoPet .ms-school .ms-primary{
+  background:var(--accent-soft);color:var(--text);border-color:var(--pet-accent);padding:12px 20px;
+  box-shadow:none;font-size:15px;font-weight:650;flex-shrink:0
+}
+#memoPet .ms-sub{padding-top:18px;border-top:var(--hair)}
+#memoPet .ms-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+#memoPet .ms-stats button{display:grid;grid-template-columns:auto 1fr auto;padding:12px;gap:9px;text-align:left;font-size:15px}
+#memoPet .ms-school .ms-icon{display:grid;place-items:center;flex:none;width:40px;height:40px;background:var(--accent-soft);color:var(--pet-accent);border-radius:13px;border:1px solid color-mix(in srgb,var(--accent) 23%,transparent)}
+#memoPet .ms-stats div{display:flex;grid-column:1/-1;gap:4px}
+#memoPet .ms-stats div i{height:5px;border-radius:3px;background:var(--inset);flex:1}
+#memoPet .ms-stats div i.earned{background:var(--pet-accent)}
+#memoPet .ms-stats em{font-style:normal;color:var(--pet-accent);gap:4px}
+#memoPet .ms-stats button:disabled{opacity:1;color:var(--text);background:var(--surface)}
+#memoPet .ms-stats button:disabled em{color:var(--subtle)}
+#memoPet .ms-school small{color:var(--subtle)!important}
+#memoPet .ms-school .ms-levels [aria-pressed=true] small,#memoPet .ms-pane section>small{color:var(--pet-accent)!important}
+#memoPet .ms-stats small{font-size:12px;font-variant-numeric:tabular-nums}
+#memoPet .ms-home .ms-help{font-size:13px;line-height:1.6}
+#memoPet .ms-school.ms-running{
+  width:min(100vw,158dvh);height:100dvh;max-height:100dvh;overflow:hidden;
+  border:none;border-radius:0;text-align:center;user-select:none;-webkit-user-select:none;touch-action:pan-y
+}
+#memoPet .ms-field{width:100%;height:100%;touch-action:none;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#memoPet .ms-bar,#memoPet .ms-footer{padding:7px 18px;gap:16px;justify-content:space-between;font-size:16px;font-variant-numeric:tabular-nums}
+#memoPet .ms-wave{white-space:nowrap}
+#memoPet .ms-bar span{gap:4px;color:var(--pet-accent)}
+#memoPet .ms-bar button{min-height:40px}
+#memoPet .ms-life,#memoPet .ms-boss{width:clamp(96px,25vw,230px);position:relative;font-size:14px;color:#fff4ea;isolation:isolate;line-height:28px;background:#170f21;border-radius:10px;overflow:hidden}
+#memoPet .ms-life i,#memoPet .ms-boss i{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#bd5061,#9b314a);transform-origin:left}
+#memoPet .ms-boss{position:absolute;top:1%;left:50%;transform:translateX(-50%);pointer-events:none;width:min(285px,60%);font-weight:bold;border:var(--hair);line-height:25px;font-size:13px}
+#memoPet .ms-boss i{background:#7f3b88}
+#memoPet .ms-court{position:relative;min-height:0;isolation:isolate;overflow:hidden}
+#memoPet .ms-field canvas.ms-room{position:absolute;inset:0;z-index:-1;pointer-events:none}
+#memoPet .ms-field canvas{display:block;width:100%;height:100%;touch-action:none;outline:none;-webkit-touch-callout:none;cursor:crosshair}
+#memoPet .ms-school [data-do=dash]{width:122px;padding:5px 10px;gap:6px}
+#memoPet [data-do=dash] .ms-icon{color:inherit;background:none;border:0;width:24px;height:24px}
+#memoPet .ms-school [data-do=dash][aria-disabled=true]{background:var(--surface);color:var(--pet-accent);box-shadow:none;border:var(--hair)}
+#memoPet .ms-pane{display:flex;position:absolute;inset:0;overflow:auto;padding:16px;background:#170f21b8;touch-action:pan-y}
+#memoPet .ms-pane section{margin:auto;display:grid;gap:12px;width:min(520px,100%);background:var(--paper);padding:24px;border-radius:24px;border:var(--hair);box-shadow:0 20px 44px #15082255}
+#memoPet .ms-pane section>small{color:var(--pet-accent)}
+#memoPet .ms-actions{display:grid;gap:10px;margin-top:6px}
+#memoPet .ms-actions b{font-size:17px}
+#memoPet .ms-actions small{margin-top:3px;font-weight:450}
+@media (hover:hover) and (pointer:fine){
+ #memoPet .ms-school button:enabled:hover{border-color:var(--pet-accent);background-color:var(--accent-soft)}
+ #memoPet .mp-meter:hover{background:var(--surface)}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.motion-off) #memoPet .ms-school button{transition:filter .16s ease-out,background-color .16s ease-out,transform .16s ease-out}
+ body:not(.motion-off) #memoPet .ms-school button:enabled:active{transform:scale(.97)}
+}
+@media(max-width:780px){
+ #memoPet .ms-school{width:100vw;max-height:100dvh;border-radius:14px}
+ #memoPet .ms-home{gap:12px;padding:16px 14px calc(18px + env(safe-area-inset-bottom))}
+ #memoPet .ms-levels{grid-auto-columns:clamp(136px,44%,190px);gap:8px}
+ #memoPet .ms-levels span{padding:6px 10px 8px}
+ #memoPet .ms-levels b{font-size:14px}
+ #memoPet .ms-nav{gap:6px}
+ #memoPet .ms-nav span{font-size:11px}
+ #memoPet .ms-nav button{width:37px;min-height:37px}
+ #memoPet .ms-stats{grid-template-columns:1fr;gap:8px}
+ #memoPet .ms-stats button{padding:10px;gap:8px 12px}
+ #memoPet .ms-stats div{grid-column:2/4}
+ #memoPet .ms-start{align-items:stretch;flex-direction:column}
+ #memoPet .ms-start span{width:100%;min-height:60px}
+ #memoPet .ms-start button{width:100%}
+ #memoPet .ms-school .ms-sub span{font-size:12px}
+ #memoPet .ms-school h3{font-size:19px}
+ #memoPet .ms-school :is(.ms-bar,.ms-footer){padding:6px 10px;gap:6px;font-size:13px}
+ #memoPet .ms-footer small{font-size:13px;text-align:left}
+ #memoPet .ms-footer small span{display:block;font-size:11px}
+ #memoPet .ms-pane section{padding:16px}
+ #memoPet .mp-meter{font-size:14px;gap:5px;padding:6px 9px;width:calc(100% - 12px);margin:6px}
+}
+@media(max-height:540px){
+ #memoPet .ms-school :is(.ms-bar,.ms-footer){padding:1px 14px}
+ #memoPet .ms-school [data-do=dash]{min-height:38px}
+ #memoPet .ms-pane section{gap:6px;padding:12px}
+ #memoPet .ms-pane{padding:6px}
+ #memoPet .ms-actions{gap:6px}
+}
+@media(max-width:375px),(max-height:620px){
+ #memoPet .mp-meter{min-height:42px;font-size:12px}
+ #memoPet .mp-meter svg{display:none}
+ #memoPet .mp-meter{width:calc(100% - 8px);margin:4px}
+ #memoPet .ms-home{gap:8px;padding:12px}
+ #memoPet .ms-school .ms-top{gap:6px}
+ #memoPet .ms-school .ms-top h2{font-size:20px}
+ #memoPet .ms-school .ms-top b{font-size:14px}
+ #memoPet .ms-school .ms-top button{width:38px;min-height:38px}
+ #memoPet .ms-school p,#memoPet .ms-school small{font-size:12px}
+ #memoPet .ms-school h3{font-size:17px}
+}
+#memoPet .ms-progress,#memoPet .ms-xp{display:flex;align-items:center;gap:12px}
+#memoPet .ms-progress{padding:0 20px 10px;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+#memoPet .ms-xp{flex:1;min-width:0;color:var(--text)}
+#memoPet .ms-xp b:before{display:inline-block;content:"";width:9px;height:9px;margin:0 9px 0 2px;transform:rotate(45deg);background:linear-gradient(135deg,#d9ffff 48%,#36dbc7 49%);border:1px solid #68f1ef;border-radius:2px}
+#memoPet .ms-xp div{flex:1;border-radius:10px;height:8px;overflow:hidden;background:var(--inset);box-shadow:0 0 0 1px var(--line)}
+#memoPet .ms-xp i{display:block;height:100%;background:linear-gradient(90deg,#149586,#4ccaba);transform:scaleX(0);transform-origin:left}
+#memoPet .ms-progress .ms-ready{color:var(--pet-accent);background:none;min-height:0;border:0;font:inherit;white-space:nowrap}
+#memoPet .ms-ready::before{content:"";position:absolute;inset:-9px -2px}
+#memoPet .ms-build button>span{display:none}
+#memoPet .ms-build{display:flex;align-items:center;gap:8px;min-width:0;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+#memoPet .ms-build button{min-width:44px;height:44px;border-radius:13px;flex-shrink:0;border:var(--hair)}
+#memoPet .ms-build .ms-icon{width:100%;height:100%;border-radius:12px}
+#memoPet .ms-build svg{width:23px;height:23px}
+#memoPet .ms-build b{position:absolute;bottom:0;right:0;font:700 10px/15px system-ui;min-width:15px;border-radius:6px;color:var(--pet-accent);background:var(--inset)}
+#memoPet .ms-offer button{border-color:var(--pet-accent)}
+#memoPet .ms-offer b{background:var(--pet-accent);color:var(--paper)}
+#memoPet .ms-footer{min-width:0;min-height:58px}
+#memoPet .ms-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#memoPet .ms-choices button{flex-direction:column;justify-content:flex-start;padding:14px 5px 10px;gap:8px;font-size:15px}
+#memoPet .ms-choices small{margin-top:auto}
+#memoPet .ms-choices .ms-icon{width:56px;height:56px;border-radius:18px}
+#memoPet .ms-choices svg{width:32px;height:32px}
+#memoPet .ms-choices button[aria-pressed=true]{border-color:var(--pet-accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--pet-accent)}
+#memoPet .ms-choices button:focus-visible{outline-offset:1px}
+#memoPet .ms-pane .ms-description{min-height:3em;display:grid;place-items:center}
+#memoPet .ms-pane section>.ms-icon{margin:auto}
+@media (prefers-reduced-motion:no-preference){
+ body:not(.motion-off) #memoPet .ms-xp i{transition:transform .16s ease-out}
+ body:not(.motion-off) #memoPet .ms-offer .ms-icon{animation:ms-ready .24s ease-out}
+ body:not(.motion-off) #memoPet .ms-choices .ms-icon{transition:transform .16s ease-out}
+ body:not(.motion-off) #memoPet .ms-choices [aria-pressed=true] .ms-icon{transform:translateY(-3px) rotate(-5deg)}
+}
+@keyframes ms-ready{from{transform:translateY(7px) scale(.9);opacity:.5}to{transform:none;opacity:1}}
+@media(min-width:781px) and (min-height:541px){
+ #memoPet .ms-offer{flex:auto}
+ #memoPet .ms-offer button{padding:3px 20px 3px 4px;gap:8px;min-width:0;max-width:31%;border-radius:14px}
+ #memoPet .ms-offer .ms-icon{width:36px;height:36px;border-radius:10px}
+ #memoPet .ms-offer button>span{display:block;font-size:13px;font-weight:650;line-height:1.2}
+ #memoPet .ms-offer b{bottom:auto;top:3px;right:3px;border-radius:5px}
+}
+@media(max-width:780px){
+ #memoPet .ms-progress{gap:9px;padding:0 12px 8px;font-size:12px}
+ #memoPet .ms-xp{gap:8px}
+ #memoPet .ms-xp div{height:6px}
+ #memoPet .ms-xp b:before{width:7px;height:7px;margin-right:6px}
+ #memoPet .ms-build{gap:5px}
+ #memoPet .ms-choices{gap:6px}
+ #memoPet .ms-choices button{font-size:13px;overflow-wrap:anywhere;hyphens:auto}
+ #memoPet .ms-choices .ms-icon{width:44px;height:44px;border-radius:13px}
+ #memoPet .ms-school [data-do=dash]{width:104px}
+ #memoPet .ms-pane{padding:10px}
+}
+@media(max-width:375px){
+ #memoPet .ms-bar .ms-life{width:26vw;font-size:12px}
+ #memoPet .ms-bar .ms-wave{font-size:12px}
+ #memoPet .ms-choices button{font-size:12px}
+ #memoPet .ms-pane section{padding:12px}
+ #memoPet .ms-progress{font-size:11px}
+}
+@media(max-height:540px){
+ #memoPet .ms-footer{min-height:46px}
+ #memoPet .ms-progress{font-size:11px;padding:0 14px 4px}
+ #memoPet .ms-xp div{height:5px}
+ #memoPet .ms-choices button{padding:5px;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4px;font-size:13px}
+ #memoPet .ms-choices .ms-icon{width:28px;height:28px;border-radius:9px}
+ #memoPet .ms-choices svg{width:20px;height:20px}
+ #memoPet .ms-school .ms-choices small{display:none}
+ #memoPet .ms-pane .ms-description{min-height:2em}
+ #memoPet .ms-pane section{padding:10px;gap:5px}
+ #memoPet .ms-pane h2{font-size:20px}
+}
