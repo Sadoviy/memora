@@ -1061,4 +1061,22 @@ html[data-design][data-look="atlas"] #design-app{--fill:color-mix(in srgb,var(--
 }
 
 
+@layer studio {
+ #design-app :is(.previewFace,.card-face,.set-card){isolation:isolate;overflow:hidden!important}
+ #design-app :is(.previewFace,.card-face,.set-card)::after{
+  content:""!important;display:block!important;position:absolute!important;inset:0 -45%!important;
+  pointer-events:none!important;border-radius:inherit!important;z-index:-1!important;
+  background:radial-gradient(ellipse 42% 62% at 30% 0%,color-mix(in srgb,var(--accent) 56%,white),transparent 82%),
+   linear-gradient(113deg,transparent 30%,color-mix(in srgb,var(--accent) 30%,white) 36%,transparent 44%)!important;
+  opacity:.48!important;transform:translateX(0);transition:transform .65s cubic-bezier(.22,.7,.25,1)
+ }
+ #design-app .previewFace{position:relative!important}
+ #design-app :is(.flashcard:hover .card-face,#focusCard:hover .previewFace,.set-card:hover)::after{transform:translateX(7%)}
+ @media(prefers-reduced-motion:no-preference){
+  #design-app:not(.motion-off) :is(.flashcard.flipped .card-face:last-child,#focusCard[aria-pressed=true] .previewFace:last-child,.flashcard:not(.flipped) .card-face:first-child,#focusCard[aria-pressed=false] .previewFace:first-child)::after{animation:pulseGlint .95s cubic-bezier(.22,.65,.3,1)}
+ }
+}
+@keyframes pulseGlint{from{transform:translateX(-20%)}65%{transform:translateX(17%)}}
+
+
 #design-app #studioBar #looks{display:none!important}

@@ -201,11 +201,11 @@ function renderTutors(){
   root.innerHTML=`<div class="page-top"><div><h1>Домашние задания</h1><p>Решай задания из сборников и повторяй темы с ошибками.</p></div></div>
   <div class="toolbar homeworkActions">${btn('newLesson','＋ Создать задание',true)}
   <div class="pdfPicker"><button type="button" class="button" id="book" aria-describedby="pdfHint"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg><span>Выбрать PDF</span></button>
-  <small id="pdfHint" class="muted">Выбери один или несколько сборников в «Файлах» или «Загрузках». Можно добавлять по одному.</small>
+  <small id="pdfHint" class="muted">Выбери любое количество PDF. Файлы обрабатываются по очереди на этом устройстве.</small>
   <progress id="pdfProgress" aria-label="Обработка сборников" hidden></progress>
   <div id="imports" role="status"></div><div id="status" role="status"></div></div></div>
   <input hidden type="file" id="file" multiple accept=".pdf,application/pdf">
-  <section id="books" class="panel"><h2>Мои сборники</h2><small>Сборники и прогресс сохраняются в этом браузере для текущего профиля.</small><button class="button primary" id="mix" hidden>Собрать домашнюю работу</button><p id="emptyBooks">Загружаю список…</p></section>`
+  <section id="books" class="panel"><h2>Мои сборники</h2><small>PDF хранятся только в этом браузере для текущего профиля. При очистке данных сайта потребуется добавить их заново.</small><button class="button primary" id="mix" hidden>Собрать домашнюю работу</button><p id="emptyBooks">Загружаю список…</p></section>`
   el('newLesson').onclick=()=>editor()
   el('book').onclick=()=>el('file').click()
   if(!bookImports.has(owner))bookImports.set(owner,{busy:false,lines:[],files:[]})
@@ -335,17 +335,12 @@ function renderTutors(){
    const files=Array.from(e.target.files)
    e.target.value=''
    if(!files.length)return
-   const rejectFile=()=>{el('status').textContent='Выбери до 10 PDF по 100 МБ, суммарно до 300 МБ.'}
-   if(files.length>10||files.some(f=>!f.size||f.size>100*1024**2||!/[.]pdf$/i.test(f.name)||!['','application/pdf'].includes(f.type)))return rejectFile()
-   for(const file of files)if(await file.slice(0,5).text()!=='%PDF-')return rejectFile()
-   if([...files,...job.files.filter(Boolean)].reduce((sum,f)=>sum+f.size,0)>300*1024**2)return rejectFile()
    if(!job.busy){
     job.files=[]
     job.lines=[]
     job.value=0
    }
-   job.files.push(...files)
-   job.lines.push(...files.map(file=>file.name+' — В очереди'))
+   for(const file of files){job.files.push(file);job.lines.push(file.name+' — В очереди')}
    if(job.busy){job.notify();return}
    subscribe()
    job.busy=true
@@ -361,6 +356,7 @@ function renderTutors(){
     let pdf
     try{
      progress('Проверяю файл…',0)
+     if(!file.size||!/[.]pdf$/i.test(file.name)||!['','application/pdf'].includes(file.type)||await file.slice(0,5).text()!=='%PDF-')throw Error('Нужен непустой PDF-файл')
      if(!crypto.subtle)throw Error('Для загрузки открой сайт через HTTPS.')
      const data=await file.arrayBuffer()
      const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('')
@@ -376,7 +372,7 @@ function renderTutors(){
      job.add(id,entry)
      progress('Готово · вариантов — '+index.variants.length)
     }catch(err){
-     progress(err?.name==='QuotaExceededError'?'Недостаточно места в браузере':err?.name==='InvalidPDFException'?'Не удалось прочитать PDF':err?.message||'Ошибка импорта')
+     progress(err?.name==='QuotaExceededError'?'Недостаточно места на устройстве. Освободи место и повтори загрузку.':err?.name==='InvalidPDFException'?'Не удалось прочитать PDF':err?.message||'Ошибка импорта')
     }finally{
      await pdf?.loadingTask.destroy().catch(()=>{})
      job.files[i]=null
