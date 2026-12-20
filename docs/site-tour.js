@@ -10,13 +10,13 @@
   const card = root.querySelector('.site-tour-card');
   const ring = root.querySelector('.site-tour-ring');
   const fullSteps = [
-    { page: 'home', target: '.recent-section', title: 'Продолжай с того места, где остановился', text: 'На главной собраны три набора, с которыми ты занимался чаще всего за последние дни. Открой нужный и продолжи в выбранном режиме.' },
+    { page: 'home', target: '.recent-section', title: 'Продолжай с того места, где остановился', text: 'Здесь появятся твои активные наборы. Пока коллекция пуста, можно попробовать готовые карточки. Открой нужный и продолжи в выбранном режиме.' },
     { page: 'library', target: '.library-browser', title: '«Мои наборы» — это библиотека', text: 'Материалы разложены по папкам: класс → предмет → тема → подтема. Стрелки раскрывают уровень, а сами наборы карточек лежат внутри подтем.' },
     { page: 'library', target: '#sessionBuilder', title: 'Собери одно занятие из разных тем', text: 'Отметь нужные наборы или отдельные карточки, а затем запусти общее занятие в режиме карточек, заучивания или теста.' },
     { page: 'study', target: '.tabs', title: 'Выбирай удобный способ повторения', text: 'В наборе можно листать карточки, тренировать ответы в режиме заучивания или проверить себя тестом. Переключение между режимами не меняет сами карточки.' },
     { page: 'builder', target: '.builder-tabs', title: 'Создавай и настраивай свои наборы', text: 'В конструкторе добавляются вопросы и ответы, выбирается предмет, меняется оформление и задаются правила теста и заучивания.' },
     { page: 'workshop', target: '.page-top', title: 'Мастерские помогают делиться материалами', text: 'В общих мастерских можно открыть или скачать опубликованные наборы и структуры. Установленная структура появится в «Моих наборах» вместе со вложенными материалами.' },
-    { page: 'home', target: '#accountButton', title: 'Настрой интерфейс и аватар', text: 'Нажми на аватар и имя внизу боковой панели. На телефоне открой нижний остров аккаунта, затем выбери «Настройки».', points: ['Аватар: блок «Кастомизация» → «Аватар».', 'Цвет: раздел «Цвет интерфейса» — выбери готовую палитру или задай свой цвет.'] }
+    { page: 'home', target: '#accountButton', title: 'Настрой интерфейс и аватар', text: 'Нажми на аватар вверху и выбери «Настройки».', points: ['Аватар: блок «Кастомизация» → «Аватар».', 'Цвет: раздел «Цвет интерфейса» — выбери готовую палитру или задай свой цвет.'] }
   ];
   function updateSteps() {
     const teacher = account?.role === 'teacher';
@@ -115,17 +115,12 @@
     if (ring.style.cssText !== nextStyle) ring.style.cssText = nextStyle;
   }
 
-  function placeCard(rect = null) {
+  function placeCard(rect) {
     const width = Math.min(376, innerWidth - 24);
     card.style.width = `${width}px`;
     card.style.maxHeight = `${Math.max(180, innerHeight - 24)}px`;
     card.style.overflowY = 'auto';
     const measured = {height:card.offsetHeight};
-    if (!rect) {
-      card.style.left = `${Math.max(12,(innerWidth-width)/2)}px`;
-      card.style.top = `${Math.max(12,(innerHeight-measured.height)/2)}px`;
-      return;
-    }
     const gap = 16;
     const below = innerHeight - rect.bottom - gap;
     const above = rect.top - gap;
@@ -152,7 +147,10 @@
       card.querySelector('[data-tour-close]').textContent = 'Пропустить';
     }
     card.scrollTop=0;
-    placeCard();
+    card.style.width = 'min(376px, 100vw - 24px)';
+    card.style.maxHeight = 'calc(100dvh - 24px)';
+    card.style.overflowY = 'auto';
+    card.style.left = card.style.top = '';
     reveal(true);
     card.querySelector('[data-tour-next]').focus({ preventScroll: true });
   }
@@ -168,7 +166,7 @@
     stepIndex = stepNo;
     const step = tourSteps[stepNo];
     if (step.page === 'study') {
-      const sample = state.sets.find(set => Array.isArray(set.cards) && set.cards.length) || state.sets[0];
+      const sample = state.sets.find(set => Array.isArray(set.cards) && set.cards.length) || MemoraStudio.samples[0];
       if (sample) { activeId = sample.id; page = 'study'; mode = 'cards'; index = 0; session = null; applyTheme(sample); render(); }
     } else if (step.page === 'builder') {
       const sample = state.sets.find(set => Array.isArray(set.cards) && set.cards.length) || state.sets[0];
@@ -178,19 +176,13 @@
     }
     await waitFrames();
     if(token!==positioningToken)return;
-    let stepText = step.text;
+    const stepText = step.text;
     let target;
     if (step.target === '#accountButton') {
-      target = q('#mobileAccountSettings');
-      if (target) {
-        stepText = 'На телефоне нажми шестерёнку справа на нижнем острове аккаунта, чтобы открыть настройки.';
-      } else {
-        const accountButton = q('#accountButton');
-        if (accountButton?.getAttribute('aria-expanded') !== 'true') accountButton?.click();
-        await waitFrames();
-        target = q('#menuSettings') || accountButton;
-        stepText = 'На компьютере открой меню по аватару и имени внизу панели, затем нажми «Настройки».';
-      }
+      const accountButton = q('#accountButton');
+      if (accountButton?.getAttribute('aria-expanded') !== 'true') accountButton?.click();
+      await waitFrames();
+      target = q('#menuSettings') || accountButton;
     } else {
       target = q(step.target);
     }
@@ -200,7 +192,7 @@
     target.scrollIntoView({ block: 'center', behavior: 'instant' });
     await waitFrames();
     if(token!==positioningToken)return;
-    const stickyHeader = q('.shell > header');
+    const stickyHeader = q('#studioBar');
     const headerBottom = stickyHeader && getComputedStyle(stickyHeader).position === 'sticky'
       ? stickyHeader.getBoundingClientRect().bottom : 0;
     const targetTop = target.getBoundingClientRect().top;
@@ -261,7 +253,11 @@
     curtain.style.opacity=0;
     updateOnly = short;
     const additions = updateSteps();
-    tourSteps = short ? additions : [...fullSteps.slice(0,-1), ...additions, fullSteps.at(-1)];
+    const settingsStep = window.MEMORA_OFFLINE ? {
+      page: 'home', target: '#accountButton', title: 'Выбери цвет интерфейса',
+      text: 'Нажми на аватар вверху, открой «Настройки» и выбери один из десяти цветов. Выбор сохранится в этом браузере.'
+    } : fullSteps.at(-1);
+    tourSteps = short ? additions : [...fullSteps.slice(0,-1), ...additions, settingsStep];
     previousDraft = draft;
     previousSet = activeId;
     originPage = typeof page === 'string' ? page : 'home';
@@ -322,7 +318,6 @@
     if (!isTransitioning && event.key === 'ArrowLeft' && stepIndex > 0) {event.preventDefault();enterStep(stepIndex - 1);}
   });
   const reposition = () => {
-    if (!root.hidden && stepIndex === -1) { placeCard(); return; }
     if (root.hidden || !currentTarget || isTransitioning || repositionFrame) return;
     repositionFrame = requestAnimationFrame(() => {
       repositionFrame = 0;

@@ -181,10 +181,9 @@ const MemoPet = (()=>{
     }
     function revealSelection(){
       const panel=find('.mp-control').getBoundingClientRect()
-      const island=document.getElementById('accountIsland').getBoundingClientRect()
-      const ceiling=document.querySelector(island.height?'.sidebar':'.shell header').offsetHeight
-      const extra=panel.bottom+18-(island.height?island.top:innerHeight)
-      if(extra>0||scene.getBoundingClientRect().top<ceiling||island.height&&window.scrollY>0)
+      const bar=document.getElementById('studioBar').getBoundingClientRect()
+      const extra=panel.bottom+18-innerHeight
+      if(extra>0||scene.getBoundingClientRect().top<bar.bottom)
         window.scrollBy({top:extra,behavior:reduced()?'instant':'smooth'})
     }
     function choose(index){

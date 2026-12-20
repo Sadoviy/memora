@@ -1,32 +1,19 @@
 (() => {
   const root = document.documentElement;
-  const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+
   const themeSwitch = document.createElement('button');
   themeSwitch.type = 'button';
   themeSwitch.className = 'edition-theme';
   themeSwitch.setAttribute('role', 'switch');
   themeSwitch.setAttribute('aria-label', 'Тёмная тема');
   themeSwitch.title = 'Переключить светлую и тёмную темы';
-  themeSwitch.innerHTML = '<span class="edition-theme-knob" aria-hidden="true"><span>☀</span><span>☾</span></span>';
-  const narrowScreen = matchMedia('(max-width: 780px)');
-  function placeThemeSwitch() {
-    if (narrowScreen.matches) {
-      document.querySelector('#mobileNavToggle').before(themeSwitch);
-    } else {
-      document.querySelector('#newSet').before(themeSwitch);
-    }
-  }
-  narrowScreen.addEventListener('change', placeThemeSwitch);
-  placeThemeSwitch();
-  const sidebar = document.querySelector('.sidebar');
-  new ResizeObserver(() => {
-    document.body.style.setProperty('--edition-sidebar-height', sidebar.offsetHeight + 'px');
-  }).observe(sidebar);
+  themeSwitch.innerHTML=MemoraStudio.icon('sun')+MemoraStudio.icon('moon');
+  document.querySelector('#looks').after(themeSwitch);
   let savedTheme;
   try { savedTheme = localStorage.getItem('memora-edition-theme'); } catch {}
 
   function applyAppearance() {
-    const dark = savedTheme ? savedTheme === 'dark' : systemTheme.matches;
+    const dark = savedTheme ? savedTheme === 'dark' : root.dataset.look!=='atlas';
     root.dataset.appearance = dark ? 'dark' : 'light';
     themeSwitch.setAttribute('aria-checked', String(dark));
   }
@@ -37,16 +24,25 @@
     themeSwitch.setAttribute('data-moving', '');
   };
   themeSwitch.addEventListener('animationend', () => themeSwitch.removeAttribute('data-moving'));
-  systemTheme.addEventListener('change', applyAppearance);
+  window.addEventListener('memora-look',applyAppearance);
   applyAppearance();
 
   function syncAccent() {
     const accent = root.style.getPropertyValue('--accent').trim();
-    if (/^#[\da-f]{6}$/i.test(accent)) document.body.style.setProperty('--reading-account-accent', accent);
-    else document.body.style.removeProperty('--reading-account-accent');
+    if(!/^#[a-f0-9]{6}$/i.test(accent)){
+      document.body.style.removeProperty('--reading-account-accent');
+      return;
+    }
+    document.body.style.setProperty('--reading-account-accent', accent);
+    const atlas=root.dataset.look==='atlas', pulse=root.dataset.look==='pulse';
+    const base=atlas?[81,28,14]:pulse?[20,19,24]:[114,16,33], mix=atlas ? .62 : pulse ? .90 : .85;
+    const [r,g,b]=base.map((v,i)=>(parseInt(accent.slice(1+i*2,3+i*2),16)*mix+v*(1-mix))/255)
+      .map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+    document.body.style.setProperty('--cta-ink',.2126*r+.7152*g+.0722*b>.179?'#000':'white');
   }
   new MutationObserver(syncAccent).observe(root, { attributeFilter: ['style'] });
   syncAccent();
+  window.addEventListener('memora-look',syncAccent);
 
   // Number inputs use the same rolling spring on every screen, with account accent colors.
   const reduceNumberMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -208,20 +204,6 @@
   mobileStructureWidth.addEventListener('change', addMobileStructureOpenActions);
   new MutationObserver(addMobileStructureOpenActions).observe(document.body, {childList:true, subtree:true});
 
-  function styleHero() {
-    const hero = document.querySelector('.hero');
-    if (!hero || hero.classList.contains('edition-hero')) return;
-    hero.classList.add('edition-hero');
-    hero.querySelector('.eyebrow').textContent = 'Учебное пространство';
-    hero.querySelector('h2').textContent = 'Учись в своём темпе.';
-    hero.querySelector('h2').setAttribute('aria-level', '1');
-    hero.querySelector('p').textContent = 'Возвращайся к знакомому и повторяй то, что хочется запомнить.';
-    hero.querySelector('.hero-art').replaceChildren();
-  }
-  new MutationObserver(styleHero).observe(document.querySelector('main'), { childList: true });
-  styleHero();
-
-  const main = document.querySelector('main');
   const modal = document.querySelector('#modalContent');
   new MutationObserver(() => {
     const paletteHint = modal.querySelector('.palette-swatches')?.previousElementSibling;
@@ -229,72 +211,5 @@
       paletteHint.textContent = 'Акцент используется в светлой и тёмной темах.';
     }
   }).observe(modal, { childList: true });
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const segmenter = new Intl.Segmenter('ru');
-  const glyphs = 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯ0123456789#%&+=';
-  let visibleText;
-  let cancelScramble = () => {};
-
-  function showCardText() {
-    const card = main.querySelector('#studyContent .flashcard');
-    const face = card?.querySelector(card.classList.contains('flipped') ? '.back-face' : '.card-face:not(.back-face)');
-    const text = face?.querySelector('.card-text');
-    if (text === visibleText) return;
-    cancelScramble();
-    visibleText = text;
-    if (!text || reducedMotion.matches || document.querySelector('.motion-off')) return;
-
-    const original = text.textContent;
-    const animated = document.createElement('span');
-    animated.setAttribute('aria-hidden', 'true');
-    const accessible = document.createElement('span');
-    accessible.className = 'edition-sr-only';
-    accessible.textContent = original;
-    const cells = [];
-    for (const { segment } of segmenter.segment(original)) {
-      if (!/[\p{L}\p{N}]/u.test(segment)) {
-        animated.append(segment);
-        continue;
-      }
-      const cell = document.createElement('span');
-      cell.textContent = segment;
-      cell.className = 'edition-scramble';
-      cells.push(cell);
-      animated.append(cell);
-    }
-    if (!cells.length) return;
-
-    text.replaceChildren(accessible, animated);
-    // Keep the original rhythm for short text and cap the wait for long questions.
-    const step = Math.min(35, 430 / cells.length);
-    const deadlines = cells.map((_, i) => 180 + i * step + Math.random() * 280);
-    const start = performance.now() + (card.classList.contains('is-flipping') ? 140 : 0);
-    let timer;
-    function tick() {
-      const elapsed = performance.now() - start;
-      let unsettled = false;
-      cells.forEach((cell, i) => {
-        if (elapsed >= deadlines[i]) {
-          cell.removeAttribute('data-glyph');
-        } else {
-          unsettled = true;
-          cell.dataset.glyph = glyphs[Math.floor(Math.random() * glyphs.length)];
-        }
-      });
-      if (unsettled) timer = setTimeout(tick, 55);
-      else text.textContent = original;
-    }
-    cancelScramble = () => {
-      clearTimeout(timer);
-      text.textContent = original;
-    };
-    tick();
-  }
-
-  new MutationObserver(records => {
-    if (records.some(record => record.type === 'childList' || record.target.matches('.flashcard'))) showCardText();
-  }).observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-  reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) cancelScramble(); });
-  showCardText();
 })();
 

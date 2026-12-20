@@ -627,7 +627,7 @@ function renderTutors(){
    <progress aria-label="Ход теста" max="${tasks.length}" value="${pos+1}"></progress>
    <h2 class="question">${id?esc(t.bookName||l.bookName||'')+' · Вариант '+esc(v)+' · ':''}${esc(t.q)}</h2>
    ${id?'<div class="paper" id="paper">Загружаю задание…</div>'+btn('zoom','Масштаб'):''}
-   <form id="reply" inert>${t.choice?`<div class="toolbar">${[1,2,3,4,5].slice(0,t.choices||5).map(x=>btn('opt'+x,x)).join('')}</div>`:field('Твой ответ','answer','required autocomplete="off"')}
+   <form id="reply" inert>${t.choice?`<div class="toolbar">${Array.from({length:t.choices||5},(_,i)=>i+1).map(x=>btn('opt'+x,x)).join('')}</div>`:field('Твой ответ','answer','required autocomplete="off"')}
    <div class="toolbar" style="margin-top:16px">${pos?btn('previous','Назад'):''}<button class="button primary">${pos===tasks.length-1?'Завершить тест':'Дальше'}</button></div></form></section>`
    el('exit').onclick=back
    if(id){
@@ -644,7 +644,13 @@ function renderTutors(){
      if(!paper.isConnected)return
      paper.replaceChildren(image)
      el('zoom').onclick=()=>paper.classList.toggle('zoom')
-     showTaskText(paper,image,original.q,original.choice?original.choices||5:0,el('zoom'))
+     showTaskText(paper,image,original.q,original.choice?original.choices||5:0,el('zoom'),n=>{
+      if(!paper.isConnected||Number(t.a)>n)return
+      t.choices=original.choices=n
+      el('opt1').parentElement.innerHTML=Array.from({length:n},(_,i)=>btn('opt'+(i+1),i+1)).join('')
+      for(let x=1;x<=n;x++)el('opt'+x).onclick=()=>pick(String(x))
+      pick(Number(t.draft)>n?'':t.draft||'')
+     })
     }catch(err){paper.textContent=err.message;return}
    }
    el('reply').inert=false
@@ -948,10 +954,10 @@ async function taskScreenshot(pdf,id,group,task){
   if(bottom<=top||(!task.y&&bottom>viewport.height*.9))throw Error('Границы задания не распознаны')
  }
  const bounds={page,viewport,top,bottom,scan:task.scan}
- top=Math.max(0,Math.floor(top-5))
- bottom=Math.min(viewport.height,Math.ceil(bottom+Math.min(96,viewport.height*.04)))
- left=Math.max(0,left-70)
- right=Math.min(width,right+70)
+ top=Math.max(0,Math.floor(top-12))
+ bottom=Math.min(viewport.height,Math.ceil(bottom+Math.min(210,viewport.height*.10)))
+ left=Math.max(0,left-110)
+ right=Math.min(width,right+110)
  const canvas=document.createElement('canvas')
  canvas.taskBounds=bounds
  canvas.width=right-left
@@ -968,10 +974,10 @@ async function taskScreenshot(pdf,id,group,task){
   for(let y=0;y<strip.height;y++){
    let ink=0
    for(let x=25;x<w-25;x+=2)if(strip.data[(y*w+x)*4]<145)ink++
-   gap=ink<8?gap+1:0
-   if(gap>=9){
+   gap=ink<3?gap+1:0
+   if(gap>=12){
     const data=ctx.getImageData(0,0,w,edge+y+1)
-    canvas.height=data.height+8
+    canvas.height=data.height+18
     ctx.fillStyle='white'
     ctx.fillRect(0,0,w,canvas.height)
     ctx.putImageData(data,0,0)
@@ -988,11 +994,11 @@ async function taskScreenshot(pdf,id,group,task){
    for(let x=45;x<w-45;x+=2){
     if(Math.abs(x-w/2)>60&&pixels[4*((end-1)*w+x)]<140)ink++
    }
-   if(ink>6)break
+   if(ink>2)break
    end--
   }
-  if(end>25&&end+26<h){
-   const data=ctx.getImageData(0,0,w,end+26)
+  if(end>25&&end+54<h){
+   const data=ctx.getImageData(0,0,w,end+54)
    canvas.height=data.height
    ctx.putImageData(data,0,0)
   }
@@ -1001,8 +1007,16 @@ async function taskScreenshot(pdf,id,group,task){
 }
 
 
+function detectedChoices(raw){
+ const nums=[...raw.matchAll(/(?:^|[\s;])([1-9])\s*[)）]/g)].map(m=>Number(m[1])).sort((a,b)=>a-b)
+ return nums.length>=2&&nums.every((n,i)=>n===i+1)?nums.length:0
+}
 function readableTask(raw,q,count){
+ raw=raw.replace(/\u00ad/g,'').replace(/[）]/g,')').replace(/(\d)\s+\)/g,'$1)').replace(/([;])(?=\d\))/g,'$1 ')
+ if(count)count=detectedChoices(raw)||count
  const text=raw.replace(/([а-яё])-\s*\n\s*(?=[а-яё])/gi,'$1').replace(/\s+/g,' ').trim()
+ const header=text.match(/^([АAВB]\s*[0-9ОЛIЗЪБSТВ]{1,2})[.)]\s*/i)
+ if(header&&header[1]!==q&&bookLabel(header[1])===q)return readableTask(q+'. '+text.slice(header[0].length),q,count,true)
  const label=text.match(/^([АAВB]?)\s*(\d{1,2})[.)]\s*/i)
  if(!label||label[1].toUpperCase().replace('A','А').replace('B','В')+label[2]!==q)return
  const body=text.slice(label[0].length)
@@ -1015,16 +1029,21 @@ function readableTask(raw,q,count){
  for(const [i,m] of markers.entries()){
   const n=Number(m[1])
   const value=body.slice(m.index+m[0].length,markers[i+1]?.index).trim()
-  if(!value||n<1||n>count||options[n-1]||!/[.;?!]$/.test(value))return
+  if(!value||n<1||n>count||options[n-1])return
   options[n-1]=n+') '+value
  }
- const prompt=body.slice(0,markers[0].index).trim()
+ const prompt=body.slice(0,markers[0].index).trim().replace(/:\s*[-–]$/,':')
  if(!prompt)return
  return [prompt,...options].join('\n')
 }
 
 let taskReader,readerTimeout
-async function showTaskText(paper,image,q,count,zoom){
+async function showTaskText(paper,image,q,count,zoom,onChoices){
+ const parse=raw=>{
+  const n=count&&detectedChoices(raw)
+  if(n&&paper.isConnected&&n!==count){onChoices?.(n);count=n}
+  return readableTask(raw,q,count)
+ }
  try{
   let text
   if(image.taskBounds){
@@ -1035,7 +1054,7 @@ async function showTaskText(paper,image,q,count,zoom){
     const y=viewport.convertToViewportPoint(item.transform[4],item.transform[5])[1]
     return y>=top&&y<=bottom
    })
-   if(!image.taskBounds.scan)text=readableTask(lines.map(x=>x.str+(x.hasEOL?'\n':'')).join(' '),q,count)
+   if(!image.taskBounds.scan)text=parse(lines.map(x=>x.str+(x.hasEOL?'\n':'')).join(' '))
   }
   if(!text&&paper.isConnected){
    clearTimeout(readerTimeout)
@@ -1043,14 +1062,21 @@ async function showTaskText(paper,image,q,count,zoom){
    const worker=await taskReader
    try{
     if(!paper.isConnected)return
-    const {data}=await worker.recognize(image)
-    if(data.confidence>=90)text=readableTask(data.text,q,count)
+    let source=image
+    const width=image.naturalWidth||image.width,height=image.naturalHeight||image.height
+    if(width>0&&width<1200&&height<1600){
+     source=document.createElement('canvas')
+     source.width=width*2;source.height=height*2
+     source.getContext('2d').drawImage(image,0,0,source.width,source.height)
+    }
+    const {data}=await worker.recognize(source)
+    if(data.confidence>=85)text=parse(data.text);else if(data.confidence>=65&&count&&detectedChoices(data.text))onChoices?.(detectedChoices(data.text))
    }finally{
     clearTimeout(readerTimeout)
     readerTimeout=setTimeout(()=>{worker.terminate();taskReader=null},30000)
    }
   }
-  if(!text||!paper.isConnected||paper.classList.contains('zoom'))return
+  if(!text||!paper.isConnected)return
   const block=document.createElement('p'),toggle=document.createElement('button')
   block.className='task-text'
   block.textContent=text
@@ -1064,7 +1090,7 @@ async function showTaskText(paper,image,q,count,zoom){
   }
   toggle.onclick=()=>display(paper.contains(block))
   paper.after(toggle)
-  display(false)
+  if(paper.classList.contains('zoom'))toggle.textContent='Показать текст';else display(false)
  }catch{
   // The original remains available if text extraction fails.
  }

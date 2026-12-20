@@ -237,7 +237,13 @@ function courseTest(root,id,work,btn){
   <p role="alert"></p><div class="toolbar">${pos?btn('prev','Назад'):''}<button class="button primary">${pos===answers.length-1?'Сдать работу':'Дальше'}</button></div></form>`
   const form=root.querySelector('form'),input=form.querySelector('input')
   const image=form.querySelector('.paper img')
-  if(image)image.decode().then(()=>showTaskText(image.parentElement,image,task.q.split(' · ').at(-1),task.choices,form.querySelector('[data-operation=zoom]'))).catch(()=>{})
+  if(image)image.decode().then(()=>showTaskText(image.parentElement,image,task.q.split(' · ').at(-1),task.choices,form.querySelector('[data-operation=zoom]'),n=>{
+    if(!form.isConnected)return
+    task.choices=n
+    if(Number(answers[pos])>n)answers[pos]=''
+    form.querySelector('[data-operation=pick]').parentElement.innerHTML=Array.from({length:n},(_,i)=>btn('pick',i+1,i+1)).join('')
+    sync()
+  })).catch(()=>{})
   function sync(){form.querySelectorAll('[data-operation=pick]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===answers[pos])))}
   if(input){input.value=answers[pos];input.oninput=()=>answers[pos]=input.value}
   sync()
