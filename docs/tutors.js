@@ -286,7 +286,7 @@ function renderTutors(){
    function add(id,entry){
     const index=bookYears[id]?indexedBook(id):entry?.grid
     if(!Array.isArray(index?.variants)||!index.variants.length||!index.variants.every(Array.isArray)){damaged++;return}
-    const name=entry?.name||lessons.find(l=>l.hash===id)?.bookName||(bookYears[id]?'Биология '+bookYears[id]:'Сборник '+id.slice(0,6))
+    const name=entry?.name||lessons.find(l=>l.hash===id)?.bookName||(bookYears[id]?(socialBooks[id]?'Обществоведение ':'Биология ')+bookYears[id]:'Сборник '+id.slice(0,6))
     catalog.set(id,{name,index})
    }
    try{for(const entry of await readBook('entries'))add(entry.id,entry)}
@@ -933,10 +933,36 @@ function tutorReminder(){
   if(count)nav.insertAdjacentHTML('beforeend','<b title="Темы для повторения">'+count+'</b>')
  }catch{return}
 }
+// Correct skew before clipping. Keep the entire page width for axes, labels and legends.
+async function socialScreenshot(page,viewport,task){
+ const scale=viewport.width/1200
+ const slope=task.skew/1000
+ const top=Math.floor((task.top-13)*scale)
+ const bottom=task.bottom?Math.ceil((task.bottom-12)*scale):Math.ceil(viewport.height+Math.abs(slope)*viewport.width/2)
+ const margin=task.q==='В10'?44:14
+ const canvas=document.createElement('canvas')
+ canvas.width=Math.ceil(viewport.width)+2*margin
+ canvas.height=bottom-top+2*margin
+ canvas.setAttribute('role','img')
+ canvas.setAttribute('aria-label','Задание '+task.q)
+ const ctx=canvas.getContext('2d')
+ ctx.fillStyle='white'
+ ctx.fillRect(0,0,canvas.width,canvas.height)
+ ctx.beginPath()
+ ctx.rect(margin,margin,viewport.width,bottom-top)
+ ctx.clip()
+ await page.render({
+  canvasContext:ctx,viewport,
+  transform:[1,-slope,0,1,margin,margin-top+slope*viewport.width/2]
+ }).promise
+ canvas.taskBounds={page,viewport,top,bottom,scan:true,originalOnly:task.q==='В10'||task.q==='А12'||task.q==='А4',fixedChoices:true}
+ return canvas
+}
 async function taskScreenshot(pdf,id,group,task){
  const page=await pdf.getPage(task.p),year=bookYears[id]
  const width=year===2019?2200:1400
  const viewport=page.getViewport({scale:width/page.getViewport({scale:1}).width})
+ if(socialBooks[id])return socialScreenshot(page,viewport,task)
  let top,bottom,left=0,right=width
  if(year){
   const origin=year===2019?540:0,scale=year===2019?2:viewport.height/950
@@ -1035,6 +1061,8 @@ function readableTask(raw,q,count){
 
 let taskReader,readerTimeout
 async function showTaskText(paper,image,q,count,zoom,onChoices){
+ if(image.taskBounds?.originalOnly)return
+ if(image.taskBounds?.fixedChoices)onChoices=null
  const parse=raw=>{
   const n=count&&detectedChoices(raw)
   if(n&&paper.isConnected&&n!==count){onChoices?.(n);count=n}
