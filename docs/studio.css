@@ -135,7 +135,7 @@ html[data-design][data-look="atlas"] #design-app{--fill:color-mix(in srgb,var(--
   [data-look=pulse] #deskNav>button{width:78px;height:72px;flex-direction:column;font-size:11px;gap:7px;padding:0;border-radius:16px}
   [data-look=pulse] #deskNav>button .mi{width:22px;height:22px}
   [data-look=pulse] #deskNav>button.active{background:var(--accent-soft);color:var(--light-ink)}
-  [data-look=pulse] #studioBar #deskNav #moreNav{inset:auto auto 0 calc(100% + 12px)!important;transform-origin:bottom left}
+  [data-look=pulse] #studioBar #deskNav #moreNav{inset:auto auto 0 calc(100% + 12px)!important;transform-origin:bottom left;max-height:min(65dvh,520px);overflow-y:auto;overscroll-behavior:contain}
   [data-look=atlas] #deskNav{background:var(--surface);padding:4px;border:1px solid var(--line);border-radius:12px}
   [data-look=atlas] #deskNav>button{border-radius:9px;min-height:39px;padding-inline:12px}
   [data-look=atlas] #deskNav>button:not(#mobileNavToggle) .mi{display:none}
@@ -366,7 +366,7 @@ html[data-design][data-look="atlas"] #design-app{--fill:color-mix(in srgb,var(--
   #deskNav>button{flex-direction:column;min-height:51px;gap:4px;padding:4px 11px;font-size:11px;border-radius:12px}
   #deskNav>button .mi{width:20px;height:20px}
   #deskNav>button.active,#deskNav:has(#moreNav .active) #mobileNavToggle{background:var(--accent-soft);color:var(--light-ink)}
-  #studioBar #deskNav #moreNav{inset:calc(100% + 10px) auto auto 50%!important;translate:-50% 0;transform-origin:top center}
+  #studioBar #deskNav #moreNav{inset:calc(100% + 10px) 0 auto auto!important;transform-origin:top right}
   #studioBar #newSet{width:39px;padding:0}
   #studioBar #newSet span{display:none}
   .studioTools{gap:8px}
@@ -580,6 +580,8 @@ html[data-design][data-look="atlas"] #design-app{--fill:color-mix(in srgb,var(--
   [data-look=pulse] .pulseSide .featureCopy p{max-width:none!important}
 }
 /* Small, interruptible gestures. Scene motion is independent of page transitions. */
+@keyframes openMoreLeft{from{opacity:0;transform:translate(8px,-5px)}to{opacity:1;transform:none}}
+@keyframes openMoreRight{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
 @keyframes openSurface{from{opacity:0;transform:translateY(-5px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes quizStep{from{opacity:.42;transform:translateX(10px)}to{opacity:1;transform:none}}
 @keyframes sail{0%{transform:translateX(-22px)}45%{transform:translate(-12px,-2px)}100%{transform:none}}
@@ -605,6 +607,12 @@ html[data-design][data-look="atlas"] #design-app{--fill:color-mix(in srgb,var(--
   body:not(.motion-off) .deckStage .wire{animation:softTurn 4s var(--ease-ui)}
   body:not(.motion-off) .edition-theme[data-moving] svg{animation:softTurn .26s var(--ease-ui)}
   body:not(.motion-off) :is(#accountMenu:not(.hidden),#moreNav:not([hidden]),#modal[open]){animation:openSurface .2s var(--ease-ui)}
+  @media(max-width:1000px){
+    body:not(.motion-off) #studioBar #deskNav #moreNav:not([hidden]){animation:openMoreLeft .2s var(--ease-ui)}
+  }
+  @media(min-width:1001px){
+    [data-look=pulse] body:not(.motion-off) #studioBar #deskNav #moreNav:not([hidden]){animation:openMoreRight .2s var(--ease-ui)}
+  }
   body:not(.motion-off) :is(.dailyQuiz h2,.dailyQuiz [role=status],.dailyQuiz .answer){animation:quizStep .2s var(--ease-ui)}
   ::view-transition-old(root){animation:switchOut .14s ease-out both}
   ::view-transition-new(root){animation:switchIn .24s cubic-bezier(.23,1,.32,1) both}

@@ -1,7 +1,7 @@
 'use strict'
 const scope = self.registration.scope
 const prefix = 'memora-shell-' + scope
-const cacheName = prefix + 'pulse-1.5.29'
+const cacheName = prefix + 'pulse-1.5.30'
 const files = [
   "index.html",
   "pdf.min.mjs?v=6.5.438",
@@ -12,42 +12,42 @@ const files = [
   "wasm/openjpeg.wasm",
   "wasm/qcms_bg.wasm",
   "wasm/jbig2.wasm",
-  "studio.js?v=memora-alpha-1.5.29",
-  "studio.css?v=memora-alpha-1.5.29",
-  "scenes.js?v=memora-alpha-1.5.29",
+  "studio.js?v=memora-alpha-1.5.30",
+  "studio.css?v=memora-alpha-1.5.30",
+  "scenes.js?v=memora-alpha-1.5.30",
   "assets/manrope-latin-wght-normal.woff2",
   "assets/manrope-cyrillic-wght-normal.woff2",
   "assets/literata-latin-wght-normal.woff2",
   "assets/literata-cyrillic-wght-normal.woff2",
-  "pet.css?v=memora-alpha-1.5.29",
-  "pet-art.js?v=memora-alpha-1.5.29",
-  "school.css?v=memora-alpha-1.5.29",
-  "school-art.js?v=memora-alpha-1.5.29",
-  "school.js?v=memora-alpha-1.5.29",
-  "pet.js?v=memora-alpha-1.5.29",
+  "pet.css?v=memora-alpha-1.5.30",
+  "pet-art.js?v=memora-alpha-1.5.30",
+  "school.css?v=memora-alpha-1.5.30",
+  "school-art.js?v=memora-alpha-1.5.30",
+  "school.js?v=memora-alpha-1.5.30",
+  "pet.js?v=memora-alpha-1.5.30",
   "manifest.webmanifest",
-  "style.css?v=memora-alpha-1.5.29",
-  "reading.css?v=memora-alpha-1.5.29",
-  "daily.css?v=memora-alpha-1.5.29",
+  "style.css?v=memora-alpha-1.5.30",
+  "reading.css?v=memora-alpha-1.5.30",
+  "daily.css?v=memora-alpha-1.5.30",
   "assets/memora-180.png",
-  "ios.css?v=memora-alpha-1.5.29",
+  "ios.css?v=memora-alpha-1.5.30",
   "assets/memora-512.png",
-  "server-config.js?v=memora-alpha-1.5.29",
-  "tutors.css?v=memora-alpha-1.5.29",
-  "ocr/tesseract.min.js?v=memora-alpha-1.5.29",
-  "biology-2024.js?v=memora-alpha-1.5.29",
-  "popups.css?v=memora-alpha-1.5.29",
-  "popups.js?v=memora-alpha-1.5.29",
-  "book-cuts.js?v=memora-alpha-1.5.29",
-  "courses.js?v=memora-alpha-1.5.29",
-  "tutors.js?v=memora-alpha-1.5.29",
-  "security.js?v=memora-alpha-1.5.29",
-  "tour-motion.js?v=memora-alpha-1.5.29",
-  "daily.js?v=memora-alpha-1.5.29",
-  "app.js?v=memora-alpha-1.5.29",
-  "reading.js?v=memora-alpha-1.5.29",
-  "site-tour.js?v=memora-alpha-1.5.29",
-  "ios.js?v=memora-alpha-1.5.29",
+  "server-config.js?v=memora-alpha-1.5.30",
+  "tutors.css?v=memora-alpha-1.5.30",
+  "ocr/tesseract.min.js?v=memora-alpha-1.5.30",
+  "biology-2024.js?v=memora-alpha-1.5.30",
+  "popups.css?v=memora-alpha-1.5.30",
+  "popups.js?v=memora-alpha-1.5.30",
+  "book-cuts.js?v=memora-alpha-1.5.30",
+  "courses.js?v=memora-alpha-1.5.30",
+  "tutors.js?v=memora-alpha-1.5.30",
+  "security.js?v=memora-alpha-1.5.30",
+  "tour-motion.js?v=memora-alpha-1.5.30",
+  "daily.js?v=memora-alpha-1.5.30",
+  "app.js?v=memora-alpha-1.5.30",
+  "reading.js?v=memora-alpha-1.5.30",
+  "site-tour.js?v=memora-alpha-1.5.30",
+  "ios.js?v=memora-alpha-1.5.30",
   "assets/cover-ecosystems.png",
   "assets/cover-genetics.png",
   "assets/cover-human-body.png",
@@ -91,7 +91,7 @@ const files = [
 const urls = new Set(files.map(file => new URL(file, scope).href))
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache =>
-    cache.addAll(files.map(file => new Request(new URL(file,scope), {cache:'reload'})))))
+    cache.addAll(files.map(file => new Request(new URL(file,scope), {cache:'reload'})))).then(() => self.skipWaiting()))
 })
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys
@@ -105,5 +105,9 @@ self.addEventListener('fetch', event => {
   const home = request.mode === 'navigate' && [scope,scope+'index.html'].includes(url.origin+url.pathname)
   if (!home && !urls.has(url.href)) return
   const key = home ? scope+'index.html' : request.url
+  if (home) {
+    event.respondWith(fetch(request).catch(async () => (await caches.open(cacheName)).match(key)))
+    return
+  }
   event.respondWith(caches.open(cacheName).then(cache => cache.match(key)).then(hit => hit || fetch(request)))
 })
