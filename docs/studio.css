@@ -87,6 +87,7 @@ html[data-design][data-look="atlas"] #design-app{--fill:color-mix(in srgb,var(--
 .studioTools,#deskNav,#looks,.wordmark,#studioBar button,.todayLabel,.launch,.sectionLine,.sectionLine button,.homeTools,.homeTools button,.totals,.totals>span,.deckControls,.deckControls button,.mast,.deckTitle,.studyFoot{display:flex;align-items:center}
 .studioTools{height:var(--bar);gap:14px;position:relative}
 #studioBar button,.startPage button{border:0;background:none;color:inherit;padding:0;font:inherit;transition:scale .14s var(--ease-ui),background-color .18s,color .18s}
+#studioBar :is(#accountMenu,#moreNav){inset:calc(100% + 6px) 0 auto auto}
 #studioBar button[hidden],#moreNav[hidden]{display:none}
 .mi{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .wordmark{gap:9px;color:var(--text);text-decoration:none;font:800 27px/1 Manrope;letter-spacing:-1.55px;margin-right:clamp(12px,2.1vw,48px)}
@@ -113,7 +114,7 @@ html[data-design][data-look="atlas"] #design-app{--fill:color-mix(in srgb,var(--
 #accountAvatar{width:38px;height:38px;background:var(--inset);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;border-radius:50%;font-size:18px}
 #accountAvatar img{width:100%;height:100%;object-fit:cover}
 @layer studio{
-  #studioBar :is(#accountMenu,#moreNav){position:absolute!important;inset:calc(100% + 6px) 0 auto auto!important;z-index:75!important;width:min(316px,calc(100vw - 28px))!important;
+  #studioBar :is(#accountMenu,#moreNav){position:absolute!important;z-index:75!important;width:min(316px,calc(100vw - 28px))!important;
     padding:9px!important;border-radius:var(--corner)!important;border:1px solid var(--line)!important;background:var(--surface)!important;
     color:var(--text)!important;box-shadow:0 18px 70px #08070838!important;max-height:calc(100dvh - var(--bar) - 32px)!important;overflow:auto!important;transform-origin:top right}
   #studioBar #accountMenu{top:calc(100% - 6px)!important}
