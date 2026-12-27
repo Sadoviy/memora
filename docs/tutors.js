@@ -42,6 +42,10 @@ function saveBook(db,id,file,index){
   tx.objectStore('entries').put({id,name:file.name,grid:bookYears[id]?null:index},id)
  })
 }
+const compareTutorTasks=new Intl.Collator('ru',{numeric:true}).compare
+function tutorTaskNumbers(variants){
+ return [...new Set(variants.flatMap(tasks=>tasks.map(t=>t.q)))].sort(compareTutorTasks)
+}
 function tutorSelect(select){
  if(!select.closest('.part .toolbar')&&!matchMedia('(any-pointer: coarse)').matches&&!navigator.maxTouchPoints)return enhanceCollectionSelect(select)
  if(!select.matches('#taskNo,#first,#last,.part .toolbar select')){
@@ -71,7 +75,9 @@ function tutorSelect(select){
   content.lastElementChild.onclick=()=>modal.close()
   const grid=content.querySelector('.task-grid')
   let section=''
-  for(const option of select.options){
+  const options=Array.from(select.options)
+  if(options.every(option=>/^[АВ]?\d+$/.test(option.textContent)))options.sort((a,b)=>compareTutorTasks(a.textContent,b.textContent))
+  for(const option of options){
    const prefix=option.textContent[0]
    if(prefix!==section&&/[АВ]/.test(prefix)){
     section=prefix
@@ -360,7 +366,7 @@ function renderTutors(){
      if(!crypto.subtle)throw Error('Для загрузки открой сайт через HTTPS.')
      const data=await file.arrayBuffer()
      const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('')
-     if(catalog.has(id)&&(bookYears[id]||catalog.get(id).index.parser>=3)){progress('Уже в библиотеке');continue}
+     if(catalog.has(id)&&(bookYears[id]||catalog.get(id).index.parser>=4)){progress('Уже в библиотеке');continue}
      if(!bookYears[id])pdf=await tutorPDF(data)
      const index=await tutorIndex(pdf,id,progress)
      if(catalog.has(id)&&index.variants.length<catalog.get(id).index.variants.length)throw Error('Сохранена прежняя разметка с большим числом вариантов')
@@ -459,9 +465,9 @@ function renderTutors(){
   input.oninput=number.onchange=syncVariants
   function options(){
    const previousNumber=number.value
-   const all=catalog.get(book.value).index.variants.flat()
-   number.replaceChildren(...Array.from(new Set(all.map(t=>t.q)),q=>new Option(q,q)))
-   if(all.some(t=>t.q===previousNumber))number.value=previousNumber
+   const numbers=tutorTaskNumbers(catalog.get(book.value).index.variants)
+   number.replaceChildren(...numbers.map(q=>new Option(q,q)))
+   if(numbers.includes(previousNumber))number.value=previousNumber
    number.dispatchEvent(new Event('optionschanged'))
    grid.replaceChildren(...catalog.get(book.value).index.variants.map((_,i)=>{
     const b=document.createElement('button')
@@ -538,7 +544,7 @@ function renderTutors(){
    })
   }
   if(book){
-   const numbers=[...new Set(variants.flatMap(v=>v.map(t=>t.q)))]
+   const numbers=tutorTaskNumbers(variants)
    el('taskNo').replaceChildren(...numbers.map(n=>new Option(n,n)))
    for(const id of ['fromV','toV'])el(id).replaceChildren(...variants.map((_,i)=>new Option(i+1,i+1)))
    el('toV').value=variants.length
@@ -728,9 +734,9 @@ function tutorWorker(){
 // Correct only task identifiers. Never rewrite a question or infer an answer.
 function bookLabel(raw){
  const s=raw.toUpperCase().replace(/[\s.<>/]/g,'')
- const m=/^([AАДЛ4BВБS3856])([0-9ОЛIЗЪБSТВ]{1,2})$/.exec(s)
+ const m=/^([AАДЛ4BВБS3856])([0-9ОOЛIЗЪБSТВL]{1,2})$/.exec(s)
  if(!m)return ''
- const digits=m[2].replace(/[ОЛIЗЪБSТВ]/g,c=>({'О':0,'Л':1,I:1,'З':3,'Ъ':3,'Б':6,S:5,'Т':7,'В':8})[c])
+ const digits=m[2].replace(/[ОOЛIЗЪБSТВL]/g,c=>({'О':0,O:0,'Л':1,I:1,L:1,'З':3,'Ъ':3,'Б':6,S:5,'Т':7,'В':8})[c])
  return Number(digits)?(/[AАДЛ4]/.test(m[1])?'А':'В')+Number(digits):''
 }
 function answerGrid(items,p){
@@ -740,21 +746,39 @@ function answerGrid(items,p){
   if(!rows.length||item.y-rows.at(-1)[0].y>.005)rows.push([])
   rows.at(-1).push(item)
  }
- const lines=rows.map(row=>row.sort((a,b)=>a.x-b.x).map(x=>x.text.replace(/\s/g,'')))
- const valid=lines.filter(row=>row.length>1&&key(row[0]))
+ const columns=rows.map(row=>row.slice().sort((a,b)=>a.x-b.x)).find(row=>
+  row.length>=2&&row.every((item,i)=>/^\d{1,2}$/.test(item.text)&&
+   (!i||Number(item.text)===Number(row[i-1].text)+1))&&
+  items.some(item=>/^вариант$/i.test(item.text)&&item.y<row[0].y&&row[0].y-item.y<.04)&&
+  items.some(item=>/^задание$/i.test(item.text)&&item.x<row[0].x&&Math.abs(item.y-row[0].y)<.04))
+ for(const row of rows)row.sort((a,b)=>a.x-b.x)
+ const valid=rows.filter(row=>row.length>1&&key(row[0].text.replace(/\s/g,'')))
  if(valid.length<4)return
- const width=valid.map(r=>r.length-1).sort((a,b)=>a-b)[Math.floor(valid.length/2)]
+ const width=columns?.length||valid.map(r=>r.length-1).sort((a,b)=>a-b)[Math.floor(valid.length/2)]
  const cells=new Map()
- const numbered=valid.some(r=>key(r[0])==='1')&&valid.some(r=>key(r[0])==='2')&&valid.some(r=>key(r[0])==='3')
+ const numbered=valid.some(r=>key(r[0].text)==='1')&&valid.some(r=>key(r[0].text)==='2')&&valid.some(r=>key(r[0].text)==='3')
  for(const row of valid){
-  const q=numbered?key(row[0]):bookLabel(row[0])
+  const label=row[0].text.replace(/\s/g,'')
+  const q=numbered?key(label):bookLabel(label)
   if(!q)continue
-  if(row.length!==width+1||cells.has(q)){cells.set(q,[]);continue}
-  cells.set(q,row.slice(1).map(a=>q.startsWith('А')?(/^[1-9]$/.test(a)?a:''):(/^[\dА-ЯЁа-яё/-]+$/.test(a)&&!/[А-Я][ЗБ][А-Я]/.test(a)?a:'')))
+  if(cells.has(q)){cells.set(q,[]);continue}
+  let values
+  if(columns&&row[0].x<columns[0].x){
+   const centers=columns.map(item=>item.x+item.w/2)
+   values=centers.map(()=>[])
+   const tolerance=.4*Math.min(...centers.slice(1).map((x,i)=>x-centers[i]))
+   for(const item of row.slice(1)){
+    const col=centers.findIndex(x=>Math.abs(x-item.x-item.w/2)<tolerance)
+    if(col>=0)values[col].push(item.text)
+   }
+   values=values.map(words=>words.length===1?words[0].replace(/\s/g,''):'')
+  }else if(!columns&&row.length===width+1)values=row.slice(1).map(item=>item.text.replace(/\s/g,''))
+  else continue
+  cells.set(q,values.map(a=>q.startsWith('А')?(/^[1-9]$/.test(a)?a:''):(/^[\dА-ЯЁа-яё/-]+$/.test(a)&&!/[А-Я][ЗБ][А-Я]/.test(a)?a:'')))
  }
- if([...cells.values()].filter(r=>r.some(Boolean)).length>=4)return {cells,width,p,numbered}
+ if([...cells.values()].filter(r=>r.some(Boolean)).length>=4)return {cells,width,p,numbered,ids:columns?.map(item=>Number(item.text))}
 }
-async function textBookIndex(doc,progress){
+async function textBookIndex(doc,progress,starts){
  const pages=[],tables=[]
  for(let p=doc.numPages;p>=1;p--){
   progress('Проверяю разметку · '+(doc.numPages-p+1)+' / '+doc.numPages,.01)
@@ -764,7 +788,7 @@ async function textBookIndex(doc,progress){
   for(const item of items){
    if(!item.str?.trim())continue
    const [x,y]=view.convertToViewportPoint(item.transform[4],item.transform[5])
-   parts.push({text:item.str.trim(),x:x/view.width,y:y/view.height,h:item.height/view.height})
+   parts.push({text:item.str.trim(),x:x/view.width,y:y/view.height,w:item.width/view.width,h:item.height/view.height})
   }
   if(p>doc.numPages-10){
    const table=answerGrid(parts,p)
@@ -778,7 +802,7 @@ async function textBookIndex(doc,progress){
    const next=parts[i+1]
    const prefix=next&&Math.abs(next.y-r.y)<.004&&next.x-r.x<.05&&r.text.length<4&&!r.text.endsWith('.')?r.text+next.text:r.text
    const correctedPrefix=prefix.replace(/^\/[15](?=\d\d\s*\.)/,'А').replace(/^£5(?=\d\s*\.)/,'В').replace(/^([АA])Z[OО0](?=\s*\.)/,'$1З0').replace(/^\/И(?=\s*З\s*\.)/,'А1')
-   const m=correctedPrefix.match(/^[<>/]?\s*([АAДЛ4ВBБS3856]\s*[0-9ОЛIЗЪБSТВ](?:\s*[0-9ОЛIЗЪБSТВ])?)\s*(?:[.)]|$)/i)
+   const m=correctedPrefix.match(/^[<>/]?\s*([АAДЛ4ВBБS3856]\s*[0-9ОOОЛIЗЪБSТВL](?:\s*[0-9ОOОЛIЗЪБSТВL])?)\s*(?:[.)]|$)/i)
    const q=numbered?r.text.match(/^(?:№\s*)?([1-9]\d?)\.(?:\s|$)/)?.[1]:m&&bookLabel(m[1])
    if(q||/^[AА][МM]\s*\./.test(prefix)||/^\.\s+[А-Я]/.test(prefix))labels.push({q:q||'',p,textTop:Math.max(0,r.y-r.h-.002),y:Math.max(0,r.y-r.h-.025)})
   }
@@ -811,11 +835,11 @@ async function textBookIndex(doc,progress){
  const numbered=tables[0].numbered
  for(const labels of pages){
   const first=labels.findIndex(t=>t.q===(numbered?'1':'А1'))
-  const start=first>=0&&first<3&&labels.slice(first+1,first+6).some(t=>/^(А)?[234]$/.test(t.q))
+  const start=starts?starts.includes(labels[0].p):first>=0&&first<3&&labels.slice(first+1,first+6).some(t=>/^(А)?[234]$/.test(t.q))
   if(start)variants.push([])
   const v=variants.at(-1)
   if(!v)continue
-  for(const item of labels.slice(start?first:0)){
+  for(const item of labels.slice(start&&first>=0?first:0)){
    const q=item.q,prev=v.at(-1)
    if(q.startsWith('В')&&prev?.q.startsWith('А')&&+q.slice(1)>3)continue
    if(q.startsWith('В')&&prev?.q.startsWith('А')&&labels.some(t=>t.y>item.y&&t.q.startsWith('А')&&+t.q.slice(1)>+prev.q.slice(1)))continue
@@ -826,7 +850,8 @@ async function textBookIndex(doc,progress){
  }
  if(!variants.length||variants.some(v=>v.length<3))return
  const columns=tables.flatMap(t=>Array.from({length:t.width},(_,col)=>({t,col})))
- if(variants.length!==columns.length)return
+ if(variants.length!==columns.length||starts&&variants.length!==starts.length||
+  columns.some(({t,col},i)=>t.ids&&t.ids[col]!==i+1))return
  for(const [i,v] of variants.entries()){
   const {t,col}=columns[i]
   for(const item of v){
@@ -834,7 +859,7 @@ async function textBookIndex(doc,progress){
    Object.assign(item,{choice,scan:!numbered&&item.q.startsWith('В'),a:t.cells.get(item.q)?.[col]||'',keyPage:t.p})
   }
  }
- return {variants,parser:3}
+ return {variants,parser:4}
 }
 
 
@@ -879,10 +904,20 @@ function scanAnswerTable(rows,p){
 }
 async function tutorIndex(doc,hash,progress){
  if(bookYears[hash])return indexedBook(hash)
- // This edition prints the ЦЭ and ЦТ keys in reverse PDF page order.
- const biology2023=hash==='0301cf3909481c781d5d82b6600a3a1c434d726491b92cbd0b284aeca4810150'
- const starts=biology2023?[2,8,14,20,26,32,37,42,46,51]:null
- const direct=starts?null:await textBookIndex(doc,progress)
+ // Verified variant headings and answer pages for these scan editions.
+ const anchors={
+  '26768eaa046823ca106564f248837bafe351ced109bfea2803f39172c193f3e0':{
+   starts:[2,8,14,20,26,32,38,44,50,56],keys:[62,63],readKeys:true
+  },
+  'a24b8bad586197e03b9e25a277cda75d952c4d8babd571b24b38cd7891de7ecc':{
+   starts:[2,8,13,19,25,31,37,43,49,53],keys:[59,60],text:true,readKeys:true
+  },
+  '0301cf3909481c781d5d82b6600a3a1c434d726491b92cbd0b284aeca4810150':{
+   starts:[2,8,14,20,26,32,37,42,46,51],keys:[57,56]
+  }
+ }[hash]
+ const starts=anchors?.starts
+ const direct=anchors&&!anchors.text?null:await textBookIndex(doc,progress,starts)
  if(direct)return direct
  const worker=await tutorWorker()
  try{
@@ -926,7 +961,9 @@ async function tutorIndex(doc,hash,progress){
    return (data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(par=>par.lines)).map(line=>({...label(line.text),y:Math.max(0,line.bbox.y0/c.height-.025),confidence:line.confidence,words:line.words||[]})).filter(t=>t.q)
   }
   await worker.setParameters({tessedit_pageseg_mode:'6'})
-  for(let p=doc.numPages;!starts&&p>Math.max(0,doc.numPages-5);p--){
+  const keyCandidates=anchors?(anchors.readKeys?anchors.keys.slice().reverse():[]):
+   Array.from({length:Math.min(5,doc.numPages)},(_,i)=>doc.numPages-i)
+  for(const p of keyCandidates){
    const passes=[]
    const rows=await read(p,true)
    passes.push(scanAnswerTable(rows,p))
@@ -935,9 +972,9 @@ async function tutorIndex(doc,hash,progress){
    if(table)tables.unshift(table)
    else if(new Set(rows.filter(r=>r.words.length>=3&&/^А\d+$/.test(r.q)&&r.words.slice(1).every(w=>/^[1-5]$/.test(w.text))).map(r=>r.q)).size>=8)
     tables.unshift({p,width:0,cells:new Map()})
-   else if(tables.length)break
+   else if(!anchors&&tables.length)break
   }
-  const end=starts?56:tables[0]?.p||doc.numPages
+  const end=anchors?Math.min(...anchors.keys):tables[0]?.p||doc.numPages
   for(let p=1;p<end;p++){
    const labels=await read(p,false)
    const first=labels.findIndex(r=>/^А[1-3]$/.test(r.q))
@@ -960,16 +997,17 @@ async function tutorIndex(doc,hash,progress){
   if(!starts&&!tables.length)throw Error('Таблица не распознана. Не могу проверить ответы по этому скану.')
   if(!variants.length||variants.some(v=>!v.length))throw Error('Не удалось определить варианты. Проверь качество скана и нумерацию заданий.')
   const columns=tables.flatMap(table=>Array.from({length:table.width},(_,col)=>({table,col})))
-  const matched=tables.every(t=>t.width)&&variants.length===columns.length
+  const matched=(!anchors||anchors.keys.every(p=>tables.some(t=>t.p===p&&t.width===5)))&&
+   tables.every(t=>t.width)&&variants.length===columns.length
   for(const [i,v] of variants.entries()){
    const key=matched?columns[i]:null
    for(const t of v){
     if(key)Object.assign(t,{a:key.table.cells.get(t.q)?.[key.col]||'',keyPage:key.table.p})
-    else if(starts)t.keyPage=i<5?57:56
+    else if(anchors)t.keyPage=anchors.keys[i<5?0:1]
     else t.keyPages=tables.map(table=>table.p)
    }
   }
-  return {variants,parser:3,manualKeys:!matched}
+  return {variants,parser:4,manualKeys:!matched}
  }finally{await worker.terminate()}
 }
 
