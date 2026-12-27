@@ -101,6 +101,26 @@ function tutorSelect(select){
   grid.querySelector('[aria-pressed=true]')?.focus()
  }
 }
+const tutorMatchingPattern=/^А[0-9З]+Б[0-9З]+(?:В[0-9З]+(?:Г[0-9З]+(?:Д[0-9З]+(?:Е[0-9З]+)?)?)?)?$/
+function tutorAnswerKey(value){
+ return String(value).split('/').map(part=>{
+  const compact=part.toUpperCase().replace(/\s+/g,'').replaceAll('A','А').replaceAll('B','В')
+  // A text layer can contain З in the digit positions of a matching key.
+  return tutorMatchingPattern.test(compact)?compact.replaceAll('З','3'):part
+ }).join('/')
+}
+function tutorAnswerMatches(key,answer){
+ const normalize=value=>String(value).toUpperCase().replace(/\s+/g,'').replaceAll('A','А').replaceAll('B','В')
+ const input=normalize(answer)
+ return tutorAnswerKey(key).split('/').some(value=>{
+  const expected=normalize(value)
+  if(expected===input)return true
+  // In a letter–number matching answer, accept 6 only in the position of Б.
+  if(!tutorMatchingPattern.test(expected))return false
+  const letter=expected.indexOf('Б')
+  return input[letter]==='6'&&input.slice(0,letter)+'Б'+input.slice(letter+1)===expected
+ })
+}
 function renderTutors(){
  const homework=page==='homework'
  const returnLabel=homework?'К домашним заданиям':'К занятиям'
@@ -162,6 +182,15 @@ function renderTutors(){
  const pending=l=>l.tasks.filter(t=>t.ok===false)
  const score=l=>l.tasks.filter(t=>t.ok).length
  const done=l=>l.tasks.length?score(l)===l.tasks.length:l.finished
+ let corrected=false
+ for(const lesson of lessons){
+  const repairs=pending(lesson).filter(t=>t.a&&typeof t.answer==='string'&&tutorAnswerMatches(t.a,t.answer))
+  if(!repairs.length)continue
+  for(const task of repairs)task.ok=true
+  if(!pending(lesson).length)lesson.reviewAt=null
+  corrected=true
+ }
+ if(corrected)save()
  const missingText=(id,v,q)=>id===biology2024&&v===7&&q==='В12'
  const missingNotice='В сборнике 2024 года у В12 варианта 7 нет условия. Это задание пропущено.'
  const catalog=new Map()
@@ -618,7 +647,6 @@ function renderTutors(){
    tasks=available
   }
   let pos=Math.max(0,tasks.findIndex(t=>!t.draft))
-  const normalize=s=>String(s).toUpperCase().replace(/\s+/g,'').replaceAll('A','А').replaceAll('B','В')
   async function show(){
    const t=tasks[pos],id=t.hash||l.hash,v=t.variant??l.variant
    const index=id&&(catalog.get(id)?.index||(bookYears[id]?indexedBook(id):grid))
@@ -675,7 +703,7 @@ function renderTutors(){
   async function finish(){
    for(const t of tasks){
     t.answer=t.draft;delete t.draft
-    t.ok=t.a?t.a.split('/').some(s=>normalize(s)===normalize(t.answer)):null
+    t.ok=t.a?tutorAnswerMatches(t.a,t.answer):null
    }
    daily.count(tasks.map(t=>JSON.stringify(['pdf',t.hash||l.hash,t.variant??l.variant,t.q])))
    l.tries=(l.tries||0)+1; l.reviewAt=pending(l).length?Date.now()+86400000:null
@@ -695,7 +723,7 @@ function renderTutors(){
    for(const t of tasks){
     const row=document.createElement('details')
     row.open=!t.ok
-    row.innerHTML=`<summary></summary><div class="attemptStats"><p><small>Твой ответ</small><strong>${esc(t.answer)}</strong></p>${t.a?'<p><small>Правильный ответ</small><strong>'+esc(t.a)+'</strong></p>':'<button class="button">Верно</button> <button class="button">Ошибка</button>'}</div>`
+    row.innerHTML=`<summary></summary><div class="attemptStats"><p><small>Твой ответ</small><strong>${esc(t.answer)}</strong></p>${t.a?'<p><small>Правильный ответ</small><strong>'+esc(tutorAnswerKey(t.a))+'</strong></p>':'<button class="button">Верно</button> <button class="button">Ошибка</button>'}</div>`
     const mark=()=>row.firstChild.textContent=(t.ok===null?'? ':t.ok?'✓ ':'× ')+(t.hash?t.bookName+' · ':'')+(t.variant?'Вариант '+t.variant+' · ':'')+t.q
     mark()
     row.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{t.ok=!i;mark();save();update()})
