@@ -841,8 +841,12 @@ function renderStudy(){const s=current();if(!s){go('home');return;}const availab
 }));renderStudyContent();}
 function renderStudyContent(){if(mode==='cards')renderCards();else if(mode==='learn')renderLearn();else renderTest();}
 function flashMarkup(front,back,theme=current()){const background=`style="--card-wash:${cardGradient(theme)}"`;return `<button class="flashcard" aria-label="${esc(front)}. Показать ответ" aria-pressed="false"><span class="card-inner"><span class="card-face" ${background}><span class="card-label">ВОПРОС</span><span class="card-text">${esc(front)}</span><span class="card-hint">Нажми, чтобы увидеть ответ</span></span><span aria-hidden="true" class="card-face back-face" ${background}><span class="card-label">ОТВЕТ</span><span class="card-text">${esc(back)}</span><span class="card-hint">Нажми, чтобы вернуться</span></span></span></button>`;}
-function bindFlip(){const f=$('.flashcard');if(f)f.onclick=()=>{if(f.classList.toggle('flipped')&&page==='study'&&mode==='cards')daily.count([daily.id(current(),current().cards[index])]);
- const flipped=f.classList.contains('flipped');
+function bindFlip(f=$('.flashcard'),onReveal){if(f)f.onclick=()=>{
+ const flipped=f.classList.toggle('flipped');
+ if(flipped){
+   if(onReveal)onReveal();
+   else if(page==='study'&&mode==='cards')daily.count([daily.id(current(),current().cards[index])]);
+ }
  f.setAttribute('aria-pressed',String(flipped));
  for(const side of f.querySelectorAll('.card-face')){
    const visible=side.classList.contains('back-face')===flipped;

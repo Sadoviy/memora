@@ -553,9 +553,9 @@ function renderTutors(){
   const variants=book?grid.variants:[]
   root.innerHTML=`<form id="plan" class="panel">${btn('exit','← '+returnLabel)}<h2>${mixed?'Домашняя работа по сборникам':book?esc(bookName):parent||homework?'Домашнее задание':'Новое занятие'}</h2>
   ${book?`<div class="toolbar">${btn('single','Один вариант')}${btn('series','Одно задание в разных вариантах')}</div><div class="toolbar" id="oneVariant"><label class="field">Вариант<select id="variant">${variants.map((v,i)=>`<option value="${i}">Вариант ${i+1} · ${v.length} заданий</option>`).join('')}</select></label><label class="field">От<select id="first"></select></label><label class="field">До<select id="last"></select></label></div><div id="manyVariants" hidden><div class="toolbar"><label class="field">Задание<select id="taskNo"></select></label><label class="field">С варианта<select id="fromV"></select></label><label class="field">По вариант<select id="toV"></select></label></div><p id="rangeInfo" role="status"></p></div><p id="notice"></p>`:''}
-  ${mixed?'<div id="parts"></div>'+btn('addPart','＋ Добавить задание')+'<p id="total" role="status"></p>':''}
+  ${mixed?field('Название домашней работы','topic','maxlength="200" placeholder="Домашняя работа"')+'<div id="parts"></div>'+btn('addPart','＋ Добавить задание')+'<p id="total" role="status"></p>':''}
   ${mixed?'':`
-  ${field('Тема','topic',book?'placeholder="По названию сборника"':parent?'placeholder="Продолжение темы"':'required')}
+  ${field(homework||parent?'Название домашней работы':'Тема','topic',book?'placeholder="По названию сборника"':parent?'placeholder="Продолжение темы"':'required')}
   <div class="toolbar">${field('Репетитор','teacher')}<div class="field">Дата занятия<input type="hidden" id="date"><button type="button" id="chooseDate" aria-haspopup="dialog">Выбрать дату и время</button></div></div>
   ${field('Ссылка на встречу','url','type="url" placeholder="https://"')}
   <label class="field">${homework||parent?'Материалы и домашнее задание':'Материалы занятия'}<textarea rows="3" id="notes"></textarea></label>`}
@@ -628,7 +628,7 @@ function renderTutors(){
     }
    }
    if(book&&!tasks.length||tasks.some(t=>!t||!t.q||!book&&!mixed&&!t.a))return toast('Проверь задания и диапазон')
-   const lesson={format:'memora-lesson-1',kind:homework||parent?'homework':'lesson',title:'Домашняя работа',tasks}
+   const lesson={format:'memora-lesson-1',kind:homework||parent?'homework':'lesson',title:el('topic').value.trim()||'Домашняя работа',tasks}
    if(!mixed)Object.assign(lesson,{title:el('topic').value.trim()||bookName||parent?.title,teacher:el('teacher').value,date:el('date').value,url:el('url').value,notes:el('notes').value})
    if(mixed)lesson.source=Array.from(el('parts').children,row=>row.summary).join(' · ')
    else if(series)Object.assign(lesson,{hash,bookName,source:tasks[0].q+" · Варианты "+tasks[0].variant+"–"+tasks.at(-1).variant})

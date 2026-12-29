@@ -3,7 +3,7 @@
 #tutor .toolbar {display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #tutor .field {margin:0;min-width:0;flex:1 1 165px}
 #tutor :is(input,textarea,select){max-width:100%;width:100%;box-sizing:border-box;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}
-#tutor button[aria-pressed=true]{border:2px solid var(--accent);background:var(--accent-soft);color:var(--text)}
+#tutor button[aria-pressed=true]:not(.flashcard){border:2px solid var(--accent);background:var(--accent-soft);color:var(--text)}
 #tutor progress{width:100%;accent-color:var(--accent)}
 #tutor canvas {display:block;width:100%;height:auto;border-radius:8px}
 #tutor .paper{overflow:auto;max-height:53vh;overscroll-behavior:contain}
@@ -120,6 +120,19 @@
 #tutor #review summary{font-weight:600}
 #tutor #review .attemptStats p:nth-child(2){background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
 #courses .noteRow button{justify-self:start;margin-top:5px}
+#courses .workReminder{padding:14px;background:var(--wash);border-left:3px solid var(--accent);border-radius:12px}
+#courses .recommend summary{cursor:pointer;font:600 16px/1.5 var(--heading);padding:6px 0;overflow-wrap:anywhere}
+#courses .recommend .noteRow{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+#courses .noteRow span{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
+#courses .noteRow .session-checkbox{flex:none}
+#courses .recommend h4{margin:0}
+#courseForm [hidden]{display:none!important}
+#courseForm .field,#courseForm p,#courseForm h2{margin:0}
+#courseForm #extraWorks summary{cursor:pointer;font-weight:600}
+#courseForm #extraWorks label{display:flex;align-items:center;gap:12px;padding:10px 0;overflow-wrap:anywhere}
+#courseForm #extraWorks input{width:18px;height:18px;flex:none;accent-color:var(--accent)}
+#courseForm .field,#courseForm .memora-select,#courseForm input{max-width:100%;min-width:0}
+#courseForm #workCount{padding:14px;background:var(--wash);border-radius:12px}
 #courses .courseNews .toolbar{margin-top:10px;gap:6px} #courses .courseNews .button{min-height:36px;padding:7px 11px}
 
 #tutor #imports{white-space:pre-line;overflow-wrap:anywhere;line-height:1.7}
