@@ -41,6 +41,7 @@ const files = [
   "assets/memora-512.png",
   // Refresh the atlas UI in place while preserving downloaded 1.5.38 models.
   "assets/anatomy/atlas.mjs",
+  "assets/anatomy/atlas.css",
   "assets/anatomy/routes.mjs",
   "assets/anatomy/routes.css",
   "assets/anatomy/offline.json",
