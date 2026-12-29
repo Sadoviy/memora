@@ -704,7 +704,7 @@ async function renderTrainer(){
  const host=$('#trainerHost');
  const back=()=>{if(builder&&draft){page='builder';applyTheme(draft);render();}else go('trainers');};
  try{
-  const [course,css]=await Promise.all([`trainers/${id}.json?v=1.5.40`,'trainer.css?v=1.5.40'].map(async (url,i)=>{
+  const [course,css]=await Promise.all([`trainers/${id}.json?v=1.5.41`,'trainer.css?v=1.5.41'].map(async (url,i)=>{
    const response=await fetch(url,{signal:controller.signal});
    if(!response.ok)throw Error('HTTP '+response.status);
    return i?response.text():response.json();
