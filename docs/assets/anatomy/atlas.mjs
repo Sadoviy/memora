@@ -93,6 +93,9 @@ class AnatomyAtlas extends HTMLElement {
     this.setup()
     this.boot(this.signal)
   }
+  finishLaunch(){
+    if(this.inert)this.dispatchEvent(new Event('atlas-loaded'))
+  }
   async boot(signal){
     try{
       const response=await fetch(asset('catalog.json'),{signal})
@@ -125,6 +128,7 @@ class AnatomyAtlas extends HTMLElement {
         reset:()=>this.fit(),
         loading:on=>{
           this.$('loading').hidden=!on
+          if(!on&&!this.routes.motion)this.finishLaunch()
           if(!on)this.$('stage').classList.remove('no-layer')
         },
         detail:()=>{
@@ -168,6 +172,7 @@ class AnatomyAtlas extends HTMLElement {
     this.removeAttribute('expanded')
   }
   failure(error,preview=false){
+    this.finishLaunch()
     this.$('loading').hidden=true
     const box=this.$('failure')
     box.hidden=false

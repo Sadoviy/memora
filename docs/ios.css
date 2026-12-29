@@ -12,6 +12,9 @@
 #iosGuide .ios-copy,#modalContent .ios-install{width:100%;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);color:var(--text);min-height:46px;font-weight:650;margin:12px 0;cursor:pointer}
 html:not(.can-install-ios) [data-ios-install]{display:none!important}
 #iosLaunch{display:none}
+#main:has(> #atlasLaunch){position:relative}
+#atlasLaunch{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:16px;background:#151217;color:#eeeaf0;font:500 14px var(--font,system-ui,sans-serif);pointer-events:none}
+#atlasLaunch img{width:116px;height:116px}
 @media(display-mode:standalone){
  #iosLaunch{position:fixed;inset:0;display:grid;place-items:center;background:#151217;z-index:200000;pointer-events:none;animation:ios-ready .22s .35s both}
 }

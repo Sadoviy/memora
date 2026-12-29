@@ -32,6 +32,11 @@ const files = [
   "assets/memora-180.png",
   "ios.css?v=memora-alpha-1.5.38",
   "assets/memora-512.png",
+  // Refresh the atlas UI in place while preserving downloaded 1.5.38 models.
+  "assets/anatomy/atlas.mjs",
+  "assets/anatomy/routes.mjs",
+  "assets/anatomy/routes.css",
+  "assets/anatomy/offline.json",
   "server-config.js?v=memora-alpha-1.5.38",
   "tutors.css?v=memora-alpha-1.5.38",
   "ocr/tesseract.min.js?v=memora-alpha-1.5.38",

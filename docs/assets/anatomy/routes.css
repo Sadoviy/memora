@@ -441,6 +441,20 @@
 .route-filter button{border:1px solid var(--fine);min-height:42px;padding:0 11px;border-radius:11px;font-size:12px}
 .route-limit,.route-status{margin:6px 20px 10px;font-size:12px;color:var(--quiet)}
 .route-status button{display:flex;min-height:40px}
+#routeBody>.route-status[role=status]{position:absolute;clip-path:inset(50%);pointer-events:none}
+#atlas.route-active #stage::after{
+  content:"Загружаем модель…";position:absolute;inset:0;z-index:15;
+  display:grid;place-items:center;box-sizing:border-box;padding-top:min(132px,40cqh);
+  background:#151217 url("../memora-512.png") center calc(50% - 18px)/min(116px,32cqh) auto no-repeat;
+  color:#eeeaf0;font:500 14px var(--fontBody);
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s,visibility 0s .22s
+}
+#atlas.route-active:has(#routeBody>.route-status[role=status]) #stage::after,
+#atlas.route-active #stage:has(#loading:not([hidden]))::after{
+  opacity:1;visibility:visible;pointer-events:auto;transition:none
+}
+@media(prefers-reduced-motion:reduce){#atlas.route-active #stage::after{transition:none}}
+
 #routeChoices{padding:5px 12px 16px}
 #routeChoices h3{font-size:12px;font-weight:630;color:var(--quiet);padding:9px 12px;background:var(--surface);position:sticky;top:-5px;z-index:1}
 #routeChoices h3 span{float:right}

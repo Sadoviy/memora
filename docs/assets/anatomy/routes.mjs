@@ -205,6 +205,7 @@ export class Routes{
         this.motion=new Controller(this)
         await this.motion.open(options.kind==='sarcomere'?{lesson:'micro'}:options.scope||part)
         if(!current())return
+        this.a.finishLaunch()
         this.button('examples').disabled=false
         if(options.kind==='muscles')this.motion.action('muscles')
         if(options.kind==='compare'&&this.motion.single&&this.motion.model){
@@ -271,6 +272,7 @@ export class Routes{
       }
     }catch(error){
       if(!current())return
+      this.a.finishLaunch()
       console.warn('Анимации',error)
       this.closeMode()
       $('routeBody').innerHTML=`<div role="alert" class="route-status">Не удалось загрузить анимацию. ${routeButton('reload','reset','Повторить',true)}</div>`

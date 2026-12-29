@@ -660,6 +660,19 @@ function go(next){pendingLibraryDelete='';pendingLibraryDeleteAt=0;page=next;ses
 if (location.hash==='#anatomy') page='anatomy';
 if (location.hash==='#animations') page='animations';
 let renderedPage;
+function showAtlasLaunch(atlas) {
+  const launch=document.createElement('div');
+  launch.id='atlasLaunch';
+  launch.setAttribute('role','status');
+  launch.append($('#iosLaunch img').cloneNode(), 'Загружаем атлас…');
+  atlas.inert=true;
+  atlas.addEventListener('atlas-loaded',()=>{
+    atlas.inert=false;
+    if(document.body.classList.contains('motion-off') || matchMedia('(prefers-reduced-motion: reduce)').matches)launch.remove();
+    else launch.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}).finished.then(()=>launch.remove(),()=>launch.remove());
+  },{once:true});
+  main.replaceChildren(atlas,launch);
+}
 function renderAnatomy() {
   const directory=page==='animations',tag='memora-'+page;
   const title=directory?'Анимации анатомии':'Анатомический атлас';
@@ -669,12 +682,14 @@ function renderAnatomy() {
   const atlas=document.createElement(tag);
   atlas.setAttribute('aria-label',title);
   atlas.setAttribute('role','region');
-  atlas.textContent=directory?'Открываем каталог анимаций…':'Открываем атлас…';
+  if(directory)atlas.textContent='Открываем каталог анимаций…';
   atlas.addEventListener('animation-menu',()=>navigate('animations'));
-  main.replaceChildren(atlas);
+  if(directory)main.replaceChildren(atlas);
+  else showAtlasLaunch(atlas);
   const loading=directory?import('./assets/anatomy/gallery.mjs'):import('./assets/anatomy/atlas.mjs');
   loading.catch(error=>{
     console.error('Атлас',error);
+    atlas.dispatchEvent(new Event('atlas-loaded'));
     const retry=document.createElement('button');
     retry.className='button';
     retry.textContent='Обновить страницу';
