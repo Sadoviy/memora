@@ -14,7 +14,7 @@ const files = [
   "wasm/qcms_bg.wasm",
   "wasm/jbig2.wasm",
   "studio.js?v=memora-alpha-1.5.38",
-  "studio.css?v=memora-alpha-1.5.39",
+  "studio.css?v=memora-alpha-1.5.39.1",
   "scenes.js?v=memora-alpha-1.5.38",
   "assets/manrope-latin-wght-normal.woff2",
   "assets/manrope-cyrillic-wght-normal.woff2",
@@ -35,6 +35,7 @@ const files = [
   "assets/memora-512.png",
   // Refresh the atlas UI in place while preserving downloaded 1.5.38 models.
   "assets/anatomy/atlas.mjs",
+  "assets/anatomy/atlas.css",
   "assets/anatomy/routes.mjs",
   "assets/anatomy/routes.css",
   "assets/anatomy/offline.json",
