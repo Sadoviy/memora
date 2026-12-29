@@ -4,6 +4,7 @@ const prefix = 'memora-shell-' + scope
 const cacheName = prefix + 'pulse-1.5.38'
 const files = [
   "index.html",
+  "trainer.html",
   "pdf.min.mjs?v=6.5.438",
   "pdf.worker.min.mjs?v=6.5.438",
   "ocr/worker.min.js",
@@ -13,7 +14,7 @@ const files = [
   "wasm/qcms_bg.wasm",
   "wasm/jbig2.wasm",
   "studio.js?v=memora-alpha-1.5.38",
-  "studio.css?v=memora-alpha-1.5.38",
+  "studio.css?v=memora-alpha-1.5.39",
   "scenes.js?v=memora-alpha-1.5.38",
   "assets/manrope-latin-wght-normal.woff2",
   "assets/manrope-cyrillic-wght-normal.woff2",
@@ -49,7 +50,7 @@ const files = [
   "security.js?v=memora-alpha-1.5.38",
   "tour-motion.js?v=memora-alpha-1.5.38",
   "daily.js?v=memora-alpha-1.5.38",
-  "app.js?v=memora-alpha-1.5.38",
+  "app.js?v=memora-alpha-1.5.39",
   "reading.js?v=memora-alpha-1.5.38",
   "site-tour.js?v=memora-alpha-1.5.38",
   "ios.js?v=memora-alpha-1.5.38",
@@ -138,8 +139,9 @@ self.addEventListener('fetch', event => {
     }))
     return
   }
-  if (!home && !urls.has(url.href)) return
-  const key = home ? scope+'index.html' : request.url
+  const trainer = request.mode === 'navigate' && url.origin+url.pathname === scope+'trainer.html'
+  if (!home && !trainer && !urls.has(url.href)) return
+  const key = home ? scope+'index.html' : trainer ? scope+'trainer.html' : request.url
   if (home) {
     event.respondWith(fetch(request).catch(async () => (await caches.open(cacheName)).match(key)))
     return

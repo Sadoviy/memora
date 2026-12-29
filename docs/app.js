@@ -1012,9 +1012,11 @@ function requestSetDeletion(id){
 function renderBuilder(){
  header();
  const edit=state.sets.some(s=>s.id===draft.id),icon=MemoraStudio.icon;
+ const trainer=new URLSearchParams({theme:document.documentElement.dataset.appearance,accent:validAccent(uiPreferences.accent)?uiPreferences.accent:defaultAccent,progress:privacy.saveProgress?'on':'off'});
  main.innerHTML=`<div class="editBar">
    <h1>${edit?'Изменить набор':'Новый набор'}</h1>
    <div class="editActions">
+    <a class="editAction" id="openTrainer" href="trainer.html?${esc(trainer.toString())}#edit" target="_blank" rel="noopener noreferrer" title="Открыть конструктор тренажёра в новой вкладке">Тренажёр${icon('open')}</a>
     <button class="editAction" id="exportDraft" aria-label="Экспорт набора в JSON" title="Экспорт JSON">${icon('exportAll')}<span>Экспорт</span></button>
     ${edit?`<button class="editAction" id="deleteSet" aria-label="Удалить набор" title="Удалить набор">${icon('trash')}<span>Удалить набор</span></button>`:''}
     <button class="button primary" id="saveSet" aria-label="Сохранить набор">${icon('check')}Сохранить</button>

@@ -938,6 +938,14 @@ html[data-design][data-look] #design-app:has(memora-animations[modal]){overflow:
 .editAction{background:var(--surface);border:1px solid var(--line);min-height:42px}
 .editAction .mi,.cardLink .mi,.cardAction .mi,.editBar .mi,.quickSetTool .mi{height:17px;width:17px}
 .editAction span{color:inherit}
+#openTrainer{text-decoration:none;color:var(--action-ink)}
+@media(max-width:980px){
+  .editBar .editActions{flex-wrap:wrap}
+  #deleteSet span{display:none}
+}
+@media(max-width:380px){
+  #openTrainer .mi{display:none}
+}
 #deleteSet,#studyDelete{color:var(--danger-ink);border-color:color-mix(in srgb,var(--danger-ink) 30%,var(--line))}
 .editAction:hover,.cardAction:not(:disabled):hover,.cardLink:hover{background:var(--inset);color:var(--action-ink)}
 #deleteSet:hover,#studyDelete:hover,.cardAction[data-remove]:not(:disabled):hover,.quickSetTool:hover{color:var(--danger-ink);background:color-mix(in srgb,var(--danger-ink) 12%,var(--surface));border-color:var(--danger-ink)}
