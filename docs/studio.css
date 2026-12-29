@@ -1118,3 +1118,24 @@ html[data-design][data-look] #design-app:has(memora-animations[modal]){overflow:
 
 
 #design-app #studioBar #looks{display:none!important}
+
+/* Course library */
+#design-app .library-tabs{display:flex;gap:4px;padding:4px;margin:0 0 22px;width:fit-content;max-width:100%;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+#design-app .library-tabs button{font:700 14px var(--interface,Manrope);padding:10px 24px;min-height:42px;border:0;border-radius:11px;background:transparent;color:var(--subtle)}
+#design-app .library-tabs .active{color:white;background:var(--accent)}
+.trainer-shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(370px,100%),1fr));gap:20px}
+#design-app .trainer-course{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;overflow:hidden;isolation:isolate;gap:12px;padding:clamp(20px,2.4vw,34px);border:1px solid var(--line);border-radius:24px;background:linear-gradient(130deg,color-mix(in srgb,var(--accent) 15%,var(--surface)),var(--surface));color:var(--text);font-size:14px;min-height:260px;transition:border-color .2s}
+#design-app .trainer-course:hover{border-color:var(--accent)}
+.trainer-course img{position:absolute;z-index:-1;right:-5%;width:46%;height:90%;top:5%;object-fit:contain;mask-image:linear-gradient(to right,transparent,#000 26%)}
+.trainer-course strong{display:block;max-width:69%;font-size:clamp(20px,2vw,29px);line-height:1.17;letter-spacing:-.04em;overflow-wrap:anywhere}
+.trainer-course span{color:var(--subtle);font-weight:620}
+.trainer-course b{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:16px}
+.trainer-course b svg{width:18px;height:18px}
+#design-app .trainer-course .course-kind,#design-app .trainer-course b{color:color-mix(in srgb,var(--accent) 46%,var(--text))}
+@media(max-width:600px){
+ #design-app .library-tabs{width:100%;margin-bottom:14px}
+ #design-app .library-tabs button{flex:1;padding-inline:6px}
+ #design-app .trainer-course{min-height:220px;gap:9px}
+ .trainer-shelf{gap:12px}
+ .trainer-course strong{font-size:20px}
+}

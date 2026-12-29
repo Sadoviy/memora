@@ -197,7 +197,7 @@ function editLibraryFolder(path) {
 function renderLibrary(){
  ensureCollectionPreferences();ensureLibraryState();
  const openSections=libraryExpanded.map(key=>{try{return JSON.parse(key);}catch{return null;}}).filter(path=>path&&path.length>=3);
-  main.innerHTML=`<div class="page-top"><div><h1>Мои наборы</h1><p>${state.sets.length?'Выбери папку или найди набор по названию.':'Создай свой набор или попробуй готовые карточки.'}</p></div><div class="toolbar library-header-actions"><button class="button primary small" id="sessionBuilder">Собрать занятие</button><button class="button small" id="taxonomyBuilder">Структура</button><button class="button small" id="importBtn">Импорт набора</button></div></div><section class="library-browser" aria-label="Папки учебных наборов"><div class="library-tree">${libraryTreeMarkup()}</div></section>`;
+  main.innerHTML=`<div class="page-top"><div><h1>Мои наборы</h1><p>${state.sets.length?'Выбери папку или найди набор по названию.':'Создай свой набор или попробуй готовые карточки.'}</p></div><div class="toolbar library-header-actions"><button class="button primary small" id="sessionBuilder">Собрать занятие</button><button class="button small" id="taxonomyBuilder">Структура</button><button class="button small" id="importBtn">Импорт набора</button></div></div>${libraryTabs()}<section class="library-browser" aria-label="Папки учебных наборов"><div class="library-tree">${libraryTreeMarkup()}</div></section>`;
   MemoraStudio.library();
   main.querySelectorAll('[data-library-folder]').forEach(button=>{if(button.closest('.library-delete-button'))return;const key=button.dataset.libraryFolder,path=JSON.parse(key),label=path.at(-1),node=button.closest('.library-node'),line=document.createElement('div'),trash=document.createElement('button');line.className='library-row-actions';button.parentNode.insertBefore(line,button);line.append(button);trash.type='button';trash.className='library-delete-button';trash.dataset.libraryDelete=key;trash.setAttribute('aria-label',`Удалить раздел ${label}`);trash.title='Удалить раздел';trash.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>';button.after(trash);const pencil=document.createElement('button');pencil.type='button';pencil.className='library-delete-button library-edit-button';pencil.setAttribute('aria-label',`Редактировать раздел ${label}`);pencil.title='Редактировать раздел';pencil.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-1 5 5-1L20 8l-4-4L4 16Zm10-10 4 4"/></svg>';pencil.onclick=()=>editLibraryFolder(path);trash.before(pencil);if(pendingLibraryDelete===key){trash.classList.add('is-pending');const panel=document.createElement('div');panel.className='library-delete-confirm';panel.setAttribute('role','group');panel.innerHTML=`<div><strong>Удалить «${esc(label)}»?</strong><small>${path.length===4?`Наборы переместятся прямо в тему «${esc(path[2])}», карточки и прогресс сохранятся.`:`Наборы и прогресс сохранятся в ближайшем разделе.`} Нажми красную корзину ещё раз, чтобы подтвердить.</small></div><div class="library-delete-actions"><button type="button" data-delete-cancel>Отмена</button></div>`;line.after(panel);}});openSections.forEach(path=>{const key=libraryPathKey(path),folder=[...main.querySelectorAll('[data-library-folder]')].find(button=>button.dataset.libraryFolder===key),leafNode=folder?.closest('.library-node');if(!leafNode)return;const content=document.createElement('section'),grid=document.createElement('div');content.className='library-leaf-content';content.innerHTML=`<div class="library-path" aria-label="Путь в структуре">${path.map((part,index)=>`<span ${index===path.length-1?'aria-current="page"':''}>${esc(part)}</span>${index<path.length-1?'<span aria-hidden="true">/</span>':''}`).join('')}</div><div class="library-leaf-heading"><div><h2>${esc(path.at(-1))}</h2><p>${path.length===3?'Наборы карточек в этой теме':'Наборы карточек в этой подтеме'}</p></div></div>${key===libraryPathKey(libraryActivePath)&&selectedSetIds.length>1?`<div class="toolbar library-selection-actions"><button class="button primary small" data-library-combine>Объединить ${selectedSetIds.length} темы</button>${selectedSetIds.length===3?`<button class="button small" data-library-outline>Создать оглавление</button>`:''}</div>`:''}`;grid.className='set-grid library-set-grid';content.append(grid);leafNode.append(content);renderSets(grid,path);const actions=document.createElement('div');actions.className='library-postsets-actions';actions.innerHTML=path.length===3?libraryAddActionMarkup(path,'Новая подтема','Добавить подтему в эту тему')+libraryAddActionMarkup(path,'Наборы прямо в тему','Создать набор без подтемы','set'):libraryAddActionMarkup(path,'Новый набор карточек','Добавить наборы в эту подтему','set');content.append(actions);});$('#importBtn').onclick=()=>$('#importFile').click();$('#taxonomyBuilder').onclick=openTaxonomyBuilder;$('#sessionBuilder').onclick=openSessionBuilder;
    $$('[data-library-folder]').forEach(button=>button.onclick=()=>{const path=JSON.parse(button.dataset.libraryFolder),key=libraryPathKey(path),open=libraryExpanded.includes(key),within=(candidate,parent)=>parent.every((part,index)=>candidate[index]===part);if(open){libraryExpanded=libraryExpanded.filter(item=>{const saved=JSON.parse(item);return !within(saved,path);});if(within(libraryActivePath,path)){libraryActivePath=libraryExpanded.map(item=>JSON.parse(item)).reverse().find(item=>state.sets.some(set=>libraryPathKey(libraryPathForSet(set))===libraryPathKey(item)))||[];}}else{libraryExpanded.push(key);if(path.length>=3){libraryActivePath=path;filter='Все предметы';search='';}}saveLibraryState();renderLibrary();$$('[data-library-folder]').find(item=>item.dataset.libraryFolder===key)?.focus({preventScroll:true});});
@@ -654,8 +654,81 @@ function cardGradient(s){
  return `linear-gradient(145deg,color-mix(in srgb,${tone} ${weight}%,var(--surface)),var(--surface) 84%)`;
 }
 function applyTheme(s){const c=settings(s);const r=document.documentElement.style;document.body.classList.toggle('effect-matte',uiPreferences.effect==='matte');document.body.classList.toggle('effect-neon',uiPreferences.effect!=='matte');const accent=validAccent(uiPreferences.accent)?uiPreferences.accent:c.accent;r.setProperty('--accent',accent);r.setProperty('--accent-soft',accent+'22');r.setProperty('--card-bg',c.cardBg);r.setProperty('--radius',c.radius+'px');r.setProperty('--card-font',c.fontSize+'px');r.setProperty('--face-font',c.font==='system'?'system-ui,sans-serif':c.font==='Georgia'?'Georgia,serif':'var(--heading)');r.setProperty('--font',fontChoices[uiPreferences.font]||fontChoices.manrope);document.body.classList.toggle('motion-off',!c.motion);}
-function header(){ document.body.dataset.page=page; const notesNav=$('[data-nav="notes"]');notesNav.hidden=account?.role!=='teacher';if(page==='notes'&&notesNav.hidden)page='tutors';tutorReminder(); $$('[data-nav]').forEach(n=>{n.classList.toggle('active',n.dataset.nav===page);if(n.dataset.nav===page)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')});$('#crumb').textContent={home:'Главная',pet:'Питомец',library:'Мои наборы',homework:'Домашние задания',tutors:'Репетиторы',notes:'Автопометки',builder:'Конструктор',study:current()?.title,workshop:'Мастерская учеников','teacher-workshop':'Мастерская преподавателей'}[page];$('#setCount').textContent=state.sets.length;let publish=$('#publishHome');if(account?.role==='teacher'&&page==='home'){if(!publish){publish=document.createElement('button');publish.type='button';publish.id='publishHome';publish.innerHTML=MemoraStudio.icon('open')+'Опубликовать набор';publish.onclick=()=>{setMobileNav(false);openPublishDialog()};$('#exportAll').before(publish);}}else publish?.remove(); }
-function navigate(next){if(page==='builder'&&draft){confirmAction('Выйти из конструктора?','Несохранённые изменения будут потеряны.',()=>{draft=null;go(next);});return;}go(next);}
+function header(){ document.body.dataset.page=page; const notesNav=$('[data-nav="notes"]');notesNav.hidden=account?.role!=='teacher';if(page==='notes'&&notesNav.hidden)page='tutors';tutorReminder(); $$('[data-nav]').forEach(n=>{const active=n.dataset.nav===(page==='trainer'||page==='trainers'?'library':page);n.classList.toggle('active',active);if(active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')});$('#crumb').textContent={home:'Главная',pet:'Питомец',library:'Мои наборы',trainer:'Тренажёр',trainers:'Тренажёры',homework:'Домашние задания',tutors:'Репетиторы',notes:'Автопометки',builder:'Конструктор',study:current()?.title,workshop:'Мастерская учеников','teacher-workshop':'Мастерская преподавателей'}[page];$('#setCount').textContent=state.sets.length;let publish=$('#publishHome');if(account?.role==='teacher'&&page==='home'){if(!publish){publish=document.createElement('button');publish.type='button';publish.id='publishHome';publish.innerHTML=MemoraStudio.icon('open')+'Опубликовать набор';publish.onclick=()=>{setMobileNav(false);openPublishDialog()};$('#exportAll').before(publish);}}else publish?.remove(); }
+const trainerCourses=[
+ {id:'biology',title:'Медицинская биология и общая генетика',chapters:25,total:376},
+ {id:'myology',title:'Миология и топография конечностей',chapters:4,total:55}
+];
+const trainerLink=location.hash.match(/^#trainer\/(biology|myology)(?:\/(edit|new))?$/);
+let trainerRoute={id:trainerLink?.[1],edit:trainerLink?.[2]},trainerController,trainerSession;
+if(trainerLink)page='trainer';
+if(location.hash==='#trainers')page='trainers';
+const trainerKey=id=>'memora:trainer:v1:'+id+':';
+function libraryTabs(){
+ return `<nav class="tabs library-tabs" aria-label="Виды наборов">${[['library','Наборы'],['trainers','Тренажёры']].map(([key,title])=>`<button type="button" class="${key===page?'active':''}" aria-pressed="${key===page}" data-collection="${key}">${title}</button>`).join('')}</nav>`;
+}
+main.addEventListener('click',event=>{
+ const tab=event.target.closest('[data-collection]');
+ if(tab&&tab.dataset.collection!==page)navigate(tab.dataset.collection);
+});
+function openTrainer(id,edit,copy){
+ trainerRoute={id,edit,copy,builder:page==='builder'};
+ go('trainer');
+}
+function renderTrainers(){
+ const entries=trainerCourses.slice();
+ for(const course of trainerCourses){
+  try{
+   const books=JSON.parse(localStorage.getItem(trainerKey(course.id)+'books')||'{}');
+   for(const b of Object.values(books))entries.push({id:course.id,copy:b.id,title:b.title,total:b.cards.length,chapters:new Set(b.cards.map(c=>c.group)).size});
+  }catch{}
+ }
+ main.innerHTML=`<div class="page-top"><div><h1>Тренажёры</h1><p>Карточки, тесты, конспекты, топография и экзамен по одной теме.</p></div>
+ <button type="button" class="button primary small" id="createTrainer">${MemoraStudio.icon('newSet')}Новый тренажёр</button></div>
+ ${libraryTabs()}<div class="trainer-shelf">${entries.map((c,i)=>`<button type="button" class="trainer-course" data-course="${i}">
+  <img src="trainers/${c.id}.webp?v=1.5.40" alt="">
+  <span class="course-kind">${c.copy?'На этом устройстве':'Курс Memora'}</span>
+  <strong>${esc(c.title)}</strong><span>${c.chapters} ${c.chapters===1?'раздел':[2,3,4].includes(c.chapters)?'раздела':'разделов'} · ${c.total} карт.</span>
+  <b>Открыть ${MemoraStudio.icon('right')}</b></button>`).join('')}</div>`;
+ $('#createTrainer').onclick=()=>openTrainer('myology','new');
+ $$('[data-course]',main).forEach(button=>button.onclick=()=>{
+  const item=entries[button.dataset.course];
+  openTrainer(item.id,null,item.copy);
+ });
+}
+async function renderTrainer(){
+ if($('#trainerHost')){trainerSession?.syncAppearance();return;}
+ const {id,edit,copy,builder}=trainerRoute;
+ const controller=trainerController=new AbortController();
+ main.innerHTML='<div id="trainerHost"><p role="status">Открываем тренажёр…</p></div>';
+ const host=$('#trainerHost');
+ const back=()=>{if(builder&&draft){page='builder';applyTheme(draft);render();}else go('trainers');};
+ try{
+  const [course,css]=await Promise.all([`trainers/${id}.json?v=1.5.40`,'trainer.css?v=1.5.40'].map(async (url,i)=>{
+   const response=await fetch(url,{signal:controller.signal});
+   if(!response.ok)throw Error('HTTP '+response.status);
+   return i?response.text():response.json();
+  }));
+  if(controller.signal.aborted||!host.isConnected)return;
+  trainerSession=mountTrainer(host,course,{css,edit,copy,back,closeEditor(){if(trainerRoute.edit){trainerRoute.edit=null;updateTrainerRoute();}},baseKey:trainerKey(id),backTitle:builder?'К набору':'Тренажёры',remember:()=>privacy.saveProgress,signal:controller.signal});
+ }catch(error){
+  if(controller.signal.aborted||!host.isConnected)return;
+  console.error(error);
+  main.innerHTML='<p role="alert">Тренажёр не загрузился. Проверь подключение к интернету.</p><button class="button" id="retryTrainer">Повторить</button> <button class="button" id="exitTrainer">Назад</button>';
+  $('#retryTrainer').onclick=renderTrainer;$('#exitTrainer').onclick=back;
+ }
+}
+function updateTrainerRoute(){
+ if(page!=='trainer'&&trainerController){trainerController.abort();trainerController=null;trainerSession=null;}
+ const hash=page==='trainer'?'#trainer/'+trainerRoute.id+(trainerRoute.edit?'/'+trainerRoute.edit:''):page==='trainers'?'#trainers':'';
+ if((hash||/^#trainers?(\/|$)/.test(location.hash))&&location.hash!==hash)history.replaceState(history.state,'',location.pathname+location.search+hash);
+}
+function leaveTrainer(run){
+ if(trainerSession?.dirty()||trainerRoute.builder&&draft)confirmAction('Выйти из конструктора?','Несохранённые изменения в конструкторе будут потеряны.',()=>{if(trainerRoute.builder)draft=null;run();});
+ else run();
+}
+
+function navigate(next){if(page==='trainer'){leaveTrainer(()=>go(next));return;}if(page==='builder'&&draft){confirmAction('Выйти из конструктора?','Несохранённые изменения будут потеряны.',()=>{draft=null;go(next);});return;}go(next);}
 function go(next){pendingLibraryDelete='';pendingLibraryDeleteAt=0;page=next;session=null;if(next==='builder'){openBuilder(activeId);return;}applyTheme();render();}
 if (location.hash==='#anatomy') page='anatomy';
 if (location.hash==='#animations') page='animations';
@@ -729,6 +802,7 @@ function render() {
   const previous = renderedPage;
   if(previous && page!==previous)window.scrollTo({top:0,behavior:'instant'});
   renderedPage = page;
+  updateTrainerRoute();
   document.documentElement.classList.toggle('homework-view',page === 'homework');
   header();
   if ((page!=='pet' && location.hash==='#pet') || (page!=='anatomy' && location.hash==='#anatomy') || (page!=='animations' && location.hash==='#animations')){
@@ -742,6 +816,8 @@ function render() {
   else if (page === 'anatomy' || page === 'animations') renderAnatomy();
   else if (page === 'pet') MemoPet.show(main,account?.username);
   else if (page === 'library') renderLibrary();
+  else if (page === 'trainers') renderTrainers();
+  else if (page === 'trainer') renderTrainer();
   else if (page === 'tutors' || page === 'homework' || page === 'notes') renderTutors();
   else if (page === 'study') renderStudy();
   else if (page === 'workshop') renderWorkshop('student');
@@ -1012,11 +1088,10 @@ function requestSetDeletion(id){
 function renderBuilder(){
  header();
  const edit=state.sets.some(s=>s.id===draft.id),icon=MemoraStudio.icon;
- const trainer=new URLSearchParams({theme:document.documentElement.dataset.appearance,accent:validAccent(uiPreferences.accent)?uiPreferences.accent:defaultAccent,progress:privacy.saveProgress?'on':'off'});
  main.innerHTML=`<div class="editBar">
    <h1>${edit?'Изменить набор':'Новый набор'}</h1>
    <div class="editActions">
-    <a class="editAction" id="openTrainer" href="trainer.html?${esc(trainer.toString())}#edit" target="_blank" rel="noopener noreferrer" title="Открыть конструктор тренажёра в новой вкладке">Тренажёр${icon('open')}</a>
+    <button class="editAction" type="button" id="openTrainer">Тренажёр${icon('builder')}</button>
     <button class="editAction" id="exportDraft" aria-label="Экспорт набора в JSON" title="Экспорт JSON">${icon('exportAll')}<span>Экспорт</span></button>
     ${edit?`<button class="editAction" id="deleteSet" aria-label="Удалить набор" title="Удалить набор">${icon('trash')}<span>Удалить набор</span></button>`:''}
     <button class="button primary" id="saveSet" aria-label="Сохранить набор">${icon('check')}Сохранить</button>
@@ -1039,6 +1114,7 @@ function renderBuilder(){
     <div id="rulesPreview"></div>
    </aside>
  </div>`;
+ $('#openTrainer').onclick=()=>openTrainer('myology','edit');
  renderBuilderFields();
  updatePreview();
  $$('[data-buildtab]').forEach(b=>b.onclick=()=>switchTab(b,'#builderFields',()=>{
@@ -1309,9 +1385,9 @@ $('#importFile').onchange=async e=>{pendingLibraryDelete='';pendingLibraryDelete
  existing.settings||={};existing.settings.instruction=set.settings.instruction;
  if(same){existing.cards.forEach((card,i)=>card.instruction=set.cards[i].instruction);updated++;}
  }if(!same){delete state.progress[existing.id];existing.cards=set.cards.map((card,i)=>({...card,id:existing.cards[i]?.id||card.id}));existing.title=set.title;existing.description=set.description;existing.subject=set.subject;existing.icon=set.icon;updated++;}}else{state.sets.push(set);added++;}}for(const group of imported.groups){group.setIds=group.setIds.map(id=>remapped.get(id)||id);const existing=state.groups.find(item=>item.title.toLocaleLowerCase('ru')===group.title.toLocaleLowerCase('ru'));if(existing){existing.setIds=[...new Set([...existing.setIds,...group.setIds])];group.id=existing.id;}else state.groups.push(group);}state.libraryFolders=sanitizeLibraryFolders([...(state.libraryFolders||[]),...(imported.libraryFolders||[])]);state.libraryAvatars={...(state.libraryAvatars||{}),...(imported.libraryAvatars||{})};if(imported.subscriptionId&&account?.role==='student'){const prefix='published-structure:'+imported.subscriptionId+':',managed=state.sets.filter(item=>item.sourceId?.startsWith(prefix));for(const set of managed){set.sourceStructureId=imported.subscriptionId;set.sourceStructureSetId=set.sourceId.slice(prefix.length);set.sourceStructureRevision=imported.structureVersion;}state.structureSubscriptions[imported.subscriptionId]={version:imported.structureVersion,setIds:managed.map(set=>set.id),folderPaths:imported.libraryFolders,avatars:imported.libraryAvatars,sourcePath:imported.structure?.path||[]};state.deletedStructureSubscriptionIds=(state.deletedStructureSubscriptionIds||[]).filter(id=>id!==imported.subscriptionId);}save();if(imported.subscriptionId&&account?.role==='student')await syncSubscribedStructures();ensureCollectionPreferences();ensureLibraryState();openLibraryPath(libraryPathForSet(imported.sets[0]));filter='Все предметы';search='';go('library');toast([added&&`Добавлено: ${added}`,updated&&`Обновлено: ${updated}`,!added&&!updated&&'Наборы уже актуальны'].filter(Boolean).join(' · '));}catch(err){toast(err.message==='Unexpected end of JSON input'?'Файл повреждён':err.message);}e.target.value='';};
-$$('[data-nav]').forEach(b=>b.onclick=()=>{setMobileNav(false);navigate(b.dataset.nav);});$('#newSet').onclick=()=>{if(page==='builder')confirmAction('Создать новый набор?','Несохранённые изменения будут потеряны.',()=>openBuilder());else openBuilder();};$('#exportAll').onclick=()=>download({version:1,sets:state.sets,groups:state.groups},'Memora — резервная копия');
+$$('[data-nav]').forEach(b=>b.onclick=()=>{setMobileNav(false);navigate(b.dataset.nav);});$('#newSet').onclick=()=>{if(page==='trainer')leaveTrainer(()=>openBuilder());else if(page==='builder')confirmAction('Создать новый набор?','Несохранённые изменения будут потеряны.',()=>openBuilder());else openBuilder();};$('#exportAll').onclick=()=>download({version:1,sets:state.sets,groups:state.groups},'Memora — резервная копия');
 document.addEventListener('keydown',e=>{if(page!=='study'||mode!=='cards'||$('#modal').open||['INPUT','TEXTAREA','SELECT','BUTTON'].includes(document.activeElement.tagName))return;if(e.code==='Space'){e.preventDefault();$('.flashcard')?.click();}if(e.key==='ArrowRight'&&index<current().cards.length-1)turnCard(1);if(e.key==='ArrowLeft'&&index>0)turnCard(-1);});
-window.addEventListener('beforeunload',e=>{if(page==='builder'&&draft){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if(page==='builder'&&draft||page==='trainer'&&(trainerSession?.dirty()||trainerRoute.builder&&draft)){e.preventDefault();e.returnValue='';}});
 document.querySelector('.wordmark').onclick=e=>{e.preventDefault();navigate('home');};$('#accountButton').onclick=()=>{const menu=$('#accountMenu'),open=menu.classList.toggle('hidden')===false;$('#accountButton').setAttribute('aria-expanded',String(open));};document.addEventListener('click',e=>{if(!e.target.closest('#accountButton')&&!e.target.closest('#accountMenu')){$('#accountMenu').classList.add('hidden');$('#accountButton').setAttribute('aria-expanded','false');}});$('#menuProfile').onclick=()=>{$('#accountMenu').classList.add('hidden');$('#accountButton').setAttribute('aria-expanded','false');openProfileDialog();};$('#menuPrivacy').onclick=()=>{$('#accountMenu').classList.add('hidden');$('#accountButton').setAttribute('aria-expanded','false');openPrivacyDialog();};$('#menuSettings').onclick=()=>{$('#accountMenu').classList.add('hidden');$('#accountButton').setAttribute('aria-expanded','false');openSettingsDialog();};$('#mobileAccountSettings').onclick=()=>{$('#accountMenu').classList.add('hidden');$('#accountButton').setAttribute('aria-expanded','false');if(account)openSettingsDialog();else openAuthDialog('login');};$('#menuAuth').onclick=()=>{const wasLoggedIn=!!account;$('#accountMenu').classList.add('hidden');$('#accountButton').setAttribute('aria-expanded','false');if(wasLoggedIn)logoutAccount();else openAuthDialog('login');};MemoraStudio.init();updateAccountUI();applyTheme();render();if(!window.MEMORA_OFFLINE){restoreAccount().then(()=>{tourAccountReady=true;requestAnimationFrame(()=>window.offerCourseTour?.());return syncSubscribedStructures()});window.addEventListener('online',()=>{probeServer();syncSubscribedStructures();});setInterval(probeServer,15000);setInterval(()=>{if(account&&navigator.onLine&&serverAvailable===true)syncAccount(true);},30000);setInterval(()=>{if(navigator.onLine)syncSubscribedStructures();},30000);
 
 
