@@ -1,0 +1,546 @@
+#trace{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#routeMap,#mapFocus{position:relative;display:block;isolation:isolate;border:1px solid #cfe7ff29;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#203549eb,#0e1925ed);color:#fff}
+#routeLocator{position:absolute;z-index:2;top:66px;left:14px;display:grid;justify-items:start;gap:6px;pointer-events:none}
+#routeLocator button{pointer-events:auto}
+#routeMap{width:clamp(90px,15cqw,129px);box-shadow:0 3px 17px #09111d22}
+#nearBranches,#backBranch{min-height:34px;gap:5px;border:1px solid #cfe7ff29;border-radius:11px;background:#172534eb;color:#dfeffa;padding:5px 10px;font-size:12px}
+#nearBranches b{color:#ffd893;font-variant-numeric:tabular-nums}
+#ionGuide{display:grid;grid-template-columns:1fr;justify-content:stretch;justify-items:stretch;width:clamp(110px,15cqw,129px);text-align:left;background:#10202de6;border:1px solid #cfe7ff29;border-radius:12px;padding:9px 12px;color:#e3edfa;gap:4px;font-size:12px;font-variant-numeric:tabular-nums}
+#ionGuide strong{display:flex;align-items:baseline;justify-content:space-between;font-size:13px;font-weight:650;color:#79eaff}
+#ionGuide strong~strong{color:#d8b7ff}
+#ionGuide strong span{color:#c1d5e0;font-size:10px;font-weight:550}
+#ionGuide i{height:3px;border-radius:2px;overflow:hidden;background:#d3dfea26}
+#ionGuide i::before{display:block;content:'';height:100%;background:#48d6ff;transform:scaleX(var(--sodium));transform-origin:left}
+#ionGuide i~i::before{background:#c695ff;transform:scaleX(var(--potassium))}
+#ionGuide>span{display:flex;margin-top:3px;align-items:center;justify-content:space-between;color:#e4eff5}
+.compact #ionGuide{width:63px;font-size:10px;padding:6px 9px;gap:3px}
+.compact #ionGuide strong{font-size:11px}
+.compact #ionGuide span{display:none}
+@container (max-height:430px){#ionGuide{display:none}}
+#routeLocator button:hover,#routeLocator button:focus-visible{border-color:#b9f1ff94}
+.compact #routeLocator{top:52px;left:7px;gap:4px}
+.compact #routeMap{width:clamp(66px,19cqw,89px)}
+.short #routeLocator{top:47px}
+.short #routeMap{width:62px}
+.compact :is(#nearBranches,#backBranch){padding:4px 7px;min-height:31px;font-size:11px}
+.compact #nearBranches b{display:none}
+@container (max-height:430px){
+  #routeLocator{display:flex;align-items:flex-start}
+  #routeLocator span{display:none}
+}
+#routeMap canvas,#mapFocus canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+#routeMap i,#mapFocus i{display:block;position:absolute;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;width:10px;height:10px;background:#ffe69a;border:2px solid #fff;box-shadow:0 0 0 1.5px #152531,0 0 0 5px #fff3,0 0 14px #ffe4a6b0}
+.compact #routeMap i{width:8px;height:8px;border-width:1.5px;box-shadow:0 0 0 1px #152531,0 0 0 3px #fff3}
+#mapFocus{width:min(100%,46dvh,390px);margin:11px auto;cursor:crosshair}
+#mapFocus canvas{touch-action:none}
+#mapFocus i{width:15px;height:15px}
+#mapLabel{display:block;font-weight:650;font-size:15px;line-height:1.35;min-height:2.7em;overflow-wrap:anywhere}
+#mapTime{width:100%;margin:1px 0;accent-color:#e4b85e;cursor:pointer;height:26px}
+.map-buttons{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:4px}
+.map-buttons button{display:inline-flex;padding:9px 13px;border-radius:10px;background:var(--faint);font-size:13px;min-height:40px}
+.map-buttons [data-route=map-jump]{background:#265865;color:#e3fcff}
+@container (max-height:300px){#routeMap{width:49px}}
+@container (max-height:210px){#routeMap{display:none}}
+.step-relay{display:block;color:var(--quiet);font-size:10.5px;line-height:1.35;font-weight:450;margin-top:3px}
+.course-chart{margin:0 16px 10px;padding:8px 11px 5px;color:var(--guide);border:1px solid var(--fine);border-radius:11px;background:var(--faint)}
+.course-chart div{display:flex;justify-content:space-between;font-size:11px;color:var(--quiet);gap:6px;line-height:1.35}
+.course-chart b{font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.course-chart svg{margin-top:5px;width:100%;height:50px;overflow:visible}
+#routeBody .scope-modes{gap:3px;margin-inline:10px}
+#routeBody .scope-modes:has(button:nth-child(5)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#routeBody .scope-modes:has(button:nth-child(5)) button{min-width:0;line-height:1.16;white-space:normal}
+#routeBody .scope-modes:has(button:nth-child(7)){grid-template-columns:repeat(12,minmax(0,1fr))}
+#routeBody .scope-modes:has(button:nth-child(7)) button{grid-column:span 4}
+#routeBody .scope-modes:has(button:nth-child(7)) button:nth-child(n+4){grid-column:span 3}
+#routeBody .scope-modes button{font-size:11.5px;padding:6px 5px}
+.compact #routeBody .scope-modes{margin-inline:3px}
+.compact #routeBody .scope-modes button{font-size:10.5px;padding-inline:3px}
+#routeBody .scope-origin{display:block;margin:4px 14px 0;padding:9px 10px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.42;font-size:12px;color:var(--ink);border-radius:9px;background:var(--faint)}
+.scope-origin small{display:block;color:var(--quiet)}
+:is(.short,.phone) #routeBody :is(.scope-origin,.course-chart){display:none}
+.compact #routeView button[data-route=scope-tags]{font-size:0;gap:0;min-width:31px}
+.compact #routeView button[data-route=scope-tags] svg{display:block}
+.compact #routeView:has([data-route=scope-fluid]) [data-route=scope-toggle] span{display:none}
+.compact #routeView:has([data-route=scope-fluid]) [data-route=scope-toggle] svg{display:block}
+.compact #routeView [data-route=scope-fluid] svg{display:none}
+.compact #routeView [data-route=scope-vessel] svg{display:none}
+.compact #routeView:has([data-route=scope-endings]) [data-route=scope-toggle] span{display:none}
+.compact #routeView:has([data-route=scope-endings]) [data-route=scope-toggle] svg{display:block}
+#routeView [data-route=scope-endings]{color:#ffdc94;background:#53402b}
+.route-reading [data-route=scope-ending][aria-pressed=true]{background:var(--faint);box-shadow:inset 0 0 0 1px #cf953f}
+@container (max-width:455px){
+  #routeView:has([data-route=scope-vessel]) [data-route=restore] span{display:none}
+  #routeView:has([data-route=scope-vessel]) [data-route=restore] svg{display:block}
+  #routeView:has([data-route=scope-endings]) [data-route=restore] span{display:none}
+  #routeView:has([data-route=scope-endings]) [data-route=restore] svg{display:block}
+  #routeView [data-route=scope-endings] span{max-width:37vw;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+}
+#routeView{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:4px;z-index:3;color:#f5f8fa;background:#172027eb;border:1px solid #ffffff24;border-radius:12px;padding:3px}
+#routeView button{gap:6px;min-height:32px;padding:6px 10px;border-radius:9px;font-size:12px;color:#e3eaf1}
+#routeView button[aria-pressed=true]{background:#304654;color:#a8e7ff}
+#routeView button:hover{box-shadow:inset 0 0 0 1px #ffffff38}
+.compact #routeView{left:7px;top:7px}
+.compact #routeView button{min-height:29px;font-size:11px;padding:3px 8px;gap:4px}
+.short #routeView{top:4px}
+@container (max-width:370px){#routeView button svg{display:none}}
+#motionTags{pointer-events:none;position:absolute;inset:0;overflow:hidden}
+.motion-label{--lead:31px;position:absolute;left:0;top:0;width:0;height:0;gap:0;pointer-events:auto;font:610 11.5px/1.26 var(--fontBody);text-align:left;white-space:normal}
+.motion-label>span{display:block;position:absolute;left:var(--lead);width:max-content;max-width:145px;border:1px solid #fff3;background:#131d25eb;color:#f5f8fa;border-radius:8px;padding:7px 9px}
+.motion-label.left>span{right:var(--lead);left:auto}
+.motion-label::before{content:"";position:absolute;left:0;width:var(--lead);height:1px;background:#d6e5ecad}
+.motion-label.left::before{left:auto;right:0}
+.motion-label>i{position:absolute;width:8px;height:8px;border:1.5px solid white;border-radius:50%;background:#16222b}
+.motion-label:hover span{background:#304657}
+.motion-modes,.motion-tools{display:flex;align-items:center;margin:3px 13px 10px;gap:5px}
+.motion-modes button,.motion-tools button,.tiny-link{border-radius:9px;min-height:34px;padding:5px 9px;font-size:12px;border:1px solid var(--fine);color:var(--quiet)}
+.motion-modes button{flex:1}
+.motion-examples .example[aria-pressed=true]{color:var(--ink);background:var(--faint)}
+#routeView button[data-route=contract]{background:#733d30;color:#ffe7de}
+#routeView button[data-route=enlarge]{background:#245563;color:#d0f7ff}
+.compact #routeView button[data-route=enlarge]{font-size:0;gap:0;min-width:32px}
+.compact #routeView button[data-route=enlarge] svg{display:block}
+.phone #routeView,.short #routeView{max-width:calc(100% - 55px)}
+@container (max-width:336px){
+  .compact #routeView button{padding-inline:6px;font-size:10px}
+}
+
+/* Two axon calculations share a seven-position probe. */
+#routeView .scope-fiber{display:flex;padding:2px;gap:2px;border-radius:10px;background:#0e161c}
+#routeView .scope-fiber button[aria-pressed=true]{color:#ffdc94;background:#53402b}
+.meter-plot{margin:0 16px 10px}
+.meter-plot .course-chart{margin:0}
+.meter-plot .course-chart svg{height:60px;color:#d6a53f}
+.meter-times,.meter-info,.meter-buttons,.meter-flux{display:flex;justify-content:space-between;font-size:11px;gap:4px;line-height:1.45;margin:4px 0;color:var(--quiet);font-variant-numeric:tabular-nums}
+.meter-times b{color:var(--ink)}
+.meter-buttons{margin:6px 0}
+.meter-buttons button{flex:1;min-width:0;justify-content:center;min-height:29px;font-size:12px;border-radius:8px;border:1px solid var(--fine)}
+.meter-buttons [aria-pressed=true],.route-reading [data-route=scope-measure][aria-pressed=true]{background:var(--faint);color:var(--ink);box-shadow:inset 0 0 0 1px #cf953f}
+.meter-info{font-size:10px}
+.meter-flux{width:100%;margin:7px 0 0;background:#172229;padding:7px;border-radius:9px;color:#b9c9d1;white-space:nowrap;align-items:center;font-size:10px}
+.meter-flux span{font-size:11px;color:#8ce4ff}
+.meter-flux span+span{color:#d9b7ff}
+[data-route=scope-measure]:hover,.meter-flux:hover{box-shadow:inset 0 0 0 1px #d6b479}
+#player .route-progress:has([data-units=ms]) span{white-space:nowrap;width:54px}
+:is(.short,.phone) .meter-plot{display:none}
+.compact #routeView:has(.scope-fiber){gap:2px}
+.compact #routeView:has(.scope-fiber) button{padding-inline:6px}
+.compact #routeView:has(.scope-fiber) [data-route=scope-toggle] span{display:none}
+.compact #routeView:has(.scope-fiber) [data-route=scope-toggle] svg{display:block}
+.compact #routeView:has(.scope-fiber) [data-route=scope-meter] span{display:none}
+.compact #routeView:has(.scope-fiber) [data-route=scope-meter] svg{display:block}
+@container(max-width:425px){
+  #routeView:has(.scope-fiber) [data-route=restore] span{display:none}
+  #routeView:has(.scope-fiber) [data-route=restore] svg{display:block}
+  #routeView:has(.scope-fiber) button{white-space:nowrap;padding-inline:5px}
+}
+#atlas[data-heart-view=fluid] #stage{background:radial-gradient(ellipse at 42% 34%,#293640,#122132 56%,#09111d)}
+#routeView #flowChoice{position:absolute;top:calc(100% + 6px);left:0;width:min(283px,calc(100cqw - 65px));padding:10px 9px 5px;border:1px solid #ffffff24;background:#141d25f7;border-radius:13px;box-shadow:0 12px 38px #0005}
+#flowChoice>div{display:flex;align-items:center;gap:3px;margin:3px 0 10px}
+#flowChoice b{display:block;color:#a6bac9;font-size:11px;padding-left:6px}
+#flowChoice>div button{flex:1}
+#atlas[data-motion=cycle] #flowChoice [data-route=flow-side][aria-pressed=true][data-value="1"]{background:#154c7c;color:#b1e6ff}
+#atlas[data-motion=cycle] #flowChoice [data-route=flow-side][aria-pressed=true][data-value="2"]{background:#72292e;color:#ffd2bc}
+#routeView [data-route=flow-menu][data-side="1"]{color:#77c7ff}
+#routeView [data-route=flow-menu][data-side="2"]{color:#ff826e}
+#routeView [data-route=flow-menu]{padding:6px;margin-left:-4px}
+#routeView button[aria-expanded=true]{background:#35424a;color:white}
+#routeView:has(#conduitChoice:not([hidden])){z-index:12}
+#atlas[data-follow] #stage{background:radial-gradient(ellipse at 42% 34%,#263849,#122130 56%,#09111d)}
+#atlas[data-follow=impulse] #stage,#atlas[data-follow=motor] #stage{background:radial-gradient(ellipse at 42% 34%,#354049,#17222d 55%,#0a1119)}
+#routeView #conduitChoice{position:absolute;top:calc(100% + 6px);left:0;width:min(297px,calc(100cqw - 65px));max-height:calc(100cqh - 72px);overflow:auto;padding:13px;border:1px solid #ffffff24;background:#141d25f7;border-radius:13px;box-shadow:0 12px 38px #0005}
+#conduitChoice>div,#fiberKind>div{display:flex;align-items:center;gap:3px;margin:4px 0 11px}
+#conduitChoice>div button,#fiberKind>div button{flex:1}
+#conduitChoice :is([data-route=network],[data-route=conduit-ions],[data-route=conduit-map]){width:100%;margin-bottom:10px}
+#conduitChoice b,#conduitChoice label{display:block;color:#a6bac9;font-size:12px;padding-left:4px;font-weight:650}
+#conduitChoice input{width:calc(100% - 8px);height:22px;margin:4px;accent-color:#9cdaeb}
+#conduitChoice p{margin:2px 4px 10px;color:#c5d4de;font-size:12px;line-height:1.45}
+#conduitChoice [data-route=guide]{width:100%;border-top:1px solid #ffffff17;border-radius:0;color:#a7eaff}
+#routeView [data-route=conduit-menu] svg{display:block}
+#routeView [data-route=conduit-menu]{padding:6px;min-width:30px}
+@container (max-width:620px){
+  #routeView button[data-route=follow] span,#routeView button[data-route=only-path] svg{display:none}
+  #routeView button[data-route=follow] svg{display:block}
+}
+@container (max-width:375px){
+  #routeView button[data-route=only-path] span{display:none}
+  #routeView button[data-route=only-path] svg{display:block}
+  #routeView button[data-route=contract] svg{display:none}
+}
+@container (max-height:390px){#routeView #conduitChoice{max-height:calc(100cqh - 54px)}}
+#flowChoice [data-route=read-flow]{border-top:1px solid #ffffff15;width:100%;border-radius:0;color:#b1e6ff}
+.oxygen-key{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px}
+.oxygen-key span{display:inline-flex;align-items:center;gap:5px}
+.oxygen-key span:before{content:"";width:9px;height:9px;border-radius:50%;background:#48b2ff}
+.oxygen-key span+span:before{background:#ff6559}
+#atlas[data-motion=cycle] .motion-modes button{padding-inline:6px}
+#atlas[data-motion=cycle] #routeView [data-route=flow-menu] svg{display:block}
+@container(max-width:440px){
+  #atlas[data-motion=cycle] #routeView button[data-route=electric] svg{display:none}
+  #atlas[data-motion=cycle] #routeView button[data-route=heart-blood] svg{display:none}
+  #atlas[data-motion=cycle] #routeView{gap:2px}
+  #atlas[data-motion=cycle] .motion-modes{gap:3px}
+  #atlas[data-motion=cycle] .motion-modes button{padding-inline:3px}
+}
+@container(max-width:325px){
+  #atlas[data-motion=cycle] #routeView button[data-route=heart-blood] span{display:none}
+  #atlas[data-motion=cycle] #routeView button[data-route=heart-blood] svg{display:block}
+}
+.short #flowChoice{max-height:calc(100cqh - 122px);overflow-y:auto}
+
+/* One clock for motion, flow, valves and the ECG. */
+#atlas:is([data-motion=cycle],[data-heart]:not(.route-active)) #stage{
+  background:radial-gradient(ellipse at 38% 30%,#3e4449 0%,#26323b 35%,#141c25 73%,#10141c)
+}
+#atlas[data-motion=cycle][data-light="1"] #stage{
+  background:radial-gradient(ellipse at 73% 34%,#394858 0%,#1d2837 32%,#0d131e 75%,#090c13)
+}
+#atlas[data-motion=cycle][data-light="2"] #stage{
+  background:radial-gradient(ellipse at 56% 42%,#55636d,#374550 52%,#202831)
+}
+#atlas[data-motion=cycle][data-excitation] #stage{
+  background:radial-gradient(ellipse at 44% 36%,#2c3541,#182331 52%,#0b111c)
+}
+#atlas:is([data-motion=cycle],[data-heart]:not(.route-active)) #stage::before{opacity:.22}
+#atlas[data-motion=cycle] #routeView [data-route=electric][aria-pressed=true]{color:#ffdc94;background:#53402b}
+#routeView #studioChoice{position:absolute;top:calc(100% + 6px);left:0;max-width:calc(100cqw - 65px);padding:7px;box-shadow:0 12px 38px #0005;border-radius:13px;border:1px solid #ffffff24;background:#141d25f5}
+#studioChoice>div,#studioChoice label{display:flex;align-items:center;gap:4px}
+#studioChoice label{padding:9px 5px 3px;gap:14px;font-size:12px}
+#studioChoice input{min-width:0;flex:1;accent-color:#e6c287;height:21px}
+#studioChoice button{white-space:nowrap;flex:1}
+#atlas[data-motion=cycle] #studioChoice [aria-pressed=true]{background:#4f3e30;color:#ffd9a3}
+#valveState button{position:relative;overflow:hidden}
+#valveState i{background:#51c6aa;height:2px;position:absolute;bottom:0;left:0;right:0;transform-origin:left;transform:scaleX(var(--opening,0))}
+#valveState button[aria-pressed=true]{border-color:#73c4ca}
+#atlas[data-motion=cycle] #routeSteps{padding-bottom:4px}
+#beatChart{margin:0 13px 5px;flex-shrink:0;color:#6bdbc0;border:1px solid var(--fine);border-radius:11px;padding:4px 7px;background:#111b20}
+#beatChart.volume{color:#ff9e84}
+#beatChart .beat-head{display:flex;align-items:center;gap:1px}
+#beatChart button{padding:4px 6px;border-radius:6px;min-height:26px;font-size:11px;color:#aab5bf}
+#beatChart button[aria-pressed=true]{color:inherit;background:#ffffff10}
+#beatChart button:last-child{margin-left:auto;color:inherit;font-weight:600;white-space:nowrap}
+#beatChart button:hover{background:#ffffff16}
+#beatStrip{width:100%;height:62px;display:block;touch-action:none;cursor:crosshair;margin-top:3px}
+#beatStrip:focus-visible{outline:2px solid currentColor}
+.heart-chapter{border-bottom:1px solid var(--fine)}
+.heart-chapter summary{cursor:pointer;padding:12px 0;font-weight:660;font-size:14px}
+.heart-chapter .example{width:100%;text-align:left}
+#atlas[data-motion=cycle] .route-foot{gap:4px}
+@media (max-height:790px){#beatStrip{height:42px}}
+@media (max-height:650px){#beatStrip{height:33px}#valveState button{padding-block:3px}}
+:is(.phone,.short) #beatChart{display:none}
+.phone #atlas[data-excitation] #beatChart{display:flex;gap:6px;align-items:center;margin:0;padding:2px 6px;border-radius:8px}
+.phone #atlas[data-excitation] #beatStrip{height:37px;flex:1;margin:0;min-width:0}
+.phone #atlas[data-excitation] #beatChart .beat-head button:not(:last-child){display:none}
+.phone #atlas[data-excitation] #beatChart button{font-size:10px;padding-inline:1px;min-width:72px}
+.short #atlas[data-excitation] #beatChart{display:block;flex-shrink:1;margin-inline:7px}
+.short #beatStrip{height:42px}
+.short #beatChart .beat-head button{font-size:10px}
+.short #beatChart .beat-head button:not(:last-child){display:none}
+.compact #atlas[data-motion=cycle] #studioChoice button{padding-inline:6px;font-size:10px}
+@container (max-width:560px){
+  #atlas[data-motion=cycle] #routeView button{min-width:26px;gap:3px;padding-inline:5px;font-size:10px}
+  #atlas[data-motion=cycle] #routeView button[data-route=heart-labels] svg{display:block}
+}
+@container (max-width:410px){
+  #atlas[data-motion=cycle] #routeView button[data-route=studio] span{display:none}
+  #atlas[data-motion=cycle] #routeView button[data-route=studio] svg{display:block}
+  #atlas[data-motion=cycle] #studioChoice button{white-space:normal;line-height:1.2}
+  #studioChoice>div{gap:1px}
+}
+.phone #atlas[data-heart] #sectionBar #depth{position:absolute;top:calc(100% + 6px);right:0;width:min(168px,50cqw);margin:0;background:#191d22;outline:6px solid #191d22;border-radius:12px}
+.phone #atlas[data-heart] #sectionBar button{padding-inline:6px;font-size:11px}
+@container (max-width:340px){#atlas[data-heart] #sectionBar button svg{display:none}}
+#routeBody .motion-modes:first-child{margin-bottom:4px}
+#atlas[data-motion=motion] #routeBody .motion-modes:first-child{gap:3px}
+#atlas[data-motion=motion] #routeBody .motion-modes:first-child button{padding-inline:3px;font-size:11.5px}
+#atlas.compact[data-motion=motion] #routeBody .motion-modes:first-child button{font-size:10.5px}
+#atlas[data-single] #stage{background:radial-gradient(ellipse at 42% 34%,#30232a 0%,#1b1920 38%,#0e1117 80%)}
+#atlas[data-single] #routeView [data-route=guide-line][aria-pressed=true]{color:#ffdc94;background:#53402b}
+#atlas[data-single] #routeView button:disabled{opacity:.42}
+#atlas[data-single] .muscle-steps{padding:3px 15px 14px}
+#atlas[data-single] .muscle-steps>small{font-size:12px;line-height:1.55;color:var(--quiet);font-style:italic}
+#atlas[data-single] .muscle-steps>p{margin:10px 0 17px;font-size:13px;line-height:1.55}
+#atlas[data-single] .muscle-steps h3{margin:17px 0 6px;font-size:12px;font-weight:650;color:var(--quiet)}
+#atlas[data-single] .muscle-steps button{padding:9px 5px}
+#atlas[data-single] .muscle-steps button b{font-size:12.5px;font-weight:620}
+#atlas[data-single] .muscle-steps svg{color:var(--quiet)}
+.muscle-filter{display:flex;align-items:center;justify-content:space-between;margin:3px 16px 10px;gap:8px;color:var(--quiet);font-size:12px}
+.muscle-filter select{flex:1;min-width:0;max-width:245px;border:1px solid var(--fine);border-radius:8px;font:inherit;color:var(--ink);background:var(--surface);padding:7px;cursor:pointer}
+#muscleChoices{min-height:115px;padding-top:0}
+#muscleChoices button{display:grid;grid-template-columns:64px minmax(0,1fr) 16px;align-items:center;gap:12px;padding:8px 6px}
+#muscleChoices i{display:block;width:64px;height:48px;background:var(--faint) var(--muscle-tiles) no-repeat;background-size:1344px 1056px;border-radius:8px}
+#muscleChoices button:focus-visible{outline-offset:-1px}
+#muscleChoices em{display:grid;place-items:center;min-height:48px;color:var(--quiet);background:var(--faint);border-radius:8px}
+#atlas[data-single] #routeView [data-route=eye-section][aria-pressed=true]{color:#ffe0bf;background:#523c2a}
+@container (max-width:385px){
+  #atlas[data-single] #routeView:has([data-route=eye-section]) button{font-size:10px;padding-inline:4px}
+}
+#muscleChoices b{font-size:14px;line-height:1.35}
+#muscleChoices small{font-size:12px;margin-top:3px}
+.compact #muscleChoices button{gap:7px;padding-inline:1px}
+.compact #muscleChoices b{font-size:13px}
+@container (max-width:580px){
+  #atlas[data-single] #routeView button{font-size:11px;padding-inline:7px}
+  #atlas[data-single] #routeView button svg{display:none}
+  #atlas[data-single] #routeView button[data-route=muscle-light] svg{display:block}
+}
+@container (max-width:370px){
+  #atlas[data-single] #routeView button{font-size:10px;padding-inline:5px}
+  #atlas[data-single] #routeView{gap:2px}
+}
+#atlas[data-motion=motor] #phaseKind{color:#f9cf5c}
+.motion-modes button[aria-pressed=true],.motion-tools button[aria-pressed=true],.muscle-name[aria-pressed=true]{color:var(--ink);background:var(--faint)}
+.motion-tools button{font-size:11.5px}
+.motion-tools button svg{width:15px}
+.tiny-link{margin:8px 13px}
+.joint-choose{margin:0 13px 8px;padding:10px 12px;min-height:54px;background:var(--faint);border-radius:11px;justify-content:space-between;text-align:left}
+.joint-choose small{display:block;font-weight:550;color:var(--quiet);font-size:11px;margin-bottom:4px}
+.joint-choose b{font-size:13px;font-weight:740}
+.muscle-kind,.muscle-name{display:flex;align-items:center;font-size:12.5px;line-height:1.37;padding:10px 12px;gap:9px}
+.muscle-kind::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--path-ink)}
+.muscle-name{font-weight:550;min-height:40px;width:100%;text-align:left;justify-content:space-between;color:var(--quiet);border-radius:11px}
+.muscle-name svg{opacity:.6}
+.muscle-name:hover,.tiny-link:hover,.motion-tools button:hover,.motion-modes button:hover{background:var(--faint);color:var(--ink)}
+.micro-title{padding:9px 18px;font-size:13px}
+.micro-title p{margin:7px 0;font-size:12px;color:var(--quiet);line-height:1.55}
+.motion-examples h3:first-child{margin-top:3px}
+.compact .motion-tools,.compact .joint-choose,.compact .motion-modes,.compact .tiny-link{margin-inline:8px}
+.compact .motion-tools button{padding:3px 6px}
+.compact .motion-label{--lead:17px;font-size:10px}
+.motion-label>span{overflow-wrap:anywhere;hyphens:auto}
+.compact .motion-label>span{max-width:clamp(92px,31vw,118px);padding:6px}
+:is(.phone,.short) .micro-title{display:none}
+:is(.phone,.short) #routeBody .motion-modes{padding:0;margin:0 0 4px;gap:5px}
+:is(.phone,.short) #routeBody .motion-modes button{min-height:30px;font-size:11px}
+:is(.phone,.short) #routeBody .joint-choose{margin:0;padding:4px 8px;min-height:37px}
+:is(.phone,.short) .joint-choose b{font-size:11px}
+:is(.phone,.short) .joint-choose small{display:none}
+:is(.phone,.short) #routeBody .motion-tools{margin:4px 0 0}
+:is(.phone,.short) #routeBody .motion-tools button{min-height:31px;flex:auto;font-size:10.5px}
+:is(.phone,.short) .tiny-link{margin:0}
+.short #atlas #routeBody .motion-modes,.short #atlas #routeBody .joint-choose,.short #atlas #routeBody .motion-tools{margin-inline:6px}
+@media(max-height:680px){
+  #routeBody .micro-title p{display:none}
+  .phone #routeBody .motion-tools{display:none}
+}
+/* Same camera and renderer as the anatomical index. */
+#atlas.route-active{display:grid;grid-template-columns:clamp(282px,24.5vw,360px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#atlas.route-active #panel,
+#atlas.route-active #stage> :is(#dock,#halo,#modeBar,#skinBar,#compareBar,#actionBar,#sectionBar,#split,#card,#tip,#leaders,#pins,#selectedPin,#angles,#instruction,#mobileRoutes),
+#atlas.route-active #top .where,#atlas.route-active #top .options button:not([data-do=expand]),#atlas.route-active #sideTools>button{display:none!important}
+#atlas.route-active #top{left:auto;right:13px;top:13px}
+#atlas.route-active #sideTools{top:calc(50% - 65px);bottom:auto;left:auto;right:12px;translate:0 -50%}
+#routePanel{
+  border-radius:calc(var(--rim) + 7px);border:1px solid var(--fine);min-width:0;min-height:0;
+  display:flex;flex-direction:column;background:var(--surface);overflow:hidden;
+}
+:host([expanded]) #routePanel{border-radius:0}
+#routeHeader,#routeTabs,#senses,.stage-head,.route-foot,.phase,.phase-tools,.route-progress,.transport,.transport>div,.route-filter,.route-filter>div,#routeHint{display:flex;align-items:center}
+#routeHeader{justify-content:space-between;padding:15px 14px 8px;gap:4px}
+#routeHeader button,.route-foot button,.route-reading>button:not(.example,.path-step){font-size:13px;border-radius:10px;padding:8px;min-height:38px}
+#routeHeader [data-route=examples]{background:var(--faint);font-size:12px}
+#routeTabs,#senses{margin:5px 13px 10px;border-radius:12px;border:1px solid var(--fine);padding:3px;gap:2px;background:var(--paper)}
+#routeTabs button,#senses button{flex:1;min-width:0;font-size:12px;min-height:38px;gap:5px;color:var(--quiet);border-radius:9px}
+#routeTabs svg{display:none}
+#routeTabs button{padding-inline:1px;font-size:12px}
+#routeTabs button[aria-pressed=true]{font-weight:690}
+#routeTabs [data-route=cycle][aria-pressed=true]{color:var(--guide)}
+#routeBody .motion-tools button{padding-inline:6px;min-width:28px;gap:4px}
+.compact #routeBody .motion-tools button{padding-inline:4px}
+.compact #routeBody .motion-tools button:has(span) svg{display:none}
+#senses button{min-height:29px;font-size:11.5px}
+#routeTabs button[aria-pressed=true],#senses button[aria-pressed=true]{color:var(--ink);background:var(--raised,var(--faint));box-shadow:0 1px 5px #0001}
+#routeTabs [data-route=blood][aria-pressed=true] svg{color:#ef6262}
+#routeTabs [data-route=impulse][aria-pressed=true] svg{color:#e2af3e}
+#routeTabs [data-route=motion][aria-pressed=true] svg{color:#3aafa7}
+#routeBody{display:flex;flex-direction:column;flex:1;min-height:0}
+#cardiacPlane{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--quiet);margin:0 15px 7px}
+#cardiacPlane input{min-width:0;flex:1;accent-color:var(--guide);margin:0;cursor:pointer}
+#valveState{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:2px 13px 10px}
+#valveState button{flex-direction:column;align-items:flex-start;gap:2px;border-radius:9px;padding:6px 9px;border:1px solid var(--fine);font-size:11.5px;text-align:left;background:var(--faint)}
+#valveState button:hover{border-color:var(--quiet)}
+#valveState span{color:var(--quiet);font-size:11px}
+#valveState button[data-open=true] span{color:#47b99f}
+#atlas[data-motion=cycle] .route-progress span{width:49px;white-space:nowrap}
+#atlas[data-motion=cycle] .path-step small{display:block;color:var(--quiet);margin-top:3px}
+:is(.phone,.short) #valveState{display:none}
+:is(.phone,.short) #cardiacPlane{margin:0 7px;font-size:11px}
+:is(.phone,.short) #cardiacPlane input{height:24px}
+.compact #atlas[data-motion=cycle] .motion-modes button{padding-inline:4px}
+.route-fields{display:grid;position:relative;gap:5px;margin:6px 13px 9px}
+.endpoint{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:11px;width:100%;border-radius:12px;padding:9px 10px;text-align:left;background:var(--faint);min-height:63px}
+.endpoint i,.path-step i{display:grid;place-items:center;width:25px;height:25px;border:1px solid var(--fine);border-radius:50%;font:750 11px/1 var(--fontBody);background:var(--surface);font-variant-numeric:tabular-nums}
+.endpoint i{border-color:color-mix(in srgb,#60c7ff 47%,var(--fine));color:color-mix(in srgb,#55bcff 58%,var(--ink))}
+.endpoint[data-route=end] i{border-color:color-mix(in srgb,#ff786e 44%,var(--fine));color:color-mix(in srgb,#ff7269 58%,var(--ink))}
+#routePanel :is(.endpoint small,.example small),.route-reading small{display:block;color:var(--quiet);font-size:11px;font-weight:580;margin-bottom:3px}
+.endpoint b{font:670 13px/1.26 var(--fontBody);overflow-wrap:anywhere}
+.endpoint svg{color:var(--quiet)}
+.route-fields [data-route=reverse]{position:absolute;top:50%;right:27px;translate:0 -50%;width:32px;height:32px;background:var(--surface);border:1px solid var(--fine);border-radius:50%;box-shadow:0 2px 6px #0001;z-index:1}
+.stage-head{gap:9px;padding:11px 20px 8px;font-size:13px}
+.stage-head span{font-size:11px;color:var(--quiet);margin-left:auto}
+#routeSteps,#routeChoices{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--fine) transparent}
+#routeSteps{flex:1;padding:2px 10px 12px;position:relative}
+[data-kind=oxy]{--path-ink:#ff7468}
+[data-kind=deoxy]{--path-ink:#56baff}
+[data-kind=gain],[data-kind=loss]{--path-ink:#d7a3ff}
+[data-kind=nerve]{--path-ink:#ffd15f}
+.path-step{position:relative;width:100%;display:grid;grid-template-columns:auto 1fr;text-align:left;padding:8px 10px;gap:11px;border-radius:11px;min-height:46px;color:var(--quiet);font-size:12.5px;font-weight:560}
+.path-step i{background:var(--surface);position:relative;z-index:1;color:color-mix(in srgb,var(--path-ink) 70%,var(--ink));border-color:color-mix(in srgb,var(--path-ink) 46%,var(--fine))}
+.path-step:not(:last-child)::before{position:absolute;left:22px;top:50%;height:100%;width:1px;content:"";background:color-mix(in srgb,var(--path-ink) 45%,var(--fine))}
+.path-step[aria-current=step]{color:var(--ink);background:color-mix(in srgb,var(--path-ink) 12%,transparent);font-weight:730}
+.path-step[aria-current=step] i{color:#171a1f;background:var(--path-ink)}
+.route-foot{border-top:1px solid var(--fine);padding:5px 11px;color:var(--quiet)}
+.route-foot button{font-size:12px}
+#player,#routeHint{z-index:3;position:absolute;left:50%;translate:-50% 0;bottom:15px;width:min(596px,calc(100% - 34px));color:#f4f7fa;background:#151b20f5;border:1px solid #ffffff25;border-radius:18px;padding:12px 17px 9px;box-shadow:0 8px 24px #0003}
+#player button:not(.phase-caption),#routeHint button{justify-content:center;min-height:36px;width:38px;border-radius:11px;flex-shrink:0;font-size:12px}
+#player [aria-pressed=true]{background:#e8f4ff20;color:#97ddff}
+.phase{justify-content:space-between;align-items:flex-start;gap:4px}
+.phase-caption{text-align:left;display:flex;flex-direction:column;align-items:flex-start;line-height:1.35;gap:4px;min-width:0;flex:1}
+.phase-caption small{display:flex;align-items:center;gap:6px;font-size:11px;color:#bdc9d1;font-weight:550;min-height:16px}
+.phase-caption small i{width:7px;height:7px;border-radius:50%;background:var(--path-ink)}
+#phaseKind::before{content:"·";margin-right:6px}
+#phaseKind{color:var(--path-ink)}
+#phaseTitle,#phaseNote,.endpoint b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#phaseTitle{font-size:16px;line-height:1.24;letter-spacing:-.02em}
+#phaseNote{font-size:12px;color:#c0cbd3;font-weight:470;min-height:2.68em}
+.phase-tools{gap:1px}
+[data-route=all-steps]{display:none}
+.route-progress{margin:4px 0 2px;font-size:11px;color:#c6d1da;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.route-progress span{width:32px}
+.route-progress span:last-child{text-align:right}
+.route-progress input{flex:1;min-width:0;accent-color:var(--path-ink);height:22px;cursor:pointer;background:none;margin:0}
+.transport{justify-content:space-between}
+.transport>div{gap:12px}
+#player .transport [data-route=play]{background:#eff7fa;color:#142630;width:42px;height:42px;border-radius:50%}
+#player .transport [data-route=speed]{width:46px}
+#routeHint{width:max-content;max-width:95%;bottom:10px;gap:4px;padding:4px 8px 4px 14px;font-size:12px}
+#routeHint span{margin-right:12px;font-weight:650}
+#routeDialog[open]{display:flex;flex-direction:column;max-height:min(86dvh,750px);width:min(488px,95vw);overflow:hidden}
+#routeDialog .dialogBar{flex-shrink:0;padding:14px 19px}
+#routeDialog h2{font-size:19px;line-height:1.24;overflow-wrap:anywhere}
+#routeDialog .dialogBar button{min-width:38px}
+.route-reading{overflow:auto;overscroll-behavior:contain;padding:7px 20px 18px;font-size:14px;line-height:1.64}
+.route-reading p{margin:9px 0}
+.route-reading small,.route-reading .source{font-size:13px}
+.route-reading h3{margin:21px 0 7px;font-size:15px}
+.route-reading .source{padding:10px 13px;background:var(--faint);border-radius:11px}
+.route-reading>button:not(.example,.path-step){color:var(--quiet);margin-top:13px}
+.example,#routeChoices button{width:100%;text-align:left;justify-content:space-between;padding:10px 12px;margin:1px 0;border-radius:11px;min-height:42px;font-size:13px}
+.example small{margin:5px 0 0;font-size:12px}
+.route-filter{padding:8px 18px;gap:6px}
+.choice-types{display:flex;padding:0 18px 8px;gap:8px}
+.choice-types button{flex:1;padding:7px;min-height:40px;border-radius:11px;background:var(--faint);font-size:12px}
+.choice-types button:hover{background:var(--fine)}
+@media(max-height:500px){
+  #routeDialog[open]{max-height:96dvh}
+  .choice-types{padding-bottom:3px}
+}
+.route-filter>div{padding:0 9px;flex:1;min-width:0;background:var(--faint);border-radius:11px;border:1px solid var(--fine);gap:7px}
+.route-filter>div svg{flex-shrink:0}
+.route-filter input{margin:0;min-width:0;width:100%;height:41px;background:none}
+.route-filter button{border:1px solid var(--fine);min-height:42px;padding:0 11px;border-radius:11px;font-size:12px}
+.route-limit,.route-status{margin:6px 20px 10px;font-size:12px;color:var(--quiet)}
+.route-status button{display:flex;min-height:40px}
+#routeChoices{padding:5px 12px 16px}
+#routeChoices h3{font-size:12px;font-weight:630;color:var(--quiet);padding:9px 12px;background:var(--surface);position:sticky;top:-5px;z-index:1}
+#routeChoices h3 span{float:right}
+#routeChoices button svg{color:var(--quiet)}
+#routeChoices button[aria-pressed=true]{background:var(--selected)}
+@media(hover:hover){
+  .example:hover,.path-step:hover,.route-reading>button:hover,#routeHeader button:hover,#routeTabs button:hover,#senses button:hover,#routeChoices button:hover,.route-foot button:hover,.route-filter button:hover{background:var(--faint);color:var(--ink)}
+  .endpoint:hover{background:var(--fine)}
+  #player button:not(.phase-caption,[data-route=play]):hover,#routeHint button:hover{background:#ffffff1a}
+  .phase-caption:hover #phaseTitle{text-decoration:underline;text-underline-offset:3px}
+}
+#atlas.compact.route-active{grid-template-columns:clamp(235px,31vw,287px) minmax(0,1fr);gap:8px}
+.compact #routeTabs button{gap:4px;font-size:11.5px}
+.compact #routeTabs svg{display:none}
+.compact .route-fields,.compact #routeTabs,.compact #senses{margin-left:8px;margin-right:8px}
+.compact #routeHeader{padding:9px 7px 5px}
+.compact #player{padding:10px 12px 8px;bottom:9px;width:calc(100% - 18px);max-width:510px}
+.compact .phase{gap:4px}
+.compact #phaseTitle{font-size:14px}
+.compact #phaseNote{font-size:11px}
+.compact #player .phase-tools button{width:34px}
+.compact .phase-caption small{font-size:10px}
+#atlas.phone.route-active{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:5px}
+.phone #routePanel{border-radius:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px;padding:5px 6px}
+.phone #routeHeader{padding:0;gap:3px}
+.phone #routeHeader .gallery-link,.short #routeHeader .gallery-link{display:none}
+.phone #routeHeader button{font-size:0;width:38px;min-height:38px;padding:0;gap:0}
+.phone #routeHeader span{display:none}
+.phone #routeTabs{margin:0;padding:2px}
+.phone #routeTabs button{min-height:32px;font-size:11.5px}
+.phone #routeBody{grid-column:1/-1}
+.phone #routeBody .route-fields{grid-template-columns:1fr 1fr;gap:6px;margin:0}
+.phone #routeBody .endpoint{gap:5px;padding:5px 6px;min-height:55px;grid-template-columns:auto minmax(0,1fr)}
+.phone #routeBody .endpoint i{width:19px;height:19px;font-size:10px}
+.phone #routeBody .endpoint b{font-size:11px;line-height:1.21;letter-spacing:-.02em}
+.phone #routeBody .endpoint small{font-size:10px;margin-bottom:1px}
+.phone #routeBody .endpoint svg{display:none}
+.phone #routeBody .endpoint:first-child{padding-right:12px}
+.phone #routeBody .endpoint:last-child{padding-left:12px}
+.phone .route-fields [data-route=reverse]{right:50%;translate:50% -50%;width:30px;height:30px;rotate:90deg}
+.phone #senses{margin:4px 0 0;padding:1px}
+.phone #senses button{min-height:27px}
+.phone :is(.stage-head,#routeSteps,.route-foot),.short :is(.stage-head,#routeSteps,.route-foot){display:none}
+#atlas.phone.route-active #top{top:7px;right:7px}
+#atlas.phone.route-active #sideTools{right:7px;top:calc(50% - 48px)}
+#atlas.route-active [data-do=expand]{display:flex}
+#atlas.phone.route-active #zoom button{height:36px}
+#atlas.phone.route-active #top [data-do=expand]{height:36px;width:36px;min-height:36px}
+:is(.phone,.short) #player{border-radius:14px;bottom:5px;width:calc(100% - 10px);padding:7px 9px 5px}
+:is(.phone,.short) #phaseNote{display:none}
+:is(.phone,.short) .phase-caption{gap:2px;min-height:46px}
+:is(.phone,.short) #phaseTitle{font-size:12px}
+:is(.phone,.short) #phaseKind{max-width:33vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(.phone,.short) [data-route=all-steps]{display:flex}
+:is(.phone,.short) .route-progress{margin:0}
+:is(.phone,.short) #player .transport [data-route=play]{width:38px;height:38px}
+:is(.phone,.short) #routeDialog .dialogBar{padding:8px 14px}
+:is(.phone,.short) #routeDialog h2{font-size:16px}
+:is(.phone,.short) .route-reading{padding:5px 14px 12px}
+:is(.phone,.short) .route-filter{padding:5px 10px}
+:is(.phone,.short) .route-filter input{font-size:16px}
+#atlas.short.route-active{grid-template-columns:clamp(198px,27vw,275px) minmax(0,1fr);gap:5px}
+.short #routePanel{border-radius:12px;overflow:auto;display:block}
+.short #routeHeader{padding:2px 6px}
+.short #routeHeader button{min-height:32px;font-size:11px}
+.short #routeTabs{margin:3px 6px}
+.short #routeTabs button{font-size:10.5px;min-height:30px;letter-spacing:-.03em}
+.short .route-fields{margin:4px 6px}
+.short .endpoint{min-height:48px;gap:6px;padding:6px 8px}
+.short .endpoint b{font-size:11px}
+.short .endpoint i{width:20px;height:20px}
+.short .endpoint small{font-size:10px;margin-bottom:1px}
+.short .route-fields [data-route=reverse]{width:27px;height:27px;right:11px}
+.short #atlas #senses,.short #senses{margin-top:0}
+#atlas.short.route-active #top{right:6px;top:5px}
+#atlas.short.route-active #sideTools{right:6px;top:45px;translate:none}
+#atlas.short.route-active #zoom{flex-direction:column}
+#atlas.short.route-active #zoom button{height:30px;width:31px}
+.short #player{padding:5px 8px;display:grid;grid-template-columns:1fr auto;gap:1px 5px}
+.short .phase{grid-column:1/-1}
+.short #player .transport>div{gap:1px}
+.short #player .transport button{width:27px;min-height:30px}
+.short #player .transport [data-route=play]{width:31px;height:31px}
+.short #player .transport [data-route=speed]{width:35px}
+.short .route-progress{gap:2px}
+.short .route-progress span{width:28px}
+.short .phase-caption{min-height:31px}
+@media (max-height:490px) and (min-width:500px){
+  #atlas.short.route-active #zoom button{height:27px}
+}
+@media (max-height:420px) and (min-width:500px){
+  #atlas.short.route-active #zoom [data-do=pan]{display:none}
+}
+@media(max-width:359px){
+  .phone #routeHeader button{width:31px}
+  .phone #routeTabs button,.phone #routeBody .endpoint b{font-size:10.5px}
+  .phone #phaseKind{display:none}
+}
+@media(max-height:700px) {
+  .phone #phaseKind{display:none}
+  #atlas.phone.route-active #zoom [data-do=pan]{display:none}
+  #atlas.phone.route-active #zoom button{height:31px}
+}

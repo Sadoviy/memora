@@ -1,7 +1,7 @@
 'use strict'
 const scope = self.registration.scope
 const prefix = 'memora-shell-' + scope
-const cacheName = prefix + 'pulse-1.5.36'
+const cacheName = prefix + 'pulse-1.5.38'
 const files = [
   "index.html",
   "pdf.min.mjs?v=6.5.438",
@@ -12,42 +12,42 @@ const files = [
   "wasm/openjpeg.wasm",
   "wasm/qcms_bg.wasm",
   "wasm/jbig2.wasm",
-  "studio.js?v=memora-alpha-1.5.36",
-  "studio.css?v=memora-alpha-1.5.36",
-  "scenes.js?v=memora-alpha-1.5.36",
+  "studio.js?v=memora-alpha-1.5.38",
+  "studio.css?v=memora-alpha-1.5.38",
+  "scenes.js?v=memora-alpha-1.5.38",
   "assets/manrope-latin-wght-normal.woff2",
   "assets/manrope-cyrillic-wght-normal.woff2",
   "assets/literata-latin-wght-normal.woff2",
   "assets/literata-cyrillic-wght-normal.woff2",
-  "pet.css?v=memora-alpha-1.5.36",
-  "pet-art.js?v=memora-alpha-1.5.36",
-  "school.css?v=memora-alpha-1.5.36",
-  "school-art.js?v=memora-alpha-1.5.36",
-  "school.js?v=memora-alpha-1.5.36",
-  "pet.js?v=memora-alpha-1.5.36",
+  "pet.css?v=memora-alpha-1.5.38",
+  "pet-art.js?v=memora-alpha-1.5.38",
+  "school.css?v=memora-alpha-1.5.38",
+  "school-art.js?v=memora-alpha-1.5.38",
+  "school.js?v=memora-alpha-1.5.38",
+  "pet.js?v=memora-alpha-1.5.38",
   "manifest.webmanifest",
-  "style.css?v=memora-alpha-1.5.36",
-  "reading.css?v=memora-alpha-1.5.36",
-  "daily.css?v=memora-alpha-1.5.36",
+  "style.css?v=memora-alpha-1.5.38",
+  "reading.css?v=memora-alpha-1.5.38",
+  "daily.css?v=memora-alpha-1.5.38",
   "assets/memora-180.png",
-  "ios.css?v=memora-alpha-1.5.36",
+  "ios.css?v=memora-alpha-1.5.38",
   "assets/memora-512.png",
-  "server-config.js?v=memora-alpha-1.5.36",
-  "tutors.css?v=memora-alpha-1.5.36",
-  "ocr/tesseract.min.js?v=memora-alpha-1.5.36",
-  "biology-2024.js?v=memora-alpha-1.5.36",
-  "popups.css?v=memora-alpha-1.5.36",
-  "popups.js?v=memora-alpha-1.5.36",
-  "book-cuts.js?v=memora-alpha-1.5.36",
-  "courses.js?v=memora-alpha-1.5.36",
-  "tutors.js?v=memora-alpha-1.5.36",
-  "security.js?v=memora-alpha-1.5.36",
-  "tour-motion.js?v=memora-alpha-1.5.36",
-  "daily.js?v=memora-alpha-1.5.36",
-  "app.js?v=memora-alpha-1.5.36",
-  "reading.js?v=memora-alpha-1.5.36",
-  "site-tour.js?v=memora-alpha-1.5.36",
-  "ios.js?v=memora-alpha-1.5.36",
+  "server-config.js?v=memora-alpha-1.5.38",
+  "tutors.css?v=memora-alpha-1.5.38",
+  "ocr/tesseract.min.js?v=memora-alpha-1.5.38",
+  "biology-2024.js?v=memora-alpha-1.5.38",
+  "popups.css?v=memora-alpha-1.5.38",
+  "popups.js?v=memora-alpha-1.5.38",
+  "book-cuts.js?v=memora-alpha-1.5.38",
+  "courses.js?v=memora-alpha-1.5.38",
+  "tutors.js?v=memora-alpha-1.5.38",
+  "security.js?v=memora-alpha-1.5.38",
+  "tour-motion.js?v=memora-alpha-1.5.38",
+  "daily.js?v=memora-alpha-1.5.38",
+  "app.js?v=memora-alpha-1.5.38",
+  "reading.js?v=memora-alpha-1.5.38",
+  "site-tour.js?v=memora-alpha-1.5.38",
+  "ios.js?v=memora-alpha-1.5.38",
   "assets/cover-ecosystems.png",
   "assets/cover-genetics.png",
   "assets/cover-human-body.png",
@@ -89,6 +89,20 @@ const files = [
   "assets/set-art/protists.png"
 ]
 const urls = new Set(files.map(file => new URL(file, scope).href))
+// Video players seek using byte ranges, including when the full clip was
+// explicitly saved from the anatomy menu for offline use.
+async function clipRange(hit,range) {
+  const m=/^bytes=(\d*)-(\d*)$/.exec(range)
+  if(!m||!(m[1]||m[2]))return hit
+  const video=await hit.blob(),length=video.size
+  const first=m[1]?Number(m[1]):Math.max(0,length-Number(m[2]))
+  const last=m[1]&&m[2]?Math.min(Number(m[2]),length-1):length-1
+  if(first>last)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+length}})
+  return new Response(video.slice(first,last+1),{status:206,headers:{
+    'Content-Type':'video/mp4','Accept-Ranges':'bytes','Content-Length':String(last-first+1),
+    'Content-Range':'bytes '+first+'-'+last+'/'+length
+  }})
+}
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache =>
     cache.addAll(files.map(file => new Request(new URL(file,scope), {cache:'reload'})))).then(() => self.skipWaiting()))
@@ -103,6 +117,22 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return
   const url = new URL(request.url)
   const home = request.mode === 'navigate' && [scope,scope+'index.html'].includes(url.origin+url.pathname)
+  const anatomy=scope+'assets/anatomy/'
+  if (url.href.startsWith(anatomy) && !url.search && /^(?:[a-z0-9-]+\.(mjs|css|json|bin|webp|txt)|overview\.mp4|guide\.html)$/.test(url.href.slice(anatomy.length))) {
+    event.respondWith(caches.open(cacheName).then(async cache => {
+      const video=url.href===anatomy+'overview.mp4'
+      const hit = await cache.match(url.href)
+      if (hit && video && request.headers.has('range')) return clipRange(hit,request.headers.get('range'))
+      if (hit) return hit
+      const response = await fetch(request)
+      const page=response.headers.get('content-type')?.includes('text/html')
+      if (response.status===200 && !request.headers.has('range') && (!page || url.href===anatomy+'guide.html')){
+        await cache.put(url.href,response.clone()).catch(()=>{})
+      }
+      return response
+    }))
+    return
+  }
   if (!home && !urls.has(url.href)) return
   const key = home ? scope+'index.html' : request.url
   if (home) {

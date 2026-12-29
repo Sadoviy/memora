@@ -1,0 +1,104 @@
+{
+  "small_arteriole_lumen": {
+    "ru": "Просвет мелкой артериолы",
+    "la": "Lumen arteriolae parvae",
+    "note": "Кровь движется к капиллярной сети. Просвет около 40 мкм подходит для примера этого калибра. Стенка, её мышечный слой и связь с другими сосудами помогают отличить сосуд от венулы того же диаметра.",
+    "ref": "Т. 3 · с. 10–11 · https://histology.oit.duke.edu/NormalBody/Cardiovascular/Cardiovascular.html · https://www.mdpi.com/2077-0383/8/8/1165"
+  },
+  "circumferential_arteriolar_myocytes": {
+    "ru": "Циркулярные миоциты артериолы",
+    "la": "Myocyti circulares arteriolae",
+    "note": "Один или два слоя вытянутых гладкомышечных клеток окружают эндотелий в выбранном примере. При сокращении клетки уменьшают просвет и повышают сопротивление кровотоку.",
+    "ref": "Т. 3 · с. 10–12 · https://histology.oit.duke.edu/NormalBody/Cardiovascular/Cardiovascular.html · https://journals.physiology.org/doi/full/10.1152/physrev.00053.2021"
+  },
+  "small_venule_lumen": {
+    "ru": "Просвет посткапиллярной венулы",
+    "la": "Lumen venulae postcapillaris",
+    "note": "Собирает кровь после капилляров. Просвет около 28 мкм подходит для выбранного примера. На тонком эндотелии с базальной пластинкой снаружи лежат перициты. Сплошной гладкомышечной оболочки нет.",
+    "ref": "Т. 3 · с. 10–11 · https://histology.oit.duke.edu/NormalBody/Cardiovascular/Cardiovascular.html · https://rupress.org/jcb/article-abstract/67/3/863/48425/Segmental-differentiations-of-cell-junctions-in?redirectedFrom=fulltext · https://www.sciencedirect.com/science/article/pii/S0022202X15528510"
+  },
+  "venular_pericyte_projections": {
+    "ru": "Отростки венулярных перицитов",
+    "la": "Processus pericytorum venulae",
+    "note": "Тела перицитов и их тонкие ветви прилегают к наружной стороне эндотелия в области общей базальной пластинки. Отростки охватывают участки стенки и оставляют промежутки.",
+    "ref": "Т. 3 · с. 10–11 · https://rupress.org/jcb/article-abstract/67/3/863/48425/Segmental-differentiations-of-cell-junctions-in?redirectedFrom=fulltext · https://www.sciencedirect.com/science/article/pii/S0022202X15528510"
+  },
+  "microvascular_tone_shift": {
+    "ru": "Изменение тонуса микрососуда",
+    "la": "Mutatio toni arteriolae",
+    "note": "Сокращение циркулярных миоцитов постепенно сужает артериолу, расслабление расширяет её. Это изменение исходного калибра сосуда. На него могут влиять давление, местные метаболиты и сигналы эндотелия.",
+    "ref": "Т. 3 · с. 10–12 · https://journals.physiology.org/doi/full/10.1152/physrev.00053.2021"
+  },
+  "microvascular_velocity_pulse": {
+    "ru": "Пульсация скорости в микрососуде",
+    "la": "Pulsatio velocitatis sanguinis in microvase",
+    "note": "Скорость крови в мелкой артерии может немного возрастать и снижаться вместе с сердечным циклом. Выраженность колебаний меняется по ходу сети. Диаметр и скорость могут меняться по-разному.",
+    "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3175937/ · https://www.mdpi.com/2077-0383/8/8/1165"
+  },
+  "erythrocyte_core": {
+    "ru": "Эритроцитарное ядро потока",
+    "la": "Pars centralis fluxus erythrocytorum",
+    "note": "Деформируемые эритроциты в таких сосудах обычно чаще движутся в центральной части, чем вплотную к стенке. Граница центрального потока меняется во времени и местами размыта.",
+    "ref": "Т. 3 · с. 10–11 · https://pmc.ncbi.nlm.nih.gov/articles/PMC3115406/ · https://doi.org/10.1152/ajpheart.01090.2006"
+  },
+  "near_wall_plasma": {
+    "ru": "Пристеночный слой плазмы",
+    "la": "Stratum plasmatis iuxta parietem",
+    "note": "У стенки меньше эритроцитов, чем в центре. В этой подвижной полосе плазмы могут находиться тромбоциты и отдельные лейкоциты. Её толщина зависит от просвета, потока и положения в сети.",
+    "ref": "Т. 3 · с. 10–11 · https://doi.org/10.1152/ajpheart.01090.2006 · https://pmc.ncbi.nlm.nih.gov/articles/PMC6170725/ · https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/abs/cellfree-layer-in-simulated-microvascular-networks/CFB89108EBC874676DB1760F1112BF85"
+  },
+  "local_tube_hematocrit": {
+    "ru": "Локальный гематокрит сосуда",
+    "la": "Haematocritus localis vasis",
+    "note": "Доля объёма выбранного сегмента, занятая эритроцитами. Она может отличаться от доли эритроцитов в крови, прошедшей через этот участок, и меняется при разделении потока на ветви.",
+    "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3115406/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC12663880/"
+  },
+  "erythrocyte_shape_wide": {
+    "ru": "Эритроцит в просвете шире клетки",
+    "la": "Erythrocytus in lumine amplo",
+    "note": "Свободный двояковогнутый диск человека имеет размер около 8 × 2 мкм. В просвете 28–40 мкм одновременно помещаются несколько эритроцитов. Умеренный изгиб и вытяжение зависят от положения клетки и движения соседних эритроцитов.",
+    "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3115406/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC3529085/ · https://onlinelibrary.wiley.com/doi/10.1111/micc.12693"
+  },
+  "erythrocyte_membrane_rotation": {
+    "ru": "Оборот мембраны эритроцита",
+    "la": "Rotatio membranae erythrocyti",
+    "note": "При одном из режимов в сдвиговом потоке оболочка движется вокруг клетки, а сама клетка сохраняет приблизительно постоянный наклон. В опытах этот режим различают по видимой метке на мембране.",
+    "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3529085/"
+  },
+  "erythrocyte_orientation_change": {
+    "ru": "Поворот и наклон эритроцита",
+    "la": "Mutatio orientationis erythrocyti",
+    "note": "Эритроцит в потоке может менять наклон, кувыркаться или поворачивать свою ось вокруг направления течения. Частота и тип движения зависят от потока и геометрии, поэтому одинаковое вращение всех клеток не ожидается.",
+    "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3529085/ · https://pubmed.ncbi.nlm.nih.gov/25553197/ · https://pubmed.ncbi.nlm.nih.gov/26565275/"
+  },
+  "resting_platelet_profile": {
+    "ru": "Покоящийся тромбоцит в потоке",
+    "la": "Thrombocytus quiescens in fluxu",
+    "note": "Небольшой безъядерный диск порядка 2–3 мкм. В неповреждённом сосуде одиночные тромбоциты перемещаются с кровью. Постоянное образование отростков и приклеивание к стенке для этого режима не характерны.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK53455/?report=reader · https://pmc.ncbi.nlm.nih.gov/articles/PMC4457002/"
+  },
+  "platelet_radial_margination": {
+    "ru": "Маргинация тромбоцитов",
+    "la": "Marginatio thrombocytorum",
+    "note": "В потоке с эритроцитами маленькие тромбоциты статистически чаще оказываются ближе к стенке. Их перенос туда зависит от взаимодействия с эритроцитами, концентрации клеток и геометрии.",
+    "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4457002/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC6170725/"
+  },
+  "neutrophil_scale_profile": {
+    "ru": "Нейтрофил в микрососуде",
+    "la": "Granulocytus neutrophilus in microvase",
+    "note": "Крупная клетка с сегментированным ядром. Ориентир 10–12 мкм для диаметра в мазке человека. Можно выделить один нейтрофил, сохраняя различие в размерах с эритроцитами и тромбоцитами.",
+    "ref": "https://api.pageplace.de/preview/DT0400.9781684206940_A64283775/preview-9781684206940_A64283775.pdf#page=44 · https://open.oregonstate.education/anatomy2e/chapter/leukocytes-platelets/"
+  },
+  "neutrophil_near_wall_transit": {
+    "ru": "Пристеночный перенос лейкоцита",
+    "la": "Transitus leucocyti iuxta parietem",
+    "note": "Столкновения и гидродинамическое взаимодействие с потоком эритроцитов могут смещать лейкоцит к краю венулы. Лейкоцит может свободно проплывать у стенки. Медленное качение возникает при появлении временных молекулярных контактов с эндотелием.",
+    "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3471476/ · https://journals.physiology.org/doi/full/10.1152/physrev.00012.2018"
+  },
+  "curved_microvessel_profile": {
+    "ru": "Поток на изгибе микрососуда",
+    "la": "Fluxus in microvase curvo",
+    "note": "В плавном повороте клетки следуют ходу просвета. На сильном изгибе и около соединения ветвей профиль скорости и толщина пристеночного слоя могут различаться на противоположных стенках. Это зависит от конкретной формы сосуда.",
+    "ref": "Т. 3 · с. 10–11 · https://pubmed.ncbi.nlm.nih.gov/29102268/ · https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/abs/cellfree-layer-in-simulated-microvascular-networks/CFB89108EBC874676DB1760F1112BF85 · https://pmc.ncbi.nlm.nih.gov/articles/PMC3175937/"
+  }
+}

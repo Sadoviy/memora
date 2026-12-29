@@ -1,0 +1,74 @@
+{
+  "cable_equation": {
+    "ru": "Кабельное уравнение аксона",
+    "la": "Aequatio funiculi axonalis",
+    "note": "Связывает изменение напряжения мембраны со временем, продольный ток внутри аксона и токи через его мембрану. В активном кабеле учитывается открытие и закрытие ионных каналов.",
+    "ref": "https://bem.fi/book/03/03.htm · https://www.neuronsimulator.org/en/latest/nmodl/transpiler/contents/cable_equations.html"
+  },
+  "axial_resistivity": {
+    "ru": "Удельное продольное сопротивление аксоплазмы",
+    "la": "Resistivitas axialis axoplasmatis",
+    "note": "Характеризует сопротивление самой аксоплазмы течению тока. У отрезка сопротивление растёт с длиной и уменьшается при увеличении площади поперечного сечения.",
+    "ref": "https://bem.fi/book/03/03.htm · https://doi.org/10.1152/jn.00353.2001"
+  },
+  "specific_membrane_capacitance": {
+    "ru": "Удельная ёмкость мембраны",
+    "la": "Capacitas specifica membranae",
+    "note": "Показывает, какой заряд нужно переместить на единицу площади, чтобы изменить напряжение на заданную величину. В модели измеряется, например, в мкФ/см².",
+    "ref": "https://www.neuronsimulator.org/en/latest/nmodl/transpiler/contents/cable_equations.html · https://doi.org/10.1113/jphysiol.1952.sp004764"
+  },
+  "membrane_time_constant": {
+    "ru": "Постоянная времени мембраны",
+    "la": "Constans temporis membranae",
+    "note": "Для пассивной мембраны определяется произведением сопротивления и ёмкости. После скачка тока за одну постоянную времени напряжение проходит около 63% пути к новому уровню.",
+    "ref": "https://bem.fi/book/03/03.htm · https://www.neuronsimulator.org/en/latest/nmodl/transpiler/contents/cable_equations.html"
+  },
+  "cable_length_constant": {
+    "ru": "Постоянная длины кабеля",
+    "la": "Constans longitudinis funiculi",
+    "note": "В однородном пассивном кабеле стационарное отклонение напряжения за это расстояние снижается примерно до 37% исходного. Это масштаб пассивного затухания.",
+    "ref": "https://bem.fi/book/03/03.htm"
+  },
+  "reversal_potential": {
+    "ru": "Потенциал реверсии тока",
+    "la": "Potentiale reversionis fluxus ionici",
+    "note": "При этом напряжении чистый ток через открытый канал равен нулю. По разные стороны потенциала реверсии ток меняет направление. У канала, проницаемого для нескольких ионов, это их общий эффект.",
+    "ref": "https://www.bem.fi/book/04/04.htm · https://neuronaldynamics.epfl.ch/online/Ch2.S2.html"
+  },
+  "maximum_channel_conductance": {
+    "ru": "Максимальная проводимость каналов",
+    "la": "Conductantia maxima canalium ionicorum",
+    "note": "Предельная проводимость заданного типа каналов в модели. Мгновенная проводимость зависит от их текущего состояния. Даже при высокой проводимости ток ослабевает около соответствующего потенциала реверсии.",
+    "ref": "https://doi.org/10.1113/jphysiol.1952.sp004764 · https://neuronaldynamics.epfl.ch/online/Ch2.S2.html"
+  },
+  "gating_variables": {
+    "ru": "Переменные состояния каналов",
+    "la": "Variabiles status canalium ionicorum",
+    "note": "В модели Ходжкина и Хаксли m описывает активацию натриевого тока, h — его доступность после инактивации, n — активацию калиевого тока. Эти переменные задают доли и изменяются со временем.",
+    "ref": "https://doi.org/10.1113/jphysiol.1952.sp004764 · https://www.bem.fi/book/04/04.htm"
+  },
+  "periaxonal_space": {
+    "ru": "Периаксональное пространство",
+    "la": "Spatium periaxonale",
+    "note": "Узкий зазор с жидкостью между аксолеммой и внутренней поверхностью миелина. В некоторых моделях по нему течёт отдельный продольный ток, который влияет на распределение напряжения.",
+    "ref": "https://doi.org/10.1152/jn.00353.2001 · https://raw.githubusercontent.com/ModelDBRepository/3810/master/MRGaxon.hoc"
+  },
+  "double_cable": {
+    "ru": "Двухкабельная модель",
+    "la": "Exemplar duplex funiculi axonalis",
+    "note": "Учитывает отдельные продольные пути тока в аксоплазме и в периаксональном пространстве. Аксолемма и миелин представлены разными сопротивлениями и ёмкостями.",
+    "ref": "https://doi.org/10.1152/jn.00353.2001 · https://modeldb.science/3810"
+  },
+  "discretized_compartment": {
+    "ru": "Расчётный сегмент аксона",
+    "la": "Segmentum discretum axonis",
+    "note": "Короткий отрезок, внутри которого модель хранит одно значение напряжения мембраны. Соседние отрезки связаны продольными токами. Одно межузлие может состоять из нескольких расчётных сегментов.",
+    "ref": "https://www.neuron.yale.edu/neuron/static/papers/nc97/nsimenv.pdf#page=5 · https://www.neuronsimulator.org/en/latest/nmodl/transpiler/contents/cable_equations.html"
+  },
+  "conduction_velocity_estimate": {
+    "ru": "Скорость фронта по задержке",
+    "la": "Velocitas conductionis ex mora",
+    "note": "Скорость оценивают по расстоянию между двумя точками и задержке прохождения одинаковой части фронта. Начальный участок около стимула и концы модели могут исказить оценку.",
+    "ref": "https://doi.org/10.1152/jn.00353.2001 · https://journals.physiology.org/doi/full/10.1152/advan.00237.2024"
+  }
+}

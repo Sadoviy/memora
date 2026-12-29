@@ -1,0 +1,206 @@
+{
+  "quiet_inspiration": {
+    "ru": "Спокойный вдох",
+    "la": "Inspiratio quieta",
+    "note": "Диафрагма сокращается и опускает купола. Грудная клетка расширяется, плевральное давление снижается, а альвеолярное на время становится ниже атмосферного. Воздух идёт в лёгкие.",
+    "ref": "Т. 1 · с. 213–218 · Т. 2 · с. 157–158 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-3-the-process-of-breathing · https://oac.med.jhmi.edu/res_phys/BreathingTutorial/3DuringInspiration.html"
+  },
+  "end_inspiration": {
+    "ru": "Конец спокойного вдоха",
+    "la": "Finis inspirationis quietae",
+    "note": "Объём лёгких максимален для текущего дыхательного цикла. При открытых дыхательных путях альвеолярное давление сравнивается с атмосферным, и поток воздуха на мгновение прекращается.",
+    "ref": "Т. 1 · с. 216–218 · Т. 2 · с. 157–158 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-3-the-process-of-breathing"
+  },
+  "quiet_expiration": {
+    "ru": "Спокойный выдох",
+    "la": "Expiratio quieta",
+    "note": "По мере расслабления мышц вдоха эластическая отдача дыхательной системы уменьшает объём грудной клетки и лёгких. Купола поднимаются, давление в альвеолах ненадолго становится выше атмосферного, и воздух выходит.",
+    "ref": "Т. 1 · с. 213–218 · Т. 2 · с. 157–158 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-3-the-process-of-breathing · https://www.fmed.uba.ar/sites/default/files/2020-05/detroyer2011.pdf"
+  },
+  "end_expiration": {
+    "ru": "Конец спокойного выдоха",
+    "la": "Finis expirationis quietae",
+    "note": "Поток воздуха останавливается, когда давление в альвеолах вновь сравнивается с атмосферным. В лёгких остаётся воздух. Его объём после обычного пассивного выдоха называется функциональной остаточной ёмкостью.",
+    "ref": "Т. 1 · с. 216–218 · Т. 2 · с. 157–158 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-3-the-process-of-breathing"
+  },
+  "diaphragm": {
+    "ru": "Диафрагма",
+    "la": "Diaphragma",
+    "note": "Мышечно-сухожильная перегородка с правым и левым куполами. Сокращение мышечных пучков опускает и уплощает купола, увеличивая вертикальный размер грудной полости.",
+    "ref": "Т. 1 · с. 216–218 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-3-the-process-of-breathing"
+  },
+  "diaphragm_right_dome": {
+    "ru": "Правый купол диафрагмы",
+    "la": "Cupula dextra diaphragmatis",
+    "note": "Обычно лежит выше левого, над печенью. При спокойном дыхании в исследовании стоя его ход составил в среднем 1,8 см у мужчин и 1,6 см у женщин.",
+    "ref": "Т. 1 · с. 216–218 · https://pubmed.ncbi.nlm.nih.gov/19017880/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC7322428/"
+  },
+  "diaphragm_left_dome": {
+    "ru": "Левый купол диафрагмы",
+    "la": "Cupula sinistra diaphragmatis",
+    "note": "Обычно лежит ниже правого. При спокойном дыхании в исследовании стоя его ход также составил в среднем 1,8 см у мужчин и 1,6 см у женщин.",
+    "ref": "Т. 1 · с. 216–218 · https://pubmed.ncbi.nlm.nih.gov/19017880/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC7322428/"
+  },
+  "diaphragm_central_tendon": {
+    "ru": "Сухожильный центр диафрагмы",
+    "la": "Centrum tendineum diaphragmatis",
+    "note": "Сухожильная пластинка принимает мышечные пучки диафрагмы. При сокращении меняет положение вместе с куполами, сохраняя связь с прилежащим перикардом.",
+    "ref": "Т. 1 · с. 216–218 · Т. 2 · с. 157–159 · https://oac.med.jhmi.edu/res_phys/BreathingTutorial/3DuringInspiration.html · https://www.fmed.uba.ar/sites/default/files/2020-05/detroyer2011.pdf"
+  },
+  "external_intercostals": {
+    "ru": "Наружные межрёберные мышцы",
+    "la": "Musculi intercostales externi",
+    "note": "Их пучки идут косо вниз и вперёд. Особенно в верхних задних межрёберьях они помогают поднимать и стабилизировать рёбра во время вдоха.",
+    "ref": "Т. 1 · с. 209–213 · https://doi.org/10.1152/physrev.00007.2004"
+  },
+  "internal_intercostals": {
+    "ru": "Внутренние межрёберные мышцы",
+    "la": "Musculi intercostales interni",
+    "note": "Парастернальная межхрящевая часть помогает вдоху. Межкостные участки, особенно в нижних межрёберьях, могут опускать рёбра при активном выдохе.",
+    "ref": "Т. 1 · с. 213–215 · https://doi.org/10.1152/physrev.00007.2004 · https://www.fmed.uba.ar/sites/default/files/2020-05/detroyer2011.pdf"
+  },
+  "parasternal_intercostals": {
+    "ru": "Межхрящевая часть внутренних межрёберных мышц",
+    "la": "Pars interchondralis musculorum intercostalium internorum",
+    "note": "Пучки между рёберными хрящами рядом с грудиной активны на вдохе и помогают расширять грудную клетку.",
+    "ref": "Т. 1 · с. 213–215 · https://doi.org/10.1152/physrev.00007.2004"
+  },
+  "interosseous_intercostals": {
+    "ru": "Межкостная часть внутренних межрёберных мышц",
+    "la": "Pars interossea musculorum intercostalium internorum",
+    "note": "Пучки между костными частями рёбер могут усиливать их опускание и уменьшать объём грудной клетки при активном выдохе.",
+    "ref": "Т. 1 · с. 213–215 · https://doi.org/10.1152/physrev.00007.2004"
+  },
+  "rib_cage": {
+    "ru": "Грудная клетка",
+    "la": "Thorax",
+    "note": "На вдохе рёбра обычно поднимаются, передние отделы грудной стенки смещаются вперёд, а боковые — кнаружи. Движение сочетает изменения переднезаднего и поперечного размеров.",
+    "ref": "Т. 1 · с. 26–31, 146–148 · https://doi.org/10.1152/jappl.1997.83.5.1531 · https://doi.org/10.1152/japplphysiol.01046.2020"
+  },
+  "costovertebral_joints": {
+    "ru": "Рёберно-позвоночные суставы",
+    "la": "Articulationes costovertebrales",
+    "note": "У большинства рёбер движение суставов головки и бугорка происходит совместно. При дыхании ось и сочетание компонентов вращения немного различаются по уровням.",
+    "ref": "Т. 1 · с. 146–148 · https://doi.org/10.1152/japplphysiol.01046.2020"
+  },
+  "thoracic_cavity": {
+    "ru": "Грудная полость",
+    "la": "Cavitas thoracis",
+    "note": "На вдохе нижняя граница смещается вниз вместе с диафрагмой, а грудная стенка расширяется. Благодаря связи через плевру лёгкие следуют за увеличением грудной полости.",
+    "ref": "Т. 1 · с. 146–148, 216–218 · Т. 2 · с. 157–159 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-3-the-process-of-breathing"
+  },
+  "pleural_cavity": {
+    "ru": "Плевральная полость",
+    "la": "Cavitas pleuralis",
+    "note": "Тонкое пространство между пристеночной и висцеральной плеврой с небольшим количеством жидкости. Листки скользят, а перепад давления помогает лёгким следовать за грудной стенкой.",
+    "ref": "Т. 2 · с. 157–159 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-2-the-lungs · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-3-the-process-of-breathing"
+  },
+  "pleural_recess": {
+    "ru": "Рёберно-диафрагмальный синус",
+    "la": "Recessus costodiaphragmaticus",
+    "note": "Нижний карман плевральной полости на переходе от рёберной плевры к диафрагмальной. При вдохе нижний край лёгкого продвигается в сторону синуса.",
+    "ref": "Т. 2 · с. 154–158 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-2-the-lungs"
+  },
+  "tidal_volume": {
+    "ru": "Дыхательный объём",
+    "la": "Volumen respiratorium",
+    "note": "Количество воздуха за спокойный вдох или выдох. Для учебного цикла взрослого можно использовать около 0,5 л, учитывая зависимость от телосложения и условий измерения.",
+    "ref": "Т. 1 · с. 216–218 · Т. 2 · с. 137–146 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-3-the-process-of-breathing · https://pmc.ncbi.nlm.nih.gov/articles/PMC8672270/"
+  },
+  "pulmonary_ventilation": {
+    "ru": "Лёгочная вентиляция",
+    "la": "Ventilatio pulmonum",
+    "note": "Воздух движется по дыхательным путям при перепаде давлений между альвеолами и атмосферой. Минутная вентиляция равна дыхательному объёму, умноженному на число дыханий в минуту.",
+    "ref": "Т. 1 · с. 216–218 · Т. 2 · с. 137–146 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-3-the-process-of-breathing · https://pmc.ncbi.nlm.nih.gov/articles/PMC8672270/"
+  },
+  "alveolar_ventilation": {
+    "ru": "Альвеолярная вентиляция",
+    "la": "Ventilatio alveolaris",
+    "note": "Поступление свежего воздуха к газообменной зоне за минуту. Его учебная оценка учитывает только часть дыхательного объёма за вычетом мёртвого пространства.",
+    "ref": "Т. 2 · с. 137–146 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-3-the-process-of-breathing · https://pmc.ncbi.nlm.nih.gov/articles/PMC8672270/"
+  },
+  "anatomical_dead_space": {
+    "ru": "Анатомическое мёртвое пространство",
+    "la": "Spatium mortuum anatomicum",
+    "note": "Воздух в проводящих путях до терминальных бронхиол участвует в перемещении и смешивании газа, но непосредственно с кровью не контактирует. Около 150 мл — распространённый учебный ориентир для взрослого.",
+    "ref": "Т. 2 · с. 137–146 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system · https://pmc.ncbi.nlm.nih.gov/articles/PMC8672270/"
+  },
+  "right_lung": {
+    "ru": "Правое лёгкое",
+    "la": "Pulmo dexter",
+    "note": "Горизонтальная и косая щели отделяют верхнюю, среднюю и нижнюю доли. Дыхательные пути разветвляются от правого главного бронха до регионов газообмена.",
+    "ref": "Т. 2 · с. 140–146, 150–153 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-2-the-lungs"
+  },
+  "left_lung": {
+    "ru": "Левое лёгкое",
+    "la": "Pulmo sinister",
+    "note": "Косая щель разделяет верхнюю и нижнюю доли. Язычок принадлежит верхней доле и прилежит к сердечной вырезке.",
+    "ref": "Т. 2 · с. 140–146, 150–153 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-2-the-lungs"
+  },
+  "upper_lobe": {
+    "ru": "Верхняя доля лёгкого",
+    "la": "Lobus superior pulmonis",
+    "note": "Включает верхушечную часть лёгкого и ряд бронхолёгочных сегментов. Слева к ней относят язычок.",
+    "ref": "Т. 2 · с. 140–144, 146–153 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-2-the-lungs"
+  },
+  "right_middle_lobe": {
+    "ru": "Средняя доля правого лёгкого",
+    "la": "Lobus medius pulmonis dextri",
+    "note": "Расположена спереди между горизонтальной и косой щелями. Получает воздух по среднедолевому бронху, который делится на медиальную и латеральную сегментарные ветви.",
+    "ref": "Т. 2 · с. 142–144, 147–152 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-2-the-lungs"
+  },
+  "lower_lobe": {
+    "ru": "Нижняя доля лёгкого",
+    "la": "Lobus inferior pulmonis",
+    "note": "Находится по заднюю и нижнюю сторону косой щели. Её основание прилежит к диафрагме и следует за движением основания лёгкого.",
+    "ref": "Т. 2 · с. 140–144, 150–157 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-2-the-lungs"
+  },
+  "lung_lingula": {
+    "ru": "Язычок левого лёгкого",
+    "la": "Lingula pulmonis sinistri",
+    "note": "Выступ верхней доли под сердечной вырезкой. В него направляются бронхи верхнего и нижнего язычковых сегментов.",
+    "ref": "Т. 2 · с. 142–144, 147–153 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-2-the-lungs"
+  },
+  "bronchopulmonary_segment": {
+    "ru": "Бронхолёгочный сегмент",
+    "la": "Segmentum bronchopulmonale",
+    "note": "Участок лёгкого с собственным сегментарным бронхом и сопровождающей ветвью лёгочной артерии. Многие лёгочные вены идут по границам соседних сегментов.",
+    "ref": "Т. 2 · с. 146–153 · Т. 3 · с. 41–46 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-2-the-lungs"
+  },
+  "conducting_zone": {
+    "ru": "Воздухопроводящая зона",
+    "la": "Pars conductoria systematis respiratorii",
+    "note": "Включает дыхательные пути вплоть до терминальных бронхиол. Проведение, согревание и увлажнение воздуха подготавливают его к поступлению в газообменную зону.",
+    "ref": "Т. 2 · с. 110–112, 137–146 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system"
+  },
+  "respiratory_zone": {
+    "ru": "Газообменная зона",
+    "la": "Pars respiratoria pulmonis",
+    "note": "Начинается с дыхательных бронхиол и включает альвеолярные ходы, мешочки и альвеолы. Обмен газов происходит на альвеолярной поверхности, прилежащей к капиллярам.",
+    "ref": "Т. 2 · с. 144–146 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-4-gas-exchange"
+  },
+  "pulmonary_acinus": {
+    "ru": "Лёгочный ацинус",
+    "la": "Acinus pulmonis",
+    "note": "Участок газообменного дерева дистальнее терминальной бронхиолы. Включает её дыхательные ветви, альвеолярные ходы, мешочки и альвеолы.",
+    "ref": "Т. 2 · с. 144–146 · https://pmc.ncbi.nlm.nih.gov/articles/PMC3386788/ · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-1-organs-and-structures-of-the-respiratory-system"
+  },
+  "pulmonary_alveolus": {
+    "ru": "Лёгочная альвеола",
+    "la": "Alveolus pulmonis",
+    "note": "Воздушная камера, отделённая тонким барьером от капиллярной крови. Кислород диффундирует в кровь, а углекислый газ — в альвеолярный воздух.",
+    "ref": "Т. 2 · с. 145–146 · Т. 3 · с. 9–12 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-4-gas-exchange · https://pmc.ncbi.nlm.nih.gov/articles/PMC5026132/"
+  },
+  "pulmonary_perfusion": {
+    "ru": "Лёгочная перфузия",
+    "la": "Perfusio pulmonalis",
+    "note": "Правый желудочек направляет кровь по лёгочному стволу и артериям в альвеолярную капиллярную сеть. Кровь возвращается по лёгочным венам в левое предсердие.",
+    "ref": "Т. 3 · с. 9–12, 41–46 · https://publications.ersnet.org/content/erj/44/4/1023 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-4-gas-exchange"
+  },
+  "ventilation_perfusion": {
+    "ru": "Вентиляция и перфузия",
+    "la": "Ventilatio et perfusio",
+    "note": "Вентиляция обновляет газ в альвеолах, а перфузия подводит к ним кровь. Для эффективного газообмена оба потока должны встречаться в одной области лёгкого.",
+    "ref": "Т. 2 · с. 145–146 · Т. 3 · с. 9–12, 41–46 · https://publications.ersnet.org/content/erj/44/4/1023 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-4-gas-exchange"
+  }
+}

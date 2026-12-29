@@ -1,0 +1,326 @@
+{
+  "peripheral_nerve": {
+    "ru": "Периферический нерв",
+    "la": "Nervus periphericus",
+    "note": "Содержит множество аксонов. Эпиневрий окружает весь нерв, периневрий — отдельный пучок, эндоневрий лежит между волокнами внутри пучка.",
+    "ref": "Т. 4 · с. 94–95 · https://www.ncbi.nlm.nih.gov/books/NBK544316/"
+  },
+  "axon": {
+    "ru": "Аксон",
+    "la": "Axon",
+    "note": "Проводящий отросток нейрона. В рассматриваемом волокне его мембрана непрерывна в межузлиях и перехватах. На дальнем конце аксон может ветвиться.",
+    "ref": "Т. 4 · с. 9, 94–95 · https://www.ncbi.nlm.nih.gov/books/NBK10921/"
+  },
+  "axon_scaffold": {
+    "ru": "Цитоскелет аксона",
+    "la": "Microtubuli et neurofilamenta",
+    "note": "Микротрубочки и нейрофиламенты идут вдоль аксона и связаны поперечными перемычками. Микротрубочки служат путями переноса внутриклеточного груза. На разрезе показана лишь часть этих структур.",
+    "ref": "Томография паранодальной области периферического нерва · https://pmc.ncbi.nlm.nih.gov/articles/PMC2346545/"
+  },
+  "axon_mitochondrion": {
+    "ru": "Митохондрия аксона",
+    "la": "Mitochondrion",
+    "note": "Митохондрии лежат в аксоплазме среди элементов цитоскелета. Они участвуют в энергоснабжении нервного волокна, в том числе в поддержании ионных градиентов.",
+    "ref": "Ультраструктура аксона · https://pmc.ncbi.nlm.nih.gov/articles/PMC2346545/"
+  },
+  "axolemma": {
+    "ru": "Мембрана аксона",
+    "la": "Axolemma",
+    "note": "Плазматическая мембрана аксона отделяет аксоплазму от внеклеточной среды. Ионные каналы изменяют её проницаемость, а потенциал измеряют между внутренней и наружной сторонами мембраны.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK10897/ · https://doi.org/10.1152/physrev.00048.2009"
+  },
+  "axon_initial_segment": {
+    "ru": "Начальный сегмент аксона",
+    "la": "Segmentum initiale axonis",
+    "note": "У многих нейронов здесь суммарный вход запускает потенциал действия. В сегменте высокая плотность потенциалзависимых натриевых каналов.",
+    "ref": "https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/2-4-mechanisms-of-neural-signaling · https://doi.org/10.1152/physrev.00048.2009"
+  },
+  "myelin_sheath": {
+    "ru": "Миелиновая оболочка",
+    "la": "Vagina myelini",
+    "note": "Уложенные слоями мембраны глии повышают сопротивление и снижают ёмкость межузлового участка. Локальный ток успевает деполяризовать следующий перехват.",
+    "ref": "Т. 4 · с. 94–95 · https://www.ncbi.nlm.nih.gov/books/NBK10921/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC11368196/"
+  },
+  "schwann_cell": {
+    "ru": "Миелинизирующая шванновская клетка",
+    "la": "Cellula Schwanniana myelinifera",
+    "note": "В периферической нервной системе одна такая клетка образует одно межузлие одного аксона. Её ядро лежит снаружи компактного миелина.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK544316/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC11368196/"
+  },
+  "oligodendrocyte": {
+    "ru": "Олигодендроцит",
+    "la": "Oligodendrocytus",
+    "note": "В центральной нервной системе отростки одной клетки могут формировать межузлия нескольких аксонов.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK544316/ · https://www.ncbi.nlm.nih.gov/books/NBK10921/"
+  },
+  "internode": {
+    "ru": "Межузлие",
+    "la": "Internodium neurofibrae myelinatae",
+    "note": "Миелинизированный отрезок между соседними перехватами. У крупных периферических волокон его длина часто порядка миллиметра.",
+    "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4575975/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC11368196/"
+  },
+  "ranvier_node": {
+    "ru": "Перехват Ранвье",
+    "la": "Nodus Ranvieri",
+    "note": "Узкий промежуток между миелиновыми межузлиями, где аксон продолжается без компактного миелина. В мембране сконцентрированы NaV-каналы. Для крупного периферического волокна ориентир длины около 1 мкм.",
+    "ref": "Т. 4 · с. 95 · https://pmc.ncbi.nlm.nih.gov/articles/PMC4575975/ · https://www.ncbi.nlm.nih.gov/books/NBK544316/"
+  },
+  "paranode": {
+    "ru": "Паранодальная область",
+    "la": "Regio paranodalis",
+    "note": "У края межузлия петли миелинизирующей клетки прилежат к аксону. Специализированные контакты помогают отделять каналы узла от соседних доменов.",
+    "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11368196/ · https://doi.org/10.1152/physrev.00048.2009"
+  },
+  "myelin_incisure": {
+    "ru": "Насечка Шмидта–Лантермана",
+    "la": "Incisura myelini",
+    "note": "Цитоплазматический ход внутри периферической миелиновой оболочки. Он принадлежит шванновской клетке и может находиться между перехватами Ранвье.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK544316/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC11368196/"
+  },
+  "saltatory_conduction": {
+    "ru": "Сальтаторное проведение",
+    "la": "Conductio saltatoria",
+    "note": "Вдоль межузлия распространяется местный ток, а в следующем перехвате восстанавливается амплитуда потенциала действия. Соседние перехваты могут находиться в разных фазах одновременно.",
+    "ref": "Т. 4 · с. 94–95 · https://www.ncbi.nlm.nih.gov/books/NBK10921/ · https://doi.org/10.1152/physrev.00048.2009"
+  },
+  "membrane_potential": {
+    "ru": "Мембранный потенциал",
+    "la": "Potentia transmembranalis",
+    "note": "Разность потенциалов между внутренней и наружной сторонами мембраны. Значение −70 мВ на учебной шкале означает, что внутри отрицательнее, чем снаружи.",
+    "ref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/12-4-the-action-potential · https://www.ncbi.nlm.nih.gov/books/NBK10897/"
+  },
+  "resting_potential": {
+    "ru": "Потенциал покоя",
+    "la": "Potentia membranae quietis",
+    "note": "В спокойной клетке натрия больше снаружи, калия — внутри. Избирательная проницаемость, особенно для K⁺, и поддержание градиентов определяют отрицательный потенциал покоя.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK10897/ · https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/2-4-mechanisms-of-neural-signaling"
+  },
+  "threshold": {
+    "ru": "Порог возбуждения",
+    "la": "Limen excitationis",
+    "note": "При достаточной деполяризации входящий ток сам усиливает открывание натриевых каналов. Около −55 мВ — пример на учебном графике, а порог меняется между клетками и состояниями.",
+    "ref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/12-4-the-action-potential · https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/2-4-mechanisms-of-neural-signaling"
+  },
+  "sodium_channel": {
+    "ru": "Потенциалзависимый натриевый канал",
+    "la": "Canalis natrii potentiali dependens",
+    "note": "Открывается при достаточной деполяризации и пропускает Na⁺ внутрь аксона. Затем быстро инактивируется до восстановления доступности при возврате к отрицательному потенциалу.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK10897/ · https://doi.org/10.1152/physrev.00048.2009"
+  },
+  "depolarization": {
+    "ru": "Деполяризация",
+    "la": "Depolarisatio",
+    "note": "Вход Na⁺ делает внутреннюю сторону мембраны менее отрицательной. Во время спайка потенциал может на короткое время стать положительным.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK10897/ · https://openstax.org/books/anatomy-and-physiology-2e/pages/12-4-the-action-potential"
+  },
+  "potassium_current": {
+    "ru": "Выходящий калиевый ток",
+    "la": "Fluxus kalii efferens",
+    "note": "K⁺ направляется наружу. В типовом графике нейрона важен запаздывающий потенциалзависимый ток, а в зрелом периферическом узле млекопитающего существенна калиевая проводимость утечки.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK10897/ · https://doi.org/10.1113/JP281723"
+  },
+  "repolarization": {
+    "ru": "Реполяризация",
+    "la": "Repolarisatio",
+    "note": "Входящий натриевый ток уменьшается при инактивации NaV, а выходящая проводимость возвращает потенциал в отрицательную область.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK10897/ · https://doi.org/10.1113/JP281723"
+  },
+  "afterpotential": {
+    "ru": "Следовой потенциал",
+    "la": "Potentia postactiva",
+    "note": "После основного спайка мембранный потенциал временно отличается от исходного. Типовой график нейрона может показывать краткую гиперполяризацию, форма следового потенциала зависит от вида волокна.",
+    "ref": "https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/2-4-mechanisms-of-neural-signaling · https://doi.org/10.1152/physrev.00048.2009"
+  },
+  "refractory_period": {
+    "ru": "Рефрактерный период",
+    "la": "Periodus refractaria",
+    "note": "Сначала часть натриевых каналов инактивирована и новый спайк невозможен. Затем возбудимость восстанавливается постепенно и для спайка может потребоваться более сильный стимул.",
+    "ref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/12-4-the-action-potential · https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/2-4-mechanisms-of-neural-signaling"
+  },
+  "sodium_potassium_pump": {
+    "ru": "Натрий-калиевая АТФаза",
+    "la": "ATPasa natrii et kalii",
+    "note": "Расходует АТФ, перемещая три Na⁺ наружу и два K⁺ внутрь за цикл. Постоянно поддерживает ионные градиенты. Быстрая нисходящая фаза спайка определяется изменением проводимостей каналов.",
+    "ref": "https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/2-4-mechanisms-of-neural-signaling · https://www.ncbi.nlm.nih.gov/books/NBK10897/"
+  },
+  "chemical_synapse": {
+    "ru": "Химический синапс",
+    "la": "Synapsis chemica",
+    "note": "Контакт, где сигнал одной клетки вызывает высвобождение медиатора и ответ другой клетки. Между их мембранами есть синаптическая щель.",
+    "ref": "Т. 4 · с. 9 · https://www.ncbi.nlm.nih.gov/books/NBK11009/"
+  },
+  "presynaptic_terminal": {
+    "ru": "Пресинаптическое окончание",
+    "la": "Terminatio praesynaptica",
+    "note": "Расширенный конец аксона содержит пузырьки с медиатором. Когда приходит спайк, деполяризация открывает кальциевые каналы.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK11009/ · https://www.ncbi.nlm.nih.gov/books/NBK27964/"
+  },
+  "presynaptic_calcium_channel": {
+    "ru": "Пресинаптический кальциевый канал",
+    "la": "Canalis calcii praesynapticus",
+    "note": "Потенциалзависимый канал впускает Ca²⁺ из внеклеточной среды в нервное окончание. Возрастание местной концентрации Ca²⁺ запускает слияние подготовленных пузырьков.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK11009/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC3866025/"
+  },
+  "active_zone": {
+    "ru": "Активная зона",
+    "la": "Zona activa synapsis",
+    "note": "Участок пресинаптической мембраны, где кальциевые каналы расположены рядом с подготовленными к слиянию пузырьками.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK27964/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC3866025/"
+  },
+  "synaptic_vesicle": {
+    "ru": "Синаптический пузырёк",
+    "la": "Vesicula synaptica",
+    "note": "Мембранный пузырёк с медиатором. Диаметр обычного малого пузырька возбуждающего центрального синапса порядка 40 нм.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK27964/"
+  },
+  "vesicle_fusion": {
+    "ru": "Слияние синаптического пузырька",
+    "la": "Fusio vesiculae synapticae",
+    "note": "Вход Ca²⁺ активирует датчик синаптотагмин и белковый комплекс слияния. Мембрана пузырька соединяется с мембраной окончания, медиатор выходит через пору.",
+    "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3866025/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC9313035/"
+  },
+  "synaptic_cleft": {
+    "ru": "Синаптическая щель",
+    "la": "Fissura synaptica",
+    "note": "Медиатор диффундирует в узком промежутке между клетками. У типичных химических контактов между нейронами ширина щели порядка 20–40 нм.",
+    "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2588819/ · https://www.ncbi.nlm.nih.gov/books/NBK11009/"
+  },
+  "postsynaptic_membrane": {
+    "ru": "Постсинаптическая мембрана",
+    "la": "Membrana postsynaptica",
+    "note": "Мембрана принимающей клетки напротив выделяющего участка. Связывание медиатора с рецептором может открыть канал непосредственно или запустить внутриклеточный сигнальный путь.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK11009/ · https://www.ncbi.nlm.nih.gov/books/NBK526047/"
+  },
+  "excitatory_postsynaptic_potential": {
+    "ru": "Возбуждающий постсинаптический потенциал",
+    "la": "Potentia postsynaptica excitatoria",
+    "note": "В быстром глутаматном синапсе активация катионных рецепторов вызывает локальную деполяризацию. Новый спайк возникает, если суммарный вход доводит начальный сегмент аксона до порога.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK11117/ · https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/2-4-mechanisms-of-neural-signaling"
+  },
+  "inhibitory_postsynaptic_response": {
+    "ru": "Тормозный постсинаптический ответ",
+    "la": "Responsio postsynaptica inhibitoria",
+    "note": "Например, ГАМК может открыть каналы, проводящие Cl⁻, и снизить вероятность спайка. В зависимости от градиента и потенциала торможение проявляется гиперполяризацией или шунтированием возбуждения.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK11117/"
+  },
+  "neurotransmitter_clearance": {
+    "ru": "Удаление медиатора",
+    "la": "Remotio mediatoris synaptici",
+    "note": "После выделения концентрация медиатора в щели падает за счёт диффузии, обратного захвата или расщепления. Механизм зависит от медиатора.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK11009/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC10461538/"
+  },
+  "vesicle_recycling": {
+    "ru": "Рециклинг синаптических пузырьков",
+    "la": "Recyclatio vesicularum synapticarum",
+    "note": "Мембрана после выделения медиатора может быть возвращена эндоцитозом. Пузырьки вновь наполняются медиатором и пополняют запас окончания.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK27964/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC9313035/"
+  },
+  "synaptic_delay": {
+    "ru": "Синаптическая задержка",
+    "la": "Mora synaptica",
+    "note": "У быстрого химического синапса промежуток от прихода сигнала до начала постсинаптического ответа часто порядка 0,5–1 мс. Это время до начала ответа, его продолжительность может быть больше.",
+    "ref": "Т. 4 · с. 9 · https://www.ncbi.nlm.nih.gov/books/NBK526047/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC3866025/"
+  },
+  "neuromuscular_junction": {
+    "ru": "Нервно-мышечное соединение",
+    "la": "Junctio neuromuscularis",
+    "note": "Мотонейрон передаёт сигнал скелетному мышечному волокну через ацетилхолин. Различают нервное окончание, синаптическую щель и двигательную концевую пластинку.",
+    "ref": "Т. 4 · с. 9, 95 · https://pmc.ncbi.nlm.nih.gov/articles/PMC10461538/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC5666864/"
+  },
+  "motor_nerve_terminal": {
+    "ru": "Двигательное нервное окончание",
+    "la": "Terminatio nervosa motoria",
+    "note": "Перед контактом со скелетной мышцей аксон теряет компактный миелин и образует ветви с несколькими расширениями. В терминалях лежат пузырьки с ацетилхолином.",
+    "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5666864/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC10461538/"
+  },
+  "terminal_schwann_cell": {
+    "ru": "Терминальная шванновская клетка",
+    "la": "Cellula Schwanniana terminalis",
+    "note": "Покрывает наружную сторону моторного окончания и поддерживает контакт. Компактного миелина поверх синаптических расширений нет.",
+    "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5666864/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC10461538/"
+  },
+  "junctional_cleft": {
+    "ru": "Щель нервно-мышечного соединения",
+    "la": "Fissura junctionis neuromuscularis",
+    "note": "Между нервной и мышечной мембранами расположен промежуток порядка 50–100 нм с внеклеточным матриксом и базальной пластинкой.",
+    "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5666864/ · https://doi.org/10.1186/s13578-022-00829-z"
+  },
+  "motor_end_plate": {
+    "ru": "Двигательная концевая пластинка",
+    "la": "Placa terminalis motoria",
+    "note": "Специализированный участок сарколеммы под нервным окончанием. На вершинах складок много никотиновых рецепторов, а глубже и рядом — потенциалзависимых натриевых каналов. Средний диаметр пластинки в одной серии мышц нижней конечности человека составил около 36 мкм.",
+    "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5666864/ · https://doi.org/10.1186/s13578-022-00829-z · https://doi.org/10.1111/joa.13260"
+  },
+  "acetylcholine": {
+    "ru": "Ацетилхолин",
+    "la": "Acetylcholinum",
+    "note": "После входа Ca²⁺ в моторное окончание ацетилхолин выделяется из пузырьков и диффундирует к рецепторам мышечного волокна.",
+    "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10461538/ · https://www.ncbi.nlm.nih.gov/books/NBK470413/"
+  },
+  "nicotinic_receptor": {
+    "ru": "Мышечный никотиновый рецептор ацетилхолина",
+    "la": "Receptor nicotinicus acetylcholini muscularis",
+    "note": "Ацетилхолин открывает рецепторный канал. Через него Na⁺ входит и K⁺ выходит. При потенциале покоя суммарный ток направлен внутрь и деполяризует пластинку.",
+    "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10461538/ · https://www.ncbi.nlm.nih.gov/books/NBK470413/"
+  },
+  "end_plate_potential": {
+    "ru": "Потенциал концевой пластинки",
+    "la": "Potentia placae motoriae",
+    "note": "Локальная деполяризация мышечной мембраны под окончанием. В здоровом нервно-мышечном соединении она обычно достигает порога и запускает отдельный потенциал действия мышечного волокна.",
+    "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10461538/ · https://www.ncbi.nlm.nih.gov/books/NBK470413/"
+  },
+  "acetylcholinesterase": {
+    "ru": "Ацетилхолинэстераза",
+    "la": "Acetylcholinesterasa",
+    "note": "Фермент в области синаптической базальной пластинки расщепляет ацетилхолин и прекращает его действие на рецепторы мышцы.",
+    "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5666864/ · https://www.ncbi.nlm.nih.gov/books/NBK470413/"
+  },
+  "sarcolemma": {
+    "ru": "Сарколемма",
+    "la": "Sarcolemma",
+    "note": "Мембрана скелетного мышечного волокна. Потенциал действия расходится по ней и углубляется в клетку по Т-трубочкам.",
+    "ref": "Т. 1 · с. 188 · https://openstax.org/books/anatomy-and-physiology-2e/pages/10-2-skeletal-muscle · https://openstax.org/books/anatomy-and-physiology-2e/pages/10-3-muscle-fiber-contraction-and-relaxation"
+  },
+  "t_tubule": {
+    "ru": "Поперечная трубочка (Т-трубочка)",
+    "la": "Tubulus transversus",
+    "note": "Впячивание сарколеммы проводит электрический сигнал в глубину волокна. Вместе с соседними терминальными цистернами образует триаду.",
+    "ref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/10-2-skeletal-muscle · https://pmc.ncbi.nlm.nih.gov/articles/PMC7040155/"
+  },
+  "skeletal_muscle_triad": {
+    "ru": "Триада скелетного мышечного волокна",
+    "la": "Trias myofibrae striatae",
+    "note": "Т-трубочка и две концевые цистерны саркоплазматического ретикулума. Их тесное соседство связывает возбуждение мембраны с высвобождением внутриклеточного Ca²⁺.",
+    "ref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/10-2-skeletal-muscle · https://pmc.ncbi.nlm.nih.gov/articles/PMC7040155/"
+  },
+  "cav1_1_ryr1": {
+    "ru": "Связка CaV1.1 и RyR1",
+    "la": "Complexus canalium CaV1.1 et RyR1",
+    "note": "CaV1.1 воспринимает деполяризацию Т-трубочки и передаёт сигнал RyR1. Ca²⁺ для сокращения выходит из саркоплазматического ретикулума в саркоплазму.",
+    "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7040155/"
+  },
+  "troponin_c": {
+    "ru": "Тропонин C",
+    "la": "Troponinum C",
+    "note": "Связывает Ca²⁺. Это смещает тропомиозин и облегчает связывание миозиновых головок с актином.",
+    "ref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/10-3-muscle-fiber-contraction-and-relaxation · https://pmc.ncbi.nlm.nih.gov/articles/PMC7040155/"
+  },
+  "sarcomere": {
+    "ru": "Саркомер",
+    "la": "Sarcomerum",
+    "note": "Отрезок между двумя Z-дисками. При укорочении тонкие филаменты скользят вдоль толстых, Z-диски сближаются, а длина самих филаментов сохраняется.",
+    "ref": "Т. 1 · с. 188 · https://openstax.org/books/anatomy-and-physiology-2e/pages/10-2-skeletal-muscle · https://openstax.org/books/anatomy-and-physiology-2e/pages/10-3-muscle-fiber-contraction-and-relaxation"
+  },
+  "serca": {
+    "ru": "Кальциевая АТФаза ретикулума (SERCA)",
+    "la": "ATPasa calcii reticuli sarcoplasmatici",
+    "note": "Возвращает Ca²⁺ из саркоплазмы в ретикулум с расходом АТФ. Снижение концентрации свободного Ca²⁺ позволяет мышце расслабиться.",
+    "ref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/10-3-muscle-fiber-contraction-and-relaxation · https://pmc.ncbi.nlm.nih.gov/articles/PMC7040155/"
+  },
+  "muscle_twitch": {
+    "ru": "Одиночное мышечное сокращение",
+    "la": "Contractio muscularis simplex",
+    "note": "После потенциала действия сила сначала нарастает, затем спадает. Пик силы приходит позже электрической фазы и зависит от мышцы, двигательной единицы и нагрузки.",
+    "ref": "https://doi.org/10.1152/japplphysiol.00290.2021 · https://openstax.org/books/anatomy-and-physiology-2e/pages/10-3-muscle-fiber-contraction-and-relaxation"
+  }
+}

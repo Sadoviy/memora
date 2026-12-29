@@ -1,0 +1,362 @@
+{
+  "retinal_section": {
+    "ru": "Слои сетчатки",
+    "la": "Strata retinae",
+    "note": "Свет идёт со стороны стекловидного тела, через внутренние слои к наружным сегментам фоторецепторов. Нервный сигнал затем передаётся от фоторецепторов к внутренним слоям.",
+    "ref": "Т. 4 · с. 247–248 · https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/6-2-the-retina"
+  },
+  "retinal_pigment_epithelium": {
+    "ru": "Пигментный эпителий сетчатки",
+    "la": "Stratum pigmentosum retinae",
+    "note": "Прилегает к наружным сегментам фоторецепторов со стороны сосудистой оболочки. Помогает поддерживать наружные сегменты и восстанавливать светочувствительный хромофор.",
+    "ref": "Т. 4 · с. 247–248 · https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/6-2-the-retina · https://www.ncbi.nlm.nih.gov/books/NBK10806/"
+  },
+  "rod_photoreceptor": {
+    "ru": "Палочка сетчатки",
+    "la": "Cellula photoreceptoria bacilliformis",
+    "note": "Особенно чувствительна при слабом освещении. Наружный сегмент с дисками родопсина у человека порядка 25 мкм в длину и 2 мкм в диаметре.",
+    "ref": "Т. 4 · с. 247–248 · https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/6-2-the-retina · https://bionumbers.hms.harvard.edu/bionumber.aspx?id=109779&s=n&v=3"
+  },
+  "cone_photoreceptor": {
+    "ru": "Колбочка сетчатки",
+    "la": "Cellula photoreceptoria coniformis",
+    "note": "Работает при более ярком освещении и участвует в цветовом зрении. У человека S-, M- и L-колбочки имеют разные опсины, а в центре центральной ямки колбочки особенно плотно расположены.",
+    "ref": "Т. 4 · с. 247–249 · https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/6-2-the-retina"
+  },
+  "photoreceptor_dark_current": {
+    "ru": "Темновой ток фоторецептора",
+    "la": "Fluxus ionicus obscurus photoreceptoris",
+    "note": "В темноте цГМФ поддерживает открытие CNG-каналов наружного сегмента. Через них внутрь идут Na⁺ и Ca²⁺, K⁺ выходит через мембрану внутреннего сегмента. Фоторецептор относительно деполяризован и тонически выделяет глутамат.",
+    "ref": "Т. 4 · с. 247–248 · https://www.ncbi.nlm.nih.gov/books/NBK10806/"
+  },
+  "photon_capture": {
+    "ru": "Поглощение фотона зрительным пигментом",
+    "la": "Absorptio photonis pigmento visuali",
+    "note": "Фотон переводит 11-цис-ретиналь в полностью транс-форму. Активированный опсин включает трансдуцин и фосфодиэстеразу PDE6. Концентрация цГМФ падает.",
+    "ref": "Т. 4 · с. 247–248 · https://www.ncbi.nlm.nih.gov/books/NBK10806/"
+  },
+  "photoreceptor_light_response": {
+    "ru": "Гиперполяризация фоторецептора на свету",
+    "la": "Hyperpolarisatio photoreceptoris luce inducta",
+    "note": "Когда цГМФ снижается, часть CNG-каналов закрывается. Вход Na⁺ и Ca²⁺ уменьшается, продолжающийся выход K⁺ делает мембранный потенциал более отрицательным. На окончании выделяется меньше глутамата.",
+    "ref": "Т. 4 · с. 247–248 · https://www.ncbi.nlm.nih.gov/books/NBK10806/"
+  },
+  "cone_on_bipolar": {
+    "ru": "Колбочковая биполярная клетка ON",
+    "la": "Cellula bipolaris coni generis ON",
+    "note": "При освещении центра поля колбочка выделяет меньше глутамата. Через каскад mGluR6 открывается больше каналов TRPM1 и биполярная клетка деполяризуется.",
+    "ref": "Т. 4 · с. 247–248 · https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/6-3-visual-processing-begins-in-bipolar-horizontal-amacrine-and-ganglion-cells · https://pmc.ncbi.nlm.nih.gov/articles/PMC2775826/"
+  },
+  "cone_off_bipolar": {
+    "ru": "Колбочковая биполярная клетка OFF",
+    "la": "Cellula bipolaris coni generis OFF",
+    "note": "При освещении центра поля от колбочки поступает меньше глутамата. Входящий ток через ионотропные рецепторы уменьшается, и OFF-биполярная клетка гиперполяризуется. Потемнение центра вызывает противоположный ответ.",
+    "ref": "Т. 4 · с. 247–248 · https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/6-3-visual-processing-begins-in-bipolar-horizontal-amacrine-and-ganglion-cells"
+  },
+  "rod_on_bipolar": {
+    "ru": "Палочковая биполярная клетка ON",
+    "la": "Cellula bipolaris bacilli generis ON",
+    "note": "В основном пути слабого освещения уменьшение выделения глутамата палочкой деполяризует биполярную клетку. Она передаёт сигнал амакриновой клетке AII.",
+    "ref": "Т. 4 · с. 247–248 · https://pmc.ncbi.nlm.nih.gov/articles/PMC2775826/ · https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/6-3-visual-processing-begins-in-bipolar-horizontal-amacrine-and-ganglion-cells"
+  },
+  "aii_amacrine": {
+    "ru": "Амакриновая клетка AII",
+    "la": "Cellula amacrina AII",
+    "note": "Передаёт сигнал палочковой биполярной клетки в колбочковые сети. С ON-биполярами связана электрическими контактами, в OFF-ветви участвует глициновое торможение.",
+    "ref": "Т. 4 · с. 247–248 · https://pmc.ncbi.nlm.nih.gov/articles/PMC2775826/ · https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/6-3-visual-processing-begins-in-bipolar-horizontal-amacrine-and-ganglion-cells"
+  },
+  "retinal_ganglion_spikes": {
+    "ru": "Импульсы ганглиозной клетки сетчатки",
+    "la": "Potentialia actionis cellulae ganglionaris retinae",
+    "note": "При достаточном возбуждении потенциалы действия возникают в начальном участке аксона ганглиозной клетки. Аксон идёт по сетчатке к диску и входит в зрительный нерв этого же глаза.",
+    "ref": "Т. 4 · с. 99–100, 247–248 · https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/6-3-visual-processing-begins-in-bipolar-horizontal-amacrine-and-ganglion-cells · https://www.ncbi.nlm.nih.gov/books/NBK11145/"
+  },
+  "retinal_nasal_temporal": {
+    "ru": "Носовая и височная половины сетчатки",
+    "la": "Hemiretina nasalis et hemiretina temporalis",
+    "note": "В сетчатке и в начальном зрительном нерве сторона глаза сохраняется. В перекрёсте на противоположную сторону переходят волокна от носовой половины. Волокна от височной половины остаются на своей стороне.",
+    "ref": "Т. 4 · с. 99–100 · https://www.ncbi.nlm.nih.gov/books/NBK11145/"
+  },
+  "oval_window_drive": {
+    "ru": "Передача колебаний через окно преддверия",
+    "la": "Transmissio vibrationum per fenestram vestibuli",
+    "note": "Основание стремени передаёт колебания жидкости внутреннего уха через окно преддверия. Смещение мембраны круглого окна компенсирует перемещение практически несжимаемой жидкости.",
+    "ref": "Т. 4 · с. 273–277 · https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/7-2-how-does-acoustic-information-enter-the-brain · https://anatomypubs.onlinelibrary.wiley.com/doi/full/10.1002/ar.22599"
+  },
+  "cochlear_basilar_membrane": {
+    "ru": "Базилярная мембрана улитки",
+    "la": "Lamina basilaris ductus cochlearis",
+    "note": "Вдоль мембраны распространяется бегущая волна. Максимум отклика на высокие частоты ближе к основанию улитки, на низкие — ближе к её верхушке. На ней расположен спиральный орган.",
+    "ref": "Т. 4 · с. 275–277 · https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/7-2-how-does-acoustic-information-enter-the-brain · https://anatomypubs.onlinelibrary.wiley.com/doi/full/10.1002/ar.22599"
+  },
+  "organ_of_corti": {
+    "ru": "Спиральный орган",
+    "la": "Organum spirale",
+    "note": "Один ряд внутренних и обычно три ряда наружных волосковых клеток лежат вдоль улиткового протока. В одном ухе человека около 3 500 внутренних и порядка 11–12 тысяч наружных волосковых клеток.",
+    "ref": "Т. 4 · с. 275–277 · https://anatomypubs.onlinelibrary.wiley.com/doi/full/10.1002/ar.22599 · https://journals.physiology.org/doi/full/10.1152/physrev.00044.2006"
+  },
+  "cochlear_tectorial_membrane": {
+    "ru": "Покровная мембрана улитки",
+    "la": "Membrana tectoria",
+    "note": "При относительных движениях покровной и базилярной мембран наружные пучки, особенно их самые высокие стереоцилии, вовлечены в механическое сцепление. Внутренние пучки отклоняются преимущественно из-за движения жидкости возле них.",
+    "ref": "Т. 4 · с. 276–277 · https://anatomypubs.onlinelibrary.wiley.com/doi/full/10.1002/ar.22599 · https://pmc.ncbi.nlm.nih.gov/articles/PMC9177625/"
+  },
+  "cochlear_inner_hair_cell": {
+    "ru": "Внутренняя волосковая клетка",
+    "la": "Cellula pilosa interna",
+    "note": "Преобразует отклонение пучка стереоцилий в меняющийся рецепторный потенциал. В основании клетки ленточные синапсы передают сигнал чувствительным нейронам спирального узла.",
+    "ref": "Т. 4 · с. 276–277 · https://www.ncbi.nlm.nih.gov/books/NBK10867/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC8127127/"
+  },
+  "cochlear_outer_hair_cell": {
+    "ru": "Наружная волосковая клетка",
+    "la": "Cellula pilosa externa",
+    "note": "Престин меняет длину клетки в зависимости от потенциала. При деполяризации клетка укорачивается, при гиперполяризации удлиняется. Это усиливает и уточняет механическую настройку улитки.",
+    "ref": "Т. 4 · с. 276–277 · https://journals.physiology.org/doi/full/10.1152/physrev.00044.2006 · https://anatomypubs.onlinelibrary.wiley.com/doi/full/10.1002/ar.22599"
+  },
+  "cochlear_stereocilia": {
+    "ru": "Стереоцилии улитковой волосковой клетки",
+    "la": "Stereocilia cellulae pilosae cochlearis",
+    "note": "Жёсткие выступы с актиновым каркасом стоят рядами разной высоты. Натяжение верхушечных связей при наклоне в сторону самого высокого ряда меняет открытие каналов.",
+    "ref": "Т. 4 · с. 276–277 · https://www.ncbi.nlm.nih.gov/books/NBK10867/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC9177625/"
+  },
+  "hair_cell_tip_link": {
+    "ru": "Верхушечная связь стереоцилий",
+    "la": "Nexus apicalis stereociliorum",
+    "note": "Соединяет верхушку более короткой стереоцилии с боковой поверхностью соседней более высокой. Увеличение натяжения способствует открытию механочувствительного канала.",
+    "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9177625/"
+  },
+  "cochlear_endolymph": {
+    "ru": "Эндолимфа улиткового протока",
+    "la": "Endolympha ductus cochlearis",
+    "note": "Окружает апикальные пучки волосковых клеток. Богата K⁺ и электрически положительна относительно перилимфы. Открытие апикальных каналов даёт преимущественно вход K⁺, а также некоторый вход Ca²⁺.",
+    "ref": "Т. 4 · с. 275–277 · https://www.ncbi.nlm.nih.gov/books/NBK10867/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC9177625/"
+  },
+  "cochlear_met_excitation": {
+    "ru": "Деполяризация слуховой волосковой клетки",
+    "la": "Depolarisatio cellulae pilosae cochlearis",
+    "note": "Отклонение к самому высокому ряду стереоцилий увеличивает входящий ток и деполяризует клетку. В её основании открывается больше каналов CaV1.3, усиливая выделение глутамата.",
+    "ref": "Т. 4 · с. 276–277 · https://www.ncbi.nlm.nih.gov/books/NBK10867/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC8127127/"
+  },
+  "cochlear_met_inhibition": {
+    "ru": "Гиперполяризация слуховой волосковой клетки",
+    "la": "Hyperpolarisatio cellulae pilosae cochlearis",
+    "note": "При отклонении к короткому краю пучка верхушечные связи ослабевают, открыто меньше каналов. Мембрана становится более отрицательной, поступление Ca²⁺ в основании и выделение глутамата снижаются.",
+    "ref": "Т. 4 · с. 276–277 · https://www.ncbi.nlm.nih.gov/books/NBK10867/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC8127127/"
+  },
+  "cochlear_ribbon_synapse": {
+    "ru": "Ленточный синапс улитки",
+    "la": "Synapsis taeniata cochleae",
+    "note": "В основании внутренней волосковой клетки лента организует запас везикул. Вход Ca²⁺ способствует выделению глутамата и возбуждению окончания чувствительного нейрона.",
+    "ref": "Т. 4 · с. 276–277 · https://pmc.ncbi.nlm.nih.gov/articles/PMC8127127/"
+  },
+  "cochlear_afferent_spike": {
+    "ru": "Импульс в нейроне спирального узла",
+    "la": "Potentiale actionis neuroni ganglii spiralis",
+    "note": "Рецепторный потенциал волосковой клетки регулирует передачу в синапсе. Первый нервный импульс возникает в периферическом отростке нейрона типа I спирального узла, около полуузла на границе с миелинизированным участком. Дальше сигнал идёт по улитковой части VIII пары этой же стороны.",
+    "ref": "Т. 4 · с. 116–119, 277 · https://pmc.ncbi.nlm.nih.gov/articles/PMC8127127/ · https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/7-2-how-does-acoustic-information-enter-the-brain"
+  },
+  "utricular_macula": {
+    "ru": "Пятно маточки",
+    "la": "Macula utriculi",
+    "note": "У вертикально стоящего человека его поверхность ориентирована преимущественно близко к горизонтали. Волосковые клетки регистрируют направления линейного ускорения и наклона. Площадь в одной серии препаратов около 3,3 мм².",
+    "ref": "Т. 4 · с. 277 · https://www.ncbi.nlm.nih.gov/books/NBK11130/ · https://pubmed.ncbi.nlm.nih.gov/6829305/"
+  },
+  "saccular_macula": {
+    "ru": "Пятно мешочка",
+    "la": "Macula sacculi",
+    "note": "В обычном вертикальном положении головы поверхность ориентирована преимущественно вертикально. Особенно чувствительна к вертикальной составляющей ускорения. Площадь в одной серии препаратов около 2,2 мм².",
+    "ref": "Т. 4 · с. 277 · https://www.ncbi.nlm.nih.gov/books/NBK11130/ · https://pubmed.ncbi.nlm.nih.gov/6829305/"
+  },
+  "vestibular_otoconia": {
+    "ru": "Отоконии",
+    "la": "Statoconia",
+    "note": "Мелкие кристаллы карбоната кальция в верхней части отолитовой мембраны. В типовых данных размеры около 3–30 мкм. Они увеличивают массу мембраны, поэтому при наклоне или линейном ускорении возникает сдвиг над рецепторным эпителием.",
+    "ref": "Т. 4 · с. 277 · https://www.sciencedirect.com/topics/medicine-and-dentistry/otoconia · https://www.ncbi.nlm.nih.gov/books/NBK11130/"
+  },
+  "vestibular_otolithic_membrane": {
+    "ru": "Отолитовая мембрана",
+    "la": "Membrana statoconiorum",
+    "note": "Желатинозный слой над пятном маточки или мешочка. При боковом смещении сдвигает погружённые в него пучки волосковых клеток относительно эпителия.",
+    "ref": "Т. 4 · с. 277 · https://www.ncbi.nlm.nih.gov/books/NBK11130/"
+  },
+  "vestibular_striola": {
+    "ru": "Стриола пятна преддверия",
+    "la": "Striola maculae",
+    "note": "Изогнутая область в пятне. Рядом с ней меняется полярность пучков. При одном направлении сдвига у одних клеток разряд афферента учащается, у других урежается.",
+    "ref": "Т. 4 · с. 277 · https://www.ncbi.nlm.nih.gov/books/NBK11130/ · https://www.neuroanatomy.wisc.edu/Bs97/TEXT/P13/recept.htm"
+  },
+  "vestibular_ampullary_crista": {
+    "ru": "Ампулярный гребешок",
+    "la": "Crista ampullaris",
+    "note": "Сенсорный валик внутри ампулы полукружного протока. Волосковые клетки гребешка воспринимают смещение купулы при вращении головы.",
+    "ref": "Т. 4 · с. 277–278 · https://www.ncbi.nlm.nih.gov/books/NBK11130/"
+  },
+  "vestibular_cupula": {
+    "ru": "Купула ампулы",
+    "la": "Cupula ampullaris",
+    "note": "Желатинозная перегородка над гребешком. При начале вращения инерция эндолимфы отклоняет её. При продолжительном равномерном вращении отклонение убывает, а при остановке временно направлено в обратную сторону.",
+    "ref": "Т. 4 · с. 277–278 · https://www.ncbi.nlm.nih.gov/books/NBK11130/ · https://tilde.ini.uzh.ch/~kiper/vestibular_review.pdf#page=5"
+  },
+  "vestibular_kinocilium": {
+    "ru": "Киноцилия вестибулярной волосковой клетки",
+    "la": "Kinocilium cellulae pilosae vestibularis",
+    "note": "Расположена у высокого края пучка. Отклонение к киноцилии открывает больше механочувствительных каналов, отклонение в обратную сторону уменьшает их открытие.",
+    "ref": "Т. 4 · с. 277–278 · https://www.neuroanatomy.wisc.edu/Bs97/TEXT/P13/recept.htm · https://pmc.ncbi.nlm.nih.gov/articles/PMC6104706/"
+  },
+  "vestibular_hair_type_i": {
+    "ru": "Вестибулярная волосковая клетка типа I",
+    "la": "Cellula pilosa vestibularis generis primi",
+    "note": "Колбообразное основание охвачено чашевидным окончанием афферента. Кроме передачи глутаматом, в этом тесном контакте изучены быстрые способы передачи без выделения отдельных везикул.",
+    "ref": "Т. 4 · с. 277–278 · https://pmc.ncbi.nlm.nih.gov/articles/PMC6104706/"
+  },
+  "vestibular_hair_type_ii": {
+    "ru": "Вестибулярная волосковая клетка типа II",
+    "la": "Cellula pilosa vestibularis generis secundi",
+    "note": "У цилиндрической клетки есть афферентные контакты в виде отдельных бутонов. Путь можно показать через рецепторный потенциал, глутамат и разряды чувствительного афферента.",
+    "ref": "Т. 4 · с. 277–278 · https://pmc.ncbi.nlm.nih.gov/articles/PMC6104706/"
+  },
+  "vestibular_sign_excitation": {
+    "ru": "Учащение разрядов при возбуждении вестибулярного афферента",
+    "la": "Augmentum frequentiae potentialium actionis fibrae vestibularis",
+    "note": "Отклонение к киноцилии открывает больше апикальных каналов. Вход K⁺ увеличивается, волосковая клетка деполяризуется, высвобождение глутамата и частота импульсов афферента растут.",
+    "ref": "Т. 4 · с. 277–278 · https://www.neuroanatomy.wisc.edu/Bs97/TEXT/P13/recept.htm · https://tilde.ini.uzh.ch/~kiper/vestibular_review.pdf#page=5"
+  },
+  "vestibular_sign_inhibition": {
+    "ru": "Урежение разрядов вестибулярного афферента",
+    "la": "Deminutio frequentiae potentialium actionis fibrae vestibularis",
+    "note": "При отклонении от киноцилии входящий ток снижается, клетка гиперполяризуется. Падает выделение глутамата и частота импульсов афферента относительно исходного тонического разряда.",
+    "ref": "Т. 4 · с. 277–278 · https://www.neuroanatomy.wisc.edu/Bs97/TEXT/P13/recept.htm · https://tilde.ini.uzh.ch/~kiper/vestibular_review.pdf#page=5"
+  },
+  "vestibular_push_pull": {
+    "ru": "Парный ответ горизонтальных полукружных протоков",
+    "la": "Responsio par ductuum semicircularium lateralium",
+    "note": "В начале поворота головы направо правая горизонтальная ампула увеличивает разряды, левая обычно уменьшает их. После прекращения долгого равномерного поворота знаки кратковременно меняются.",
+    "ref": "Т. 4 · с. 277–278 · https://www.neuroanatomy.wisc.edu/Bs97/TEXT/P13/recept.htm · https://tilde.ini.uzh.ch/~kiper/vestibular_review.pdf#page=5"
+  },
+  "vestibular_afferent_spike": {
+    "ru": "Импульсы преддверного афферента",
+    "la": "Potentialia actionis fibrae afferentis vestibularis",
+    "note": "Разряды начинаются в периферическом отростке нейрона преддверного узла и следуют к стволу по преддверной части VIII пары со стороны соответствующего лабиринта.",
+    "ref": "Т. 4 · с. 116–119, 277–278 · https://www.neuroanatomy.wisc.edu/Bs97/TEXT/P13/recept.htm · https://pmc.ncbi.nlm.nih.gov/articles/PMC6104706/"
+  },
+  "olfactory_epithelium": {
+    "ru": "Обонятельный эпителий",
+    "la": "Epithelium olfactorium",
+    "note": "Содержит обонятельные нейроны, расположенные между опорными клетками, и базальные клетки. У человека участки лежат в верхней части носовой полости рядом с решётчатой пластинкой.",
+    "ref": "Т. 4 · с. 242–243 · https://pmc.ncbi.nlm.nih.gov/articles/PMC4176544/"
+  },
+  "olfactory_receptor_neuron": {
+    "ru": "Обонятельный рецепторный нейрон",
+    "la": "Neuron receptorium olfactorium",
+    "note": "Биполярный нейрон. Апикальный дендрит образует булаву с чувствительными ресничками на поверхности эпителия, а тонкий аксон уходит от его основания к луковице.",
+    "ref": "Т. 4 · с. 242–243 · https://pmc.ncbi.nlm.nih.gov/articles/PMC4176544/ · https://www.ncbi.nlm.nih.gov/books/NBK11039/"
+  },
+  "olfactory_sensory_cilia": {
+    "ru": "Чувствительные реснички обонятельного нейрона",
+    "la": "Cilia sensoria neuroni olfactorii",
+    "note": "Находятся в слое слизи, где растворяются пахучие молекулы. На мембране ресничек расположены обонятельные рецепторы и каналы, участвующие в преобразовании сигнала.",
+    "ref": "Т. 4 · с. 242–243 · https://pmc.ncbi.nlm.nih.gov/articles/PMC2682445/ · https://www.ncbi.nlm.nih.gov/books/NBK11039/"
+  },
+  "olfactory_receptor_cascade": {
+    "ru": "Рецепторный каскад Golf — АЦ3 — цАМФ",
+    "la": "Series transductionis olfactoriae Golf — AC3 — cAMP",
+    "note": "Пахучая молекула связывается с рецептором. G-белок Golf активирует аденилатциклазу III. Рост концентрации цАМФ открывает CNG-каналы, Na⁺ и Ca²⁺ входят в ресничку.",
+    "ref": "Т. 4 · с. 242–243 · https://www.ncbi.nlm.nih.gov/books/NBK11039/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC2682445/"
+  },
+  "olfactory_chloride_amplification": {
+    "ru": "Хлорное усиление обонятельного ответа",
+    "la": "Amplificatio chloridica responsionis olfactoriae",
+    "note": "Вход Ca²⁺ открывает хлорные каналы, в том числе ANO2. Здесь концентрация Cl⁻ внутри достаточно высока, поэтому отрицательные ионы выходят, усиливая деполяризацию.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK11039/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC2682445/"
+  },
+  "olfactory_adaptation": {
+    "ru": "Адаптация обонятельного рецептора",
+    "la": "Adaptatio receptoris olfactorii",
+    "note": "Во время длительного воздействия запаха ответ рецептора может ослабевать. Среди механизмов есть кальций-зависимая обратная связь. Величина и время адаптации зависят от стимула.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK11039/"
+  },
+  "olfactory_first_spike": {
+    "ru": "Импульс обонятельного нейрона",
+    "la": "Potentiale actionis neuroni olfactorii",
+    "note": "После достижения порога в начальном участке аксона самого обонятельного нейрона возникает потенциал действия. Аксоны образуют пучки I пары и через решётчатую пластинку идут в луковицу той же стороны.",
+    "ref": "Т. 4 · с. 95, 98–99, 242–243 · https://www.ncbi.nlm.nih.gov/books/NBK11039/ · https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/8-3-the-olfactory-system"
+  },
+  "olfactory_glomerulus": {
+    "ru": "Клубочек обонятельной луковицы",
+    "la": "Glomerulus bulbi olfactorii",
+    "note": "Периферические аксоны с одинаковым типом рецептора сходятся в клубочках и возбуждают дендриты митральных и пучковых клеток глутаматом. Есть местные регулирующие интернейроны.",
+    "ref": "Т. 4 · с. 27, 98–99, 243 · https://www.ncbi.nlm.nih.gov/books/NBK11158/"
+  },
+  "olfactory_mitral_cell": {
+    "ru": "Митральная клетка луковицы",
+    "la": "Cellula mitralis bulbi olfactorii",
+    "note": "Первичный дендрит входит в клубочек. После синаптического возбуждения её собственные потенциалы действия передают следующую ступень сигнала в обонятельный тракт.",
+    "ref": "Т. 4 · с. 27, 243 · https://www.ncbi.nlm.nih.gov/books/NBK11158/ · https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/8-3-the-olfactory-system"
+  },
+  "olfactory_tufted_cell": {
+    "ru": "Пучковая клетка луковицы",
+    "la": "Cellula fasciculata bulbi olfactorii",
+    "note": "Один из классов клеток, получающих вход из клубочка. Проекционные пучковые клетки, как и митральные, проводят выходящий сигнал своими аксонами.",
+    "ref": "Т. 4 · с. 27, 243 · https://www.ncbi.nlm.nih.gov/books/NBK11158/"
+  },
+  "taste_bud": {
+    "ru": "Вкусовая почка",
+    "la": "Caliculus gustatorius",
+    "note": "Маленькая группа удлинённых клеток с апикальной порой и контактами афферентов около основания. В одной серии срезов человеческих желобоватых сосочков средний профиль составил около 67 × 31 мкм.",
+    "ref": "Т. 4 · с. 281–282 · https://pmc.ncbi.nlm.nih.gov/articles/PMC4751242/"
+  },
+  "taste_pore": {
+    "ru": "Вкусовая пора",
+    "la": "Porus gustatorius",
+    "note": "Короткий выход к поверхности слизистой, куда обращены верхушечные микроворсинки вкусовых клеток. Растворённые в слюне вещества достигают здесь их рецепторов.",
+    "ref": "Т. 4 · с. 281 · https://pmc.ncbi.nlm.nih.gov/articles/PMC4751242/ · https://journals.physiology.org/doi/full/10.1152/physrev.00012.2022"
+  },
+  "taste_support_type_i": {
+    "ru": "Поддерживающая клетка вкусовой почки типа I",
+    "la": "Cellula sustentacularis caliculi gustatorii generis primi",
+    "note": "Отростки такой клетки окружают другие клетки почки и регулируют среду. В том числе фермент NTPDase2 расщепляет часть внеклеточного АТФ.",
+    "ref": "Т. 4 · с. 281 · https://journals.physiology.org/doi/full/10.1152/physrev.00012.2022"
+  },
+  "taste_receptor_type_ii": {
+    "ru": "Рецепторная клетка вкусовой почки типа II",
+    "la": "Cellula receptoria caliculi gustatorii generis secundi",
+    "note": "Восприятие сладкого или умами начинается с рецепторов T1R, горького — с T2R. Через G-белок, PLCβ2 и IP3 растёт уровень Ca²⁺ в цитоплазме. TRPM5 проводит входящий катионный ток, деполяризующий клетку.",
+    "ref": "Т. 4 · с. 281 · https://journals.physiology.org/doi/full/10.1152/physrev.00012.2022 · https://pmc.ncbi.nlm.nih.gov/articles/PMC4751242/"
+  },
+  "taste_type_ii_atp": {
+    "ru": "Передача АТФ от клетки типа II",
+    "la": "Transmissio per ATP e cellula gustatoria generis secundi",
+    "note": "Деполяризация может вызвать потенциал действия в самой вкусовой клетке. В ответ каналы CALHM1/3 выделяют АТФ. Он активирует пуринергические P2X-рецепторы на отдельном чувствительном волокне.",
+    "ref": "Т. 4 · с. 281 · https://journals.physiology.org/doi/full/10.1152/physrev.00012.2022 · https://pmc.ncbi.nlm.nih.gov/articles/PMC6050409/"
+  },
+  "taste_receptor_type_iii": {
+    "ru": "Клетка вкусовой почки типа III",
+    "la": "Cellula gustatoria generis tertii",
+    "note": "Для кислого стимула вход H⁺ через OTOP1 и закисление цитоплазмы деполяризуют клетку. Открываются потенциалзависимые каналы Ca²⁺, возрастает выделение медиаторов в контактах с афферентами.",
+    "ref": "Т. 4 · с. 281 · https://journals.physiology.org/doi/full/10.1152/physrev.00012.2022 · https://pmc.ncbi.nlm.nih.gov/articles/PMC13370245/"
+  },
+  "taste_sour_synapse": {
+    "ru": "Передача сигнала кислого вкуса",
+    "la": "Transmissio synaptica saporis acidi",
+    "note": "Клетки типа III имеют везикулярные синапсы и могут выделять серотонин. Данные у млекопитающих также указывают на роль пуринергической передачи. Источник АТФ в этой ветви остаётся предметом исследований.",
+    "ref": "Т. 4 · с. 281 · https://journals.physiology.org/doi/full/10.1152/physrev.00012.2022 · https://pmc.ncbi.nlm.nih.gov/articles/PMC13370245/"
+  },
+  "taste_salt_response": {
+    "ru": "Ответ на солевой стимул",
+    "la": "Responsio gustatoria ad sales",
+    "note": "Растворённая соль вызывает ответ части вкусовой почки и её афферентов. ENaC хорошо изучен в восприятии низких концентраций натрия у грызунов. У человека его вклад определён менее надёжно.",
+    "ref": "Т. 4 · с. 281–282 · https://journals.physiology.org/doi/full/10.1152/physrev.00012.2022 · https://pmc.ncbi.nlm.nih.gov/articles/PMC13370245/"
+  },
+  "gustatory_afferent_spike": {
+    "ru": "Импульсы вкусового афферента",
+    "la": "Potentialia actionis fibrae afferentis gustatoriae",
+    "note": "Когда медиатор возбуждает нервное окончание и достигается порог, разряды идут по афференту в составе VII, IX или X пары на соответствующей стороне. Первичный нервный разряд следует отличать от электрического ответа самой вкусовой клетки.",
+    "ref": "Т. 4 · с. 114, 281–282 · https://journals.physiology.org/doi/full/10.1152/physrev.00012.2022 · https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/8-2-the-gustatory-system"
+  },
+  "taste_regions_and_nerves": {
+    "ru": "Вкусовые почки и их афферентные нервы",
+    "la": "Caliculi gustatorii et nervi afferentes",
+    "note": "Передняя часть языка обычно связана с VII парой, задняя часть и желобоватые сосочки — с IX, надгортанник — с X. Каждое рецепторное поле может воспринимать несколько вкусовых качеств.",
+    "ref": "Т. 4 · с. 112–125, 281–282 · https://openstax.org/books/introduction-to-behavioral-neuroscience/pages/8-2-the-gustatory-system · https://www.nidcd.nih.gov/health/taste-disorders"
+  }
+}

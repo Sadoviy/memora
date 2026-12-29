@@ -1,0 +1,134 @@
+{
+  "tunica_intima": {
+    "ru": "Внутренняя оболочка сосуда",
+    "la": "Tunica intima",
+    "note": "Покрывает просвет изнутри. Состоит из одного слоя эндотелия на базальной пластинке и, в достаточно крупных сосудах, подлежащего соединительнотканного слоя.",
+    "ref": "Т. 3 · с. 10–12 · https://openstax.org/books/anatomy-and-physiology-2e/pages/20-1-structure-and-function-of-blood-vessels · https://histology.oit.duke.edu/NormalBody/Cardiovascular/Cardiovascular.html"
+  },
+  "tunica_media": {
+    "ru": "Средняя оболочка сосуда",
+    "la": "Tunica media",
+    "note": "Содержит гладкие мышечные клетки, ориентированные преимущественно вокруг просвета, и внеклеточные волокна. В мышечных артериях изменение мышечного тонуса меняет калибр сосуда.",
+    "ref": "Т. 3 · с. 10–12 · https://openstax.org/books/anatomy-and-physiology-2e/pages/20-1-structure-and-function-of-blood-vessels · https://histology.oit.duke.edu/MBS/Videos/Histo/Histo02-CV/Cardiovascular_notes_2016.V1.pdf#page=6"
+  },
+  "tunica_adventitia": {
+    "ru": "Наружная оболочка сосуда",
+    "la": "Tunica adventitia",
+    "note": "Коллагеновые и эластические волокна связывают стенку с окружающей тканью. В крупных сосудах в наружной части могут проходить сосуды, питающие собственную стенку, и нервные волокна.",
+    "ref": "Т. 3 · с. 10–12 · https://openstax.org/books/anatomy-and-physiology-2e/pages/20-1-structure-and-function-of-blood-vessels · https://histology.oit.duke.edu/NormalBody/Cardiovascular/Cardiovascular.html"
+  },
+  "internal_elastic_lamina": {
+    "ru": "Внутренняя эластическая мембрана",
+    "la": "Lamina elastica interna",
+    "note": "Тонкая упругая пластинка на границе внутренней и средней оболочек, особенно заметная в мышечной артерии. В наиболее мелких артериолах может быть неразличима или отсутствовать.",
+    "ref": "Т. 3 · с. 10–12 · https://histology.oit.duke.edu/MBS/Videos/Histo/Histo02-CV/Cardiovascular_notes_2016.V1.pdf#page=6"
+  },
+  "elastic_artery": {
+    "ru": "Артерия эластического типа",
+    "la": "Arteria elastica",
+    "note": "Средняя оболочка содержит много концентрических упругих пластинок и гладкие мышечные клетки между ними. Аорта расширяется при выбросе и упруго уменьшается в диаметре, поддерживая ток крови между ударами.",
+    "ref": "Т. 3 · с. 10–12 · https://openstax.org/books/anatomy-and-physiology-2e/pages/20-1-structure-and-function-of-blood-vessels · https://openstax.org/books/anatomy-and-physiology-2e/pages/20-2-blood-flow-blood-pressure-and-resistance"
+  },
+  "muscular_artery": {
+    "ru": "Артерия мышечного типа",
+    "la": "Arteria muscularis",
+    "note": "Основу средней оболочки образуют многочисленные слои гладкомышечных клеток. Ясная внутренняя эластическая мембрана отделяет её от внутренней оболочки. Лучевая артерия — удобный пример.",
+    "ref": "Т. 3 · с. 10–12 · https://openstax.org/books/anatomy-and-physiology-2e/pages/20-1-structure-and-function-of-blood-vessels · https://histology.oit.duke.edu/MBS/Videos/Histo/Histo02-CV/Cardiovascular_notes_2016.V1.pdf#page=6"
+  },
+  "arteriole": {
+    "ru": "Артериола",
+    "la": "Arteriola",
+    "note": "Малый сосуд перед капиллярной сетью. У многих артериол один–три тонких слоя гладкомышечных клеток. Изменение радиуса заметно меняет сопротивление и приток крови к ткани.",
+    "ref": "Т. 3 · с. 10–11 · https://histology.oit.duke.edu/NormalBody/Cardiovascular/Cardiovascular.html · https://openstax.org/books/anatomy-and-physiology-2e/pages/20-2-blood-flow-blood-pressure-and-resistance"
+  },
+  "blood_capillary": {
+    "ru": "Кровеносный капилляр",
+    "la": "Vas capillare sanguineum",
+    "note": "Стенку образуют эндотелий и его базальная пластинка. Снаружи могут прилегать отдельные перициты. Через тонкую стенку происходит обмен между кровью и тканью.",
+    "ref": "Т. 3 · с. 10–11 · https://www.ncbi.nlm.nih.gov/books/NBK546578/ · https://histology.oit.duke.edu/NormalBody/Cardiovascular/Cardiovascular.html"
+  },
+  "postcapillary_venule": {
+    "ru": "Посткапиллярная венула",
+    "la": "Venula postcapillaris",
+    "note": "Собирает кровь сразу после капиллярной сети. На тонком эндотелиальном слое с базальной пластинкой снаружи лежат перициты. Сплошной мышечной оболочки у такого малого сосуда нет.",
+    "ref": "Т. 3 · с. 10–11 · https://histology.oit.duke.edu/NormalBody/Cardiovascular/Cardiovascular.html · https://www.sciencedirect.com/topics/medicine-and-dentistry/venule"
+  },
+  "limb_vein": {
+    "ru": "Вена конечности",
+    "la": "Vena membri",
+    "note": "Просвет податлив, диаметр и форма меняются при наполнении и сдавлении окружающими тканями. У многих вен конечности средняя оболочка тоньше артериальной, а наружная выражена сильнее.",
+    "ref": "Т. 3 · с. 10–12, 155–162 · https://openstax.org/books/anatomy-and-physiology-2e/pages/20-1-structure-and-function-of-blood-vessels · https://pmc.ncbi.nlm.nih.gov/articles/PMC3036282/"
+  },
+  "venous_valve": {
+    "ru": "Венозный клапан",
+    "la": "Valva venosa",
+    "note": "Обычно две тонкие створки образованы складками внутренней оболочки. За створками есть клапанные карманы. При ослаблении прямого потока створки сближаются и препятствуют значительному обратному току.",
+    "ref": "Т. 3 · с. 10–12, 155–159 · https://pmc.ncbi.nlm.nih.gov/articles/PMC3036282/ · https://pubmed.ncbi.nlm.nih.gov/14603200/"
+  },
+  "calf_muscle_pump": {
+    "ru": "Икроножная мышечно-венозная помпа",
+    "la": "Mechanismus musculovenosus surae",
+    "note": "Сокращение мышц голени сдавливает глубокие и внутримышечные вены. Клапаны направляют вытесненную кровь к сердцу. При расслаблении сдавленный участок вновь наполняется из нижележащих вен и через соединения с поверхностными венами.",
+    "ref": "Т. 3 · с. 155–161 · https://pmc.ncbi.nlm.nih.gov/articles/PMC3036282/ · https://journals.physiology.org/doi/full/10.1152/ajpheart.00294.2025"
+  },
+  "nerve_fascicle": {
+    "ru": "Пучок периферического нерва",
+    "la": "Fasciculus nervi",
+    "note": "Группа многих аксонов со шванновскими клетками внутри собственного периневрального футляра. В одном нерве число, форма и размер пучков меняются по длине.",
+    "ref": "Т. 4 · с. 94–95 · https://vanat.ahc.umn.edu/neurHistAtls/cataPages/cataPNS.html · https://pmc.ncbi.nlm.nih.gov/articles/PMC5712902/"
+  },
+  "epineurium": {
+    "ru": "Эпиневрий",
+    "la": "Epineurium",
+    "note": "Плотная соединительная ткань вокруг всего ствола и между его пучками. В межпучковой ткани могут лежать мелкие сосуды и жировые клетки.",
+    "ref": "Т. 4 · с. 94–95 · https://histology.oit.duke.edu/DPT/BasicTissues2/BasicTissues2.html · https://vanat.ahc.umn.edu/neurHistAtls/cataPages/cataPNS.html"
+  },
+  "perineurium": {
+    "ru": "Периневрий",
+    "la": "Perineurium",
+    "note": "Несколько слоёв уплощённых клеток и соединительной ткани окружают каждый пучок. Плотные межклеточные контакты участвуют в барьере, который поддерживает среду внутри пучка.",
+    "ref": "Т. 4 · с. 94–95 · https://histology.oit.duke.edu/DPT/BasicTissues2/BasicTissues2.html · https://vanat.ahc.umn.edu/neurHistAtls/cataPages/cataPNS.html"
+  },
+  "endoneurium": {
+    "ru": "Эндоневрий",
+    "la": "Endoneurium",
+    "note": "Тонкая соединительная ткань внутри пучка окружает отдельные нервные волокна и заполняет пространство между ними. В ней проходят мелкие сосуды. Миелин каждого волокна лежит ближе к его аксону.",
+    "ref": "Т. 4 · с. 94–95 · https://histology.oit.duke.edu/DPT/BasicTissues2/BasicTissues2.html · https://vanat.ahc.umn.edu/neurHistAtls/cataPages/cataPNS.html"
+  },
+  "pns_myelin": {
+    "ru": "Периферическая миелиновая оболочка",
+    "la": "Vagina myelini peripherica",
+    "note": "Одна шванновская клетка многократно оборачивает мембрану вокруг одного отрезка одного аксона. Снаружи остаётся её тонкий слой цитоплазмы. Соседние клетки образуют последовательные межузлия.",
+    "ref": "Т. 4 · с. 94–95 · https://pmc.ncbi.nlm.nih.gov/articles/PMC11368196/ · https://openstax.org/books/anatomy-and-physiology-2e/pages/12-2-nervous-tissue"
+  },
+  "cns_myelin": {
+    "ru": "Центральная миелиновая оболочка",
+    "la": "Vagina myelini centralis",
+    "note": "В головном и спинном мозге миелин образуют олигодендроциты. Одна клетка может отдать несколько отростков к межузлиям разных аксонов. Пучки белого вещества устроены иначе, чем периферический нерв с соединительнотканными футлярами.",
+    "ref": "Т. 4 · с. 8–9, 94–95 · https://openstax.org/books/anatomy-and-physiology-2e/pages/12-2-nervous-tissue · https://pmc.ncbi.nlm.nih.gov/articles/PMC11368196/"
+  },
+  "ranvier_node": {
+    "ru": "Перехват Ранвье",
+    "la": "Nodus Ranvieri",
+    "note": "Короткий участок аксонной мембраны между соседними миелиновыми межузлиями. Здесь высокая плотность потенциалзависимых натриевых каналов. Сам аксон непрерывен.",
+    "ref": "Т. 4 · с. 94–95 · https://pmc.ncbi.nlm.nih.gov/articles/PMC4575975/ · https://www.ncbi.nlm.nih.gov/books/NBK10921/"
+  },
+  "saltatory_conduction": {
+    "ru": "Скачкообразное проведение",
+    "la": "Conductio saltatoria",
+    "note": "Ток вдоль аксона распространяет деполяризацию под миелином. Когда соседний перехват достигает порога, его натриевые каналы создают новый подъём потенциала. Фронт продвигается вдоль одного аксона.",
+    "ref": "https://www.ncbi.nlm.nih.gov/books/NBK10921/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC4575975/"
+  },
+  "action_potential_recovery": {
+    "ru": "Восстановление после импульса",
+    "la": "Repolarisatio et restitutio excitabilitatis",
+    "note": "После локального входа Na⁺ натриевые каналы инактивируются, и преобладает выходящий калиевый ток. Мембрана реполяризуется. Возбудимость восстанавливается по мере возвращения натриевых каналов в доступное состояние. Натрий-калиевый насос поддерживает концентрации ионов на более длительном масштабе.",
+    "ref": "https://openstax.org/books/anatomy-and-physiology-2e/pages/12-4-the-action-potential · https://physoc.onlinelibrary.wiley.com/doi/10.1113/JP281723"
+  },
+  "unmyelinated_c_fiber": {
+    "ru": "Медленное безмиелиновое C-волокно",
+    "la": "Fibra nervosa amyelinica generis C",
+    "note": "Небольшой аксон в периферическом нерве может лежать в углублении немиелинизирующей шванновской клетки вместе с другими раздельными аксонами. Потенциал действия возникает последовательно на соседних участках мембраны. Для многих чувствительных C-волокон скорость порядка 0,5–2 м/с.",
+    "ref": "Т. 4 · с. 94–95 · https://onlinelibrary.wiley.com/doi/10.1002/glia.20778 · https://www.jci.org/articles/view/42843 · https://pmc.ncbi.nlm.nih.gov/articles/PMC11368196/"
+  }
+}

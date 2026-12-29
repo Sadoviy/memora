@@ -657,7 +657,31 @@ function applyTheme(s){const c=settings(s);const r=document.documentElement.styl
 function header(){ document.body.dataset.page=page; const notesNav=$('[data-nav="notes"]');notesNav.hidden=account?.role!=='teacher';if(page==='notes'&&notesNav.hidden)page='tutors';tutorReminder(); $$('[data-nav]').forEach(n=>{n.classList.toggle('active',n.dataset.nav===page);if(n.dataset.nav===page)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')});$('#crumb').textContent={home:'Главная',pet:'Питомец',library:'Мои наборы',homework:'Домашние задания',tutors:'Репетиторы',notes:'Автопометки',builder:'Конструктор',study:current()?.title,workshop:'Мастерская учеников','teacher-workshop':'Мастерская преподавателей'}[page];$('#setCount').textContent=state.sets.length;let publish=$('#publishHome');if(account?.role==='teacher'&&page==='home'){if(!publish){publish=document.createElement('button');publish.type='button';publish.id='publishHome';publish.innerHTML=MemoraStudio.icon('open')+'Опубликовать набор';publish.onclick=()=>{setMobileNav(false);openPublishDialog()};$('#exportAll').before(publish);}}else publish?.remove(); }
 function navigate(next){if(page==='builder'&&draft){confirmAction('Выйти из конструктора?','Несохранённые изменения будут потеряны.',()=>{draft=null;go(next);});return;}go(next);}
 function go(next){pendingLibraryDelete='';pendingLibraryDeleteAt=0;page=next;session=null;if(next==='builder'){openBuilder(activeId);return;}applyTheme();render();}
+if (location.hash==='#anatomy') page='anatomy';
+if (location.hash==='#animations') page='animations';
 let renderedPage;
+function renderAnatomy() {
+  const directory=page==='animations',tag='memora-'+page;
+  const title=directory?'Анимации анатомии':'Анатомический атлас';
+  $('#crumb').textContent=title;
+  if(location.hash!=='#'+page)history.replaceState(history.state,'','#'+page);
+  if(main.querySelector(tag))return;
+  const atlas=document.createElement(tag);
+  atlas.setAttribute('aria-label',title);
+  atlas.setAttribute('role','region');
+  atlas.textContent=directory?'Открываем каталог анимаций…':'Открываем атлас…';
+  atlas.addEventListener('animation-menu',()=>navigate('animations'));
+  main.replaceChildren(atlas);
+  const loading=directory?import('./assets/anatomy/gallery.mjs'):import('./assets/anatomy/atlas.mjs');
+  loading.catch(error=>{
+    console.error('Атлас',error);
+    const retry=document.createElement('button');
+    retry.className='button';
+    retry.textContent='Обновить страницу';
+    retry.onclick=()=>location.reload();
+    atlas.replaceChildren('Не удалось открыть атлас. ',retry);
+  });
+}
 const tabMotion = new WeakMap();
 function slidePanel(panel,direction) {
   tabMotion.get(panel)?.stop();
@@ -692,8 +716,15 @@ function render() {
   renderedPage = page;
   document.documentElement.classList.toggle('homework-view',page === 'homework');
   header();
-  if (page!=='pet' && location.hash==='#pet')history.replaceState(null,'',location.pathname+location.search);
+  if ((page!=='pet' && location.hash==='#pet') || (page!=='anatomy' && location.hash==='#anatomy') || (page!=='animations' && location.hash==='#animations')){
+    const url=new URL(location.href);
+    if(url.hash==='#anatomy'&&url.searchParams.has('view')){
+      for(const field of ['view','part','compare'])url.searchParams.delete(field);
+    }
+    history.replaceState(history.state,'',url.pathname+url.search);
+  }
   if (page === 'home') renderHome();
+  else if (page === 'anatomy' || page === 'animations') renderAnatomy();
   else if (page === 'pet') MemoPet.show(main,account?.username);
   else if (page === 'library') renderLibrary();
   else if (page === 'tutors' || page === 'homework' || page === 'notes') renderTutors();

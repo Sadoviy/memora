@@ -1,0 +1,137 @@
+﻿Memora • Источники и условия использования 3D-модели
+Проект создан для изучения анатомии. Данные разных людей и разных методов построения моделей разделены по препаратам. Оригинальные сканы книг в этом файле отсутствуют.
+
+Исходная геометрия тела
+Z-Anatomy — The libre 3D atlas of anatomy. Gauthier Kervyn, Marcin Zielinski и другие участники проекта. Сборка Lluís Vinent Juanico.
+https://github.com/Z-Anatomy/Models-of-human-anatomy
+https://github.com/LluisV/Z-Anatomy/tree/PC-Version/Resources/Models/FBX
+CC BY-SA 4.0 • https://creativecommons.org/licenses/by-sa/4.0/
+BodyParts3D 4.3 © The Database Center for Life Science. Образцы FJ1385M, FJ1387M, FJ1389M и FJ1511M для реконструкции мышц кисти и стопы.
+https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc/meshes
+CC BY-SA 2.1 Japan • https://creativecommons.org/licenses/by-sa/2.1/jp/
+
+Отдельные препараты
+HuBMAP Human Reference Atlas, CCF 3D Reference Object Library v1.2, 2022. K. Browne, H. Schlehlein, B. W. Herr II, E. Quardokus, A. Bueckle и K. Börner. Visible Human Male, U.S. National Library of Medicine. Почки, лёгкие, глаза, поджелудочная железа, спинной мозг.
+https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html
+3D Reference Organ for Brain, Male, v1.3, 2023. Kristen Browne, Heidi Schlehlein. HuBMAP Human Reference Atlas, Allen Institute, Ding et al. (2016).
+https://doi.org/10.48539/HBM929.XKCL.339
+Пространственная проверка названий. Allen Human Reference Atlas – 3D, 2020, RRID:SCR_017764, version 1.0.0, Song-Lin Ding, Allen Institute. Восемь пар меток исправлены при сверке. Воксели первичного атласа не включены.
+https://download.alleninstitute.org/informatics-archive/allen_human_reference_atlas_3d_2020/version_1/
+BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
+Версия 4.0, сегменты печени и ветви сосудов и протоков.
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+OpenEar, Delta. Daniel Manuel Sieber, Steven Arild Wuyts Andersen, Mads Sølvsten Sørensen, Peter Trier Mikkelsen (2021). Детали правого уха.
+https://zenodo.org/records/4362584
+Эти дополнительные исходные модели доступны по CC BY 4.0 • https://creativecommons.org/licenses/by/4.0/
+
+В Memora изменены выбор и группировка сеток, ориентация, материалы и детализация. Разделены части органов, исправлены некоторые подписи и поверхности. Добавлены реконструкции, метки, учебные маршруты и движения. Условия для производной геометрии и её изображений — CC BY-SA 4.0 • https://creativecommons.org/licenses/by-sa/4.0/
+Авторы источников не участвовали в проверке производной модели.
+
+Литература и терминология
+Р. Д. Синельников и соавторы. Атлас анатомии человека, тома 1–4. Номера относятся к печатным страницам предоставленных изданий.
+FIPAT. Terminologia Anatomica, 2nd edition. https://fipat.library.dal.ca/ta2/
+OpenStax. Anatomy and Physiology 2e, главы 10, 14, 19, 20. https://openstax.org/details/books/anatomy-and-physiology-2e
+Дополнительные ссылки на анатомию и физиологию указаны в данных объектов, этапах и справке Memora.
+
+Сердце и движение крови
+Анатомия камер и клапанов. University of Minnesota, Visible Heart Laboratories. https://www.vhlab.umn.edu/atlas/
+Фазы, возбуждение миокарда и механоэлектрическое сопряжение. https://www.ncbi.nlm.nih.gov/books/NBK459327/
+Потоки в желудочках и исследования методом 4D flow MRI. https://pmc.ncbi.nlm.nih.gov/articles/PMC9355735/ и https://pmc.ncbi.nlm.nih.gov/articles/PMC8290199/
+Ориентиры для движений диафрагмы. https://pmc.ncbi.nlm.nih.gov/articles/PMC7322428/
+Сетки сердца, сокращение, волна возбуждения и движение крови переработаны в Memora. В файле сохранены расчётные траектории для обучения.
+
+Нервы и микроциркуляция
+Периферический нерв и его оболочки. University of Minnesota. https://vanat.ahc.umn.edu/neurHistAtls/cataPages/cataPNS.html
+Модель миелинового волокна McIntyre, Richardson и Grill (2002). https://doi.org/10.1152/jn.00353.2001
+Модель безмиелинового волокна Sundt, Gamper и Jaffe (2015). https://doi.org/10.1152/jn.00226.2015
+Микрососуды скелетной мышцы. https://www.ncbi.nlm.nih.gov/books/NBK57140/
+Питание мышц при нагрузке. https://pmc.ncbi.nlm.nih.gov/articles/PMC4888529/
+Размеры капилляров человека. https://pubmed.ncbi.nlm.nih.gov/3350624/
+Связи между капиллярами. https://doi.org/10.1152/japplphysiol.00961.2004
+Движение эритроцитов в микрососудах. https://doi.org/10.1146/annurev-fluid-010816-060302
+
+Мышцы и движения
+В предоставленных томах Синельникова для этого раздела использованы, в частности, том I, с. 188–321, том II, рис. 450, 457, 481–482, 578–582, 668–669, том IV, рис. 1120–1122.
+Обзор механики мышечного сокращения. https://pmc.ncbi.nlm.nih.gov/articles/PMC5793755/
+Нервно-мышечное соединение. https://www.ncbi.nlm.nih.gov/sites/books/NBK470413/
+Сосочковые мышцы правого желудочка. https://www.vhlab.umn.edu/atlas/right-ventricle/papillary-muscles/index.shtml
+Ресничная мышца. https://www.ncbi.nlm.nih.gov/books/NBK482132/
+Ресничный поясок хрусталика. https://pubmed.ncbi.nlm.nih.gov/26490669/
+МРТ аккомодации. https://pmc.ncbi.nlm.nih.gov/articles/PMC5846530/
+Измерения укорочения пучков передней большеберцовой мышцы человека при изометрическом усилии. https://doi.org/10.1152/jappl.1998.85.4.1230
+UAMS, верхняя конечность. https://medicine.uams.edu/neuroscience/education/medical-school-courses/human-structure-module/anatomy-tables/muscle-tables/muscles-of-the-upper-limb/
+UAMS, нижняя конечность. https://medicine.uams.edu/neuroscience/education/medical-school-courses/human-structure-module/anatomy-tables/muscle-tables/muscles-of-the-lower-limb/
+OpenStax, голова, шея и спина. https://openstax.org/books/anatomy-and-physiology-2e/pages/11-3-axial-muscles-of-the-head-neck-and-back
+OpenStax, грудь и живот. https://openstax.org/books/anatomy-and-physiology-2e/pages/11-4-axial-muscles-of-the-abdominal-wall-and-thorax
+UAMS, кисть. https://medicine.uams.edu/neuroscience/education/medical-school-courses/human-structure-module/anatomy-tables/muscle-tables/muscles-of-the-upper-limb/
+Texas Tech, голень и стопа. https://anatomy.ttuhscep.edu/musculoskeletal_system/leg_ans.html
+Обзор вариантов собственных мышц стопы. https://pmc.ncbi.nlm.nih.gov/articles/PMC11313258/
+De Troyer и соавт., межрёберные мышцы. https://doi.org/10.1152/physrev.00007.2004
+De Troyer и Boriek, механика дыхательных мышц. https://www.fmed.uba.ar/sites/default/files/2020-05/detroyer2011.pdf
+Vilensky и соавт., задние зубчатые. https://pubmed.ncbi.nlm.nih.gov/11424195/
+AAO, таблица направлений и осей. https://eyewiki.aao.org/Extraocular_Muscles
+OpenStax, мимические мышцы. https://openstax.org/books/anatomy-and-physiology-2e/pages/11-3-axial-muscles-of-the-head-neck-and-back
+ЭМГ двух головок крыловидной мышцы у человека. https://pubmed.ncbi.nlm.nih.gov/11422675/
+Микро-КТ нёбно-глоточной мышцы и её связей. https://pubmed.ncbi.nlm.nih.gov/34432689/
+Анатомия мышц гортани. https://www.ncbi.nlm.nih.gov/books/NBK545265/
+Анатомия гортани и шейной трахеи. https://www.binasss.sa.cr/bibliotecas/bhm/nov22/61.pdf
+Мышцы носа. https://www.ncbi.nlm.nih.gov/books/NBK532870/
+Обзор анатомии тазового дна. https://www.ncbi.nlm.nih.gov/books/NBK482200/
+Первичная сверка мест прикрепления частей мышцы, поднимающей задний проход. https://pmc.ncbi.nlm.nih.gov/articles/PMC1415268/
+Систематизация расположения пучков. https://www.elsevier.com/resources/anatomy/muscular-system/muscles-of-thorax/levatores-longi-costarum/19408
+
+Строение сосудов и проведение импульса
+Строение и функция сосудов. https://openstax.org/books/anatomy-and-physiology-2e/pages/20-1-structure-and-function-of-blood-vessels
+Цикл открытия и закрытия венозного клапана. https://pubmed.ncbi.nlm.nih.gov/14603200/
+Кровь в микроциркуляторном русле. https://www.annualreviews.org/content/journals/10.1146/annurev-fluid-010816-060302
+Альвеолярный барьер. https://pmc.ncbi.nlm.nih.gov/articles/PMC7366783/
+Клетки альвеол. https://www.ncbi.nlm.nih.gov/books/NBK557542/
+Миелин и проведение сигнала. https://www.ncbi.nlm.nih.gov/sites/books/NBK10921/
+Сенсорные пути. https://www.ncbi.nlm.nih.gov/books/NBK507888/
+Передача сигнала в синапсе. https://www.ncbi.nlm.nih.gov/books/NBK11125/
+
+Three.js
+The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+meshoptimizer
+MIT License
+
+Copyright (c) 2016-2026 Arseny Kapoulkine
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

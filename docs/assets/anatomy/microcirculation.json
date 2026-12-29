@@ -1,0 +1,110 @@
+{
+  "microvascular_bed": {
+    "ru": "Микроциркуляторное русло",
+    "la": "Vasa microcirculationis",
+    "note": "Артериолы подводят кровь к сети мелких сосудов. В капиллярах идёт обмен с тканями, а посткапиллярные венулы собирают кровь из сети.",
+    "ref": "Т. 3 · с. 9–12 · https://openstax.org/books/anatomy-and-physiology-2e/pages/20-1-structure-and-function-of-blood-vessels · https://doi.org/10.1146/annurev-fluid-010816-060302"
+  },
+  "arteriole": {
+    "ru": "Артериола",
+    "la": "Arteriola",
+    "note": "Мелкая артериальная ветвь с гладкими мышцами. Изменение её просвета регулирует поступление крови в капиллярную сеть.",
+    "ref": "Т. 3 · с. 10–12 · https://openstax.org/books/anatomy-and-physiology-2e/pages/20-1-structure-and-function-of-blood-vessels · https://openstax.org/books/anatomy-and-physiology-2e/pages/20-2-blood-flow-blood-pressure-and-resistance"
+  },
+  "systemic_capillary": {
+    "ru": "Системный капилляр",
+    "la": "Vas capillare circulationis systemicae",
+    "note": "Его стенка состоит из эндотелия и базальной мембраны. Через неё обмениваются газы и растворённые вещества, а устройство стенки и просвета зависит от ткани.",
+    "ref": "Т. 3 · с. 10–12 · https://openstax.org/books/anatomy-and-physiology-2e/pages/20-1-structure-and-function-of-blood-vessels · https://doi.org/10.1146/annurev-fluid-010816-060302"
+  },
+  "postcapillary_venule": {
+    "ru": "Посткапиллярная венула",
+    "la": "Venula postcapillaris",
+    "note": "Принимает кровь из капилляров и направляет её в более крупные венулы. Через её стенку могут проходить отдельные лейкоциты.",
+    "ref": "Т. 3 · с. 10–12 · https://openstax.org/books/anatomy-and-physiology-2e/pages/20-1-structure-and-function-of-blood-vessels"
+  },
+  "erythrocyte": {
+    "ru": "Эритроцит (дискоцит)",
+    "la": "Erythrocytus",
+    "note": "Зрелый эритроцит в свободном состоянии обычно выглядит как двояковогнутый диск диаметром около 8 мкм. Его гемоглобин обратимо связывает кислород.",
+    "ref": "Т. 3 · с. 10–12 · https://doi.org/10.1002/ajh.25345 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-5-transport-of-gases"
+  },
+  "capillary_lumen": {
+    "ru": "Просвет капилляра",
+    "la": "Lumen vasis capillaris",
+    "note": "В узких капиллярах просвет сопоставим с диаметром свободного эритроцита или меньше него. Клетки могут двигаться по одной, деформируясь и сохраняя вокруг себя тонкий слой плазмы.",
+    "ref": "Т. 3 · с. 10–11 · https://doi.org/10.1146/annurev-fluid-010816-060302 · https://doi.org/10.1002/ajh.25345"
+  },
+  "erythrocyte_deformation": {
+    "ru": "Деформация эритроцита",
+    "la": "Deformatio erythrocyti",
+    "note": "При прохождении узкого просвета клетка обратимо меняет форму. В зависимости от скорости, размера канала и положения клетки возможны симметричный профиль и асимметричная форма.",
+    "ref": "Т. 3 · с. 10–11 · https://pmc.ncbi.nlm.nih.gov/articles/PMC8758421/ · https://pmc.ncbi.nlm.nih.gov/articles/PMC6626834/"
+  },
+  "capillary_blood_velocity": {
+    "ru": "Скорость крови в капиллярной сети",
+    "la": "Velocitas sanguinis in vasis capillaribus",
+    "note": "Общая площадь поперечного сечения параллельных обменных сосудов велика, поэтому средняя скорость крови в сети мала. Скорость отдельного эритроцита зависит от сосудистой ветви и состояния ткани.",
+    "ref": "Т. 3 · с. 9–12 · https://openstax.org/books/anatomy-and-physiology-2e/pages/20-2-blood-flow-blood-pressure-and-resistance · https://doi.org/10.1186/s13054-016-1485-0 · https://pmc.ncbi.nlm.nih.gov/articles/PMC12312764/"
+  },
+  "alveolar_capillary": {
+    "ru": "Капилляр альвеолярной перегородки",
+    "la": "Vas capillare septi interalveolaris",
+    "note": "Входит в густую сеть между соседними альвеолами. Из лёгочной артериолы к нему поступает кровь с меньшим содержанием кислорода, оттекает она в лёгочные венулы.",
+    "ref": "Т. 2 · с. 145–146 · Т. 3 · с. 9–12, 41–46 · https://pmc.ncbi.nlm.nih.gov/articles/PMC5026132/ · https://doi.org/10.1152/ajplung.00025.2024 · https://publications.ersnet.org/content/erj/44/4/1023"
+  },
+  "pulmonary_microvascular_bed": {
+    "ru": "Лёгочная капиллярная сеть",
+    "la": "Rete capillare pulmonis",
+    "note": "Альвеолярные капилляры ветвятся и соединяются в перегородках. Отдельная клетка проходит по одному из возможных путей через несколько звеньев сети.",
+    "ref": "Т. 2 · с. 145–146 · Т. 3 · с. 41–46 · https://doi.org/10.1152/ajplung.00025.2024 · https://pmc.ncbi.nlm.nih.gov/articles/PMC5026132/"
+  },
+  "air_blood_barrier": {
+    "ru": "Аэрогематический барьер",
+    "la": "Membrana alveolocapillaris",
+    "note": "На тонких участках включает альвеолярный эпителий, сближенные или общие базальные мембраны и капиллярный эндотелий. Каждый газ диффундирует по своему градиенту парциального давления.",
+    "ref": "Т. 2 · с. 145–146 · Т. 3 · с. 10–12 · https://pmc.ncbi.nlm.nih.gov/articles/PMC5026132/ · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-4-gas-exchange"
+  },
+  "pulmonary_gas_exchange": {
+    "ru": "Альвеолярный газообмен",
+    "la": "Commutatio gasorum alveolaris",
+    "note": "Кислород переходит из альвеолярного воздуха в кровь и связывается с гемоглобином. Углекислый газ поступает из крови в альвеолы и затем удаляется при выдохе.",
+    "ref": "Т. 2 · с. 145–146 · Т. 3 · с. 9–12, 41–46 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-4-gas-exchange · https://publications.ersnet.org/content/erj/44/4/1023"
+  },
+  "systemic_gas_exchange": {
+    "ru": "Тканевой газообмен",
+    "la": "Commutatio gasorum in textibus",
+    "note": "В системных капиллярах кислород высвобождается из гемоглобина, растворяется и диффундирует к тканям. Углекислый газ проходит из тканей в кровь.",
+    "ref": "Т. 3 · с. 9–12 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-4-gas-exchange · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-5-transport-of-gases"
+  },
+  "hemoglobin": {
+    "ru": "Гемоглобин",
+    "la": "Haemoglobinum",
+    "note": "Большая часть кислорода в крови связана с гемоглобином эритроцитов. Степень насыщения растёт при переходе через лёгочные капилляры и падает при отдаче кислорода тканям.",
+    "ref": "Т. 3 · с. 9–12 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-4-gas-exchange · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-5-transport-of-gases"
+  },
+  "bicarbonate_transport": {
+    "ru": "Перенос CO₂ в виде гидрокарбоната",
+    "la": "Transportus dioxydi carbonis ut hydrogencarbonas",
+    "note": "Большая часть CO₂ доставляется от тканей в виде гидрокарбоната. В лёгких часть гидрокарбоната вновь превращается в CO₂, который диффундирует из крови в альвеолы.",
+    "ref": "Т. 2 · с. 145–146 · Т. 3 · с. 9–12 · https://openstax.org/books/anatomy-and-physiology-2e/pages/22-5-transport-of-gases · https://publications.ersnet.org/content/erj/44/4/1023"
+  },
+  "pneumocyte_one": {
+    "ru": "Альвеолоцит I типа",
+    "la": "Pneumocytus typi I",
+    "note": "Эти плоские клетки покрывают большую часть внутренней поверхности альвеолы. Тонкая цитоплазма, базальные пластинки и эндотелий капилляра образуют короткий путь диффузии газов.",
+    "ref": "Т. 2 · с. 145–146 · https://histology.leeds.ac.uk/home/respiratory/alveoli/ · https://www.ncbi.nlm.nih.gov/books/NBK557542/"
+  },
+  "pneumocyte_two": {
+    "ru": "Альвеолоцит II типа",
+    "la": "Pneumocytus typi II",
+    "note": "Эти более объёмные клетки выделяют сурфактант, который уменьшает поверхностное натяжение на границе воздуха и жидкости. Они также участвуют в восстановлении эпителия альвеол.",
+    "ref": "Т. 2 · с. 145–146 · https://www.ncbi.nlm.nih.gov/books/NBK557542/ · https://histology.leeds.ac.uk/home/respiratory/alveoli/"
+  },
+  "pulmonary_transit_time": {
+    "ru": "Время прохождения лёгочной капиллярной сети",
+    "la": "Tempus transitus per rete capillare pulmonis",
+    "note": "Для взрослого в покое часто используют оценку около 0,75 с. При нормальной оксигенации на уровне моря давление кислорода в крови приближается к альвеолярному примерно за 0,25 с.",
+    "ref": "Т. 2 · с. 145–146 · Т. 3 · с. 9–12, 41–46 · https://www.ncbi.nlm.nih.gov/books/NBK493219/ · https://publications.ersnet.org/content/erj/45/1/227"
+  }
+}
