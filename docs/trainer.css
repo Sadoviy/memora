@@ -344,3 +344,70 @@ details p{padding-bottom:18px}
 #articles figcaption{font-size:13px;font-weight:650;color:var(--subtle);margin-top:5px}
 @media(min-width:881px) and (max-height:850px){.flip{min-height:clamp(290px,40vh,365px)}.title{margin-block:14px}}
 @media(max-width:640px){.faceBody img{height:clamp(100px,calc(100dvh - 680px),172px)}.flip{min-height:clamp(245px,calc(100dvh - 560px),320px)}}
+
+/* Interactive Blender atlas */
+.see3d{border-color:var(--edge);color:var(--text);background:var(--soft);font-size:14px;min-height:38px;gap:6px;padding:7px 12px}
+.face:has(.see3d) .area{padding-right:205px}
+.modelGallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:12px}
+.modelGallery button{display:grid;grid-template-columns:1fr auto;text-align:left;background:var(--inset);padding:14px}
+.modelGallery img{grid-column:1/-1;width:100%;height:145px;object-fit:contain}
+.modelGallery svg{color:var(--action)}
+.modelDialog{padding:22px}
+.modelLayout{display:grid;grid-template-columns:minmax(0,1fr) min(29%,280px);gap:20px;align-items:start}
+.modelStage{position:relative;height:min(60dvh,630px);border:1px solid var(--line);border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 10%,var(--surface)),var(--surface))}
+.modelStage canvas,.modelPoster{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain;touch-action:none;cursor:grab}
+.modelStage canvas:active{cursor:grabbing}
+.modelStage canvas:focus-visible{outline-offset:-4px;border-radius:20px}
+.modelLoading{position:absolute;left:5%;right:5%;bottom:16px;background:var(--inset);text-align:center;border-radius:12px;padding:8px;font-size:14px}
+.modelTools{position:absolute;bottom:10px;right:10px;display:flex;gap:4px;padding:3px;border-radius:14px;background:var(--surface)}
+.modelTools button{width:39px;padding:0;min-height:39px;font-size:22px}
+.modelTools svg{width:18px}
+.modelPlayback{padding-top:12px}
+.modelPlayback .modelTime{border:none;accent-color:var(--accent);padding:0;min-height:38px}
+.modelPlay{min-width:120px}
+.phase{font-size:14px;margin-top:8px;line-height:1.45}
+.modelAside{display:flex;flex-direction:column;gap:10px;font-size:14px}
+.modelAside .bare{align-self:start;padding:4px;min-height:34px;color:var(--action)}
+.modelAside small{color:var(--subtle)}
+.modelParts{display:grid;gap:4px;max-height:42dvh;overflow-y:auto;scrollbar-width:thin;padding:3px}
+.modelParts button{justify-content:flex-start;background:var(--surface);text-align:left;padding:9px 12px;font-size:14px;min-height:40px;line-height:1.32}
+.modelParts button[aria-pressed=true],.modelPan[aria-pressed=true]{color:var(--action);background:var(--soft);border-color:var(--edge)}
+@container(max-width:550px){
+ .extras .see3d{padding:4px 7px;gap:3px;min-height:34px;font-size:12px}
+ .see3d svg{width:15px}
+ .extras:has(.see3d) b{display:none}
+ .face:has(.see3d) .area{padding-right:102px}
+}
+@media(max-width:760px){
+ .modelDialog{padding:14px}
+ .modelDialog .modalHead{margin-bottom:12px}
+ .modelDialog .modalHead h2{font-size:19px}
+ .modelLayout{grid-template-columns:minmax(0,1fr);gap:10px}
+ .modelGallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .modelGallery button{padding:9px;font-size:12px;line-height:1.35}
+ .modelGallery img{height:110px}
+ .modelGallery svg{width:15px}
+ .modelStage{height:clamp(240px,44dvh,420px)}
+ .modelTools{bottom:4px;right:4px}
+ .modelParts{display:flex;overflow:auto;max-height:none;gap:5px}
+ .modelParts button{flex:none;white-space:nowrap;font-size:13px}
+ .modelAside{gap:6px}
+ .modelAside p,.phase{font-size:13px}
+}
+@media(max-width:545px){
+ #actions .galleryButton{font-size:13px;gap:4px;padding:5px 7px}
+ #actions .galleryButton svg{display:none}
+}
+@media(max-width:405px){
+ #actions .galleryButton span{display:none}
+ #actions .galleryButton svg{display:block}
+ #actions .galleryButton{min-width:36px}
+}
+.modelOnly{background:var(--soft);border-color:var(--edge);color:var(--action);min-height:36px;font-size:13px}
+.modelOnly[aria-pressed=true]{color:white;background:var(--fill)}
+.modelAside:has(.modelOnly:not([hidden])) .modelParts{max-height:36dvh}
+@media(max-width:405px){
+ #actions .galleryButton span{display:inline;font-size:0}
+ #actions .galleryButton span:before{content:'3D';font-size:13px}
+ #actions .galleryButton svg{display:none}
+}

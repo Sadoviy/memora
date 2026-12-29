@@ -6,6 +6,7 @@ const files = [
   "index.html",
   "trainer.html",
   "trainer.js?v=1.5.40",
+  "trainer-model.mjs?v=1.5.40",
   "trainer.css?v=1.5.40",
   "trainers/biology.json?v=1.5.40",
   "trainers/myology.json?v=1.5.40",
@@ -142,6 +143,18 @@ self.addEventListener('fetch', event => {
       if (response.status===200 && !request.headers.has('range') && (!page || url.href===anatomy+'guide.html')){
         await cache.put(url.href,response.clone()).catch(()=>{})
       }
+      return response
+    }))
+    return
+  }
+  // Detailed models are kept for offline review after the first visit.
+  const trainerModel=url.href.startsWith(scope+'trainers/models/')&&/^[a-z]+\.bin\?v=1\.5\.40$/.test(url.href.slice((scope+'trainers/models/').length))
+  if(trainerModel||url.href===scope+'assets/anatomy/three.mjs'){
+    event.respondWith(caches.open(cacheName).then(async cache=>{
+      const hit=await cache.match(request)
+      if(hit)return hit
+      const response=await fetch(request)
+      if(response.ok&&!response.headers.get('content-type')?.includes('text/html'))await cache.put(request,response.clone()).catch(()=>{})
       return response
     }))
     return

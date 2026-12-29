@@ -79,6 +79,8 @@ const uid = () => 's'+Date.now().toString(36)+Math.random().toString(36).slice(2
 
 const $ = s=>shadow.querySelector(s)
 const icons={...{"cards":"M6 6h15v14H6zM3 16V3h14","flip":"M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5","exportAll":"M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5","newSet":"M12 4v16M4 12h16","builder":"M4 16 16 4q2-2 4 0t0 4L8 20l-5 1Zm10-9 4 4","home":"M3 10 12 3l9 7v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2Z","notes":"M5 3h14v18H5zM8 8h8M8 12h8M8 16h4","atlas":"M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14","homework":"M6 4h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm3 4h6m-7 6 3 3 5-6","anatomy":"M12 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-9 5 6 2h6l6-2M9 9l1 5-3 8m8-13-1 5 3 8m-7-8h4","moon":"M20 14A9 9 0 0 1 10 4a9 9 0 1 0 10 10Z","sun":"M12 7a5 5 0 1 0 .1 0M12 2v1m0 18v1M2 12h1m18 0h1M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1","open":"M5 19 19 5M6 5h13v13","check":"m4 12 5 5L20 6","trash":"M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5","up":"M6 15l6-6 6 6","down":"M6 9l6 6 6-6","right":"M4 12h16m-7-7 7 7-7 7","left":"M20 12H4m7-7-7 7 7 7","search":"M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2 6 5 5","close":"M6 6l12 12M6 18 18 6","eye":"M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0","settings":"M3 7h3m4 0h11M3 17h11m4 0h3M6 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m8 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0","tree":"M3 4h6v5H3zM14 15h7v5h-7zM14 4h7v5h-7zM6 9v8h8M9 6.5h5"},
+  pan:'M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4',
+  cube:'M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10',
   shuffle:'M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m6-6q1.5-3 4-3h2m-3-3 3 3-3 3',
   expand:'M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4',
   list:'M4 6h.1M4 12h.1M4 18h.1M9 6h12M9 12h12M9 18h12',
@@ -152,9 +154,59 @@ function confirmChange(title,description,ok,run){
  show(title,`<p>${esc(description)}</p><div class="row end">${btn('close','','Отмена')}${btn('confirm','',ok,'primary')}</div>`)
  $('[data-act=confirm]').onclick=()=>{modal.close();run()}
 }
+const models=original.models||{}
+const canExplore=Object.keys(models).length>0
+let viewing
+function stopModel(){
+ viewing?.abort()
+ viewing=null
+}
+config.signal.addEventListener('abort',stopModel,{once:true})
+modal.addEventListener('close',()=>{if(!modal.open)stopModel()})
+function gallery(){
+ stopModel()
+ show('3D-модели',`<div class="modelGallery">${Object.entries(models).map(([id,title])=>`<button data-act="model:${id}"><img alt="" loading="lazy" src="${esc(images[id])}"><span>${esc(title)}</span>${['mitosis','membrane'].includes(id)?icon('play'):''}</button>`).join('')}</div>`,'wide')
+}
+async function inspectModel(key){
+ if(!Object.hasOwn(models,key))return
+ stopModel()
+ viewing=new AbortController()
+ const {signal}=viewing
+ const animated=key==='mitosis'||key==='membrane'
+ show(models[key],`<div class="modelLayout">
+  <div class="modelLeft"><div class="modelStage">
+   <canvas tabindex="0" aria-label="Объёмная модель. Стрелки поворачивают, плюс и минус меняют масштаб."></canvas>
+   <img alt="${esc(models[key])}" class="modelPoster" src="${esc(images[key])}">
+   <span class="modelLoading" role="status">Загружаем модель…</span>
+   <div class="modelTools" hidden data-ready>
+    <button class="modelZoomOut" aria-label="Отдалить">−</button>
+    <button class="modelZoomIn" aria-label="Приблизить">+</button>
+    <button class="modelPan" title="Перемещать вместо вращения" aria-label="Перемещать" aria-pressed="false">${icon('pan')}</button>
+    <button class="modelHome" title="Исходный вид" aria-label="Исходный вид">${icon('reset')}</button>
+   </div>
+  </div>
+  ${animated?`<div class="modelPlayback" hidden data-ready><div class="row"><button class="modelPlay primary">Запустить</button><input class="modelTime" type="range" min="0" max="1000" value="0" aria-label="Ход анимации"></div><p class="phase"></p></div>`:''}
+  </div>
+  <div class="modelAside"><button data-act="gallery" class="bare">${icon('left')}Все модели</button>
+   <p hidden data-ready>Вращай модель и выбери деталь на ней или в списке. Повторное нажатие вернёт общий вид.</p>
+   <button class="modelOnly" type="button" aria-pressed="false" hidden>Только деталь</button>
+   <div class="modelParts" aria-label="Детали модели"></div>
+   <small>Учебная модель. Масштаб деталей условный.${key==='membrane'?' Движущиеся частицы видны сквозь мембрану.':''}</small>
+  </div>
+ </div>`,'wide modelDialog')
+ try{
+  const {viewModel}=await import('./trainer-model.mjs?v=1.5.40')
+  if(!signal.aborted)await viewModel(modal,key,signal)
+ }catch(error){
+  if(signal.aborted)return
+  console.warn('3D',error)
+  $('.modelLoading').textContent='3D недоступно. Проверь подключение и поддержку WebGL.'
+ }
+}
+
 function header(){
  $('#actions').innerHTML=draft?btn('cancel','close','Отмена','compact','aria-label="Отмена"')+btn('save','check','Сохранить','primary'):
-  btn('edit','builder','Конструктор','primary')
+  (canExplore?btn('gallery','cube','3D-модели','galleryButton','aria-label="3D-модели"'):'')+btn('edit','builder','Конструктор','primary')
  $('#modes').hidden=!!draft
  root.classList.toggle('editing',!!draft)
  if(!draft)config.closeEditor()
@@ -184,6 +236,7 @@ function sides(labels,n){
  return `<div class="segments sides" role="group" aria-label="Сторона карточки">${labels.map((v,i)=>`<button data-act="side:${i}" ${pressed(i===n)}><kbd>${i+1}</kbd>${esc(v||'Сторона '+(i+1))}</button>`).join('')}</div>`
 }
 function face(c,n,small=false,expanded=false){
+ const model=c.model||c.art
  const value=c.sides[n]||'Сторона '+(n+1),status=marks[c.id],img=!c.hideImage&&images[c.art||c.id]
  return `<div class="face ${img?'illustrated':''}">
    <button class="flip" data-act="flip" aria-label="${esc((small?draft:book).labels[n]+'. '+value+'. Показать следующую сторону')}">
@@ -193,7 +246,7 @@ function face(c,n,small=false,expanded=false){
     </span>
     <span class="hint">${icon('flip')}Следующая сторона ${small?'':'<kbd>Пробел</kbd>'}</span>
    </button>
-   ${!small&&!expanded?`<div class="extras row">${status?`<b class="${status}">${statusNames[status]}</b>`:''}${ib('expand','expand','Увеличить карточку','bare')}</div>`:''}
+   ${!small&&!expanded?`<div class="extras row">${models[model]?btn('model:'+model,'cube','3D','see3d','aria-label="Открыть 3D-модель"'):''}${status?`<b class="${status}">${statusNames[status]}</b>`:''}${ib('expand','expand','Увеличить карточку','bare')}</div>`:''}
   </div>`
 }
 function stats(){
@@ -507,6 +560,8 @@ shadow.addEventListener('click',e=>{
  const arr=draft?.[section],byKeyboard=!e.detail
  switch(action){
   case 'close':modal.close();break
+  case 'gallery':gallery();break
+  case 'model':inspectModel(v);break
   case 'about':about();break
   case 'library':library();break
   case 'pick':
