@@ -656,8 +656,8 @@ function cardGradient(s){
 function applyTheme(s){const c=settings(s);const r=document.documentElement.style;document.body.classList.toggle('effect-matte',uiPreferences.effect==='matte');document.body.classList.toggle('effect-neon',uiPreferences.effect!=='matte');const accent=validAccent(uiPreferences.accent)?uiPreferences.accent:c.accent;r.setProperty('--accent',accent);r.setProperty('--accent-soft',accent+'22');r.setProperty('--card-bg',c.cardBg);r.setProperty('--radius',c.radius+'px');r.setProperty('--card-font',c.fontSize+'px');r.setProperty('--face-font',c.font==='system'?'system-ui,sans-serif':c.font==='Georgia'?'Georgia,serif':'var(--heading)');r.setProperty('--font',fontChoices[uiPreferences.font]||fontChoices.manrope);document.body.classList.toggle('motion-off',!c.motion);}
 function header(){ document.body.dataset.page=page; const notesNav=$('[data-nav="notes"]');notesNav.hidden=account?.role!=='teacher';if(page==='notes'&&notesNav.hidden)page='tutors';tutorReminder(); $$('[data-nav]').forEach(n=>{const active=n.dataset.nav===(page==='trainer'||page==='trainers'?'library':page);n.classList.toggle('active',active);if(active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')});$('#crumb').textContent={home:'Главная',pet:'Питомец',library:'Мои наборы',trainer:'Тренажёр',trainers:'Тренажёры',homework:'Домашние задания',tutors:'Репетиторы',notes:'Автопометки',builder:'Конструктор',study:current()?.title,workshop:'Мастерская учеников','teacher-workshop':'Мастерская преподавателей'}[page];$('#setCount').textContent=state.sets.length;let publish=$('#publishHome');if(account?.role==='teacher'&&page==='home'){if(!publish){publish=document.createElement('button');publish.type='button';publish.id='publishHome';publish.innerHTML=MemoraStudio.icon('open')+'Опубликовать набор';publish.onclick=()=>{setMobileNav(false);openPublishDialog()};$('#exportAll').before(publish);}}else publish?.remove(); }
 const trainerCourses=[
- {id:'biology',title:'Медицинская биология и общая генетика',chapters:25,total:376},
- {id:'myology',title:'Миология и топография конечностей',chapters:4,total:55}
+ {id:'biology',title:'Медицинская биология и общая генетика',chapters:25,total:376,size:'12'},
+ {id:'myology',title:'Миология и топография конечностей',chapters:4,total:55,size:'2,1'}
 ];
 const trainerLink=location.hash.match(/^#trainer\/(biology|myology)(?:\/(edit|new))?$/);
 let trainerRoute={id:trainerLink?.[1],edit:trainerLink?.[2]},trainerController,trainerSession;
@@ -671,48 +671,121 @@ main.addEventListener('click',event=>{
  const tab=event.target.closest('[data-collection]');
  if(tab&&tab.dataset.collection!==page)navigate(tab.dataset.collection);
 });
-function openTrainer(id,edit,copy){
- trainerRoute={id,edit,copy,builder:page==='builder'};
+const trainerData=id=>`trainers/${id}.json?v=1.5.41`;
+const temporaryTrainers=new Map();
+// Installation state is the stored course itself, separate from the site's automatic cache.
+function trainerFiles(key,course){
+ return new Promise((resolve,reject)=>{
+  const db=indexedDB.open('memora-trainers:'+new URL('./',location.href).pathname,1);
+  db.onupgradeneeded=()=>db.result.createObjectStore('courses');
+  db.onerror=()=>reject(db.error);
+  db.onsuccess=()=>{
+   const connection=db.result;
+   try{
+    const tx=connection.transaction('courses',course?'readwrite':'readonly');
+    const files=tx.objectStore('courses');
+    const request=course?files.put(course,key):key?files.get(key):files.getAllKeys();
+    tx.oncomplete=()=>resolve(request.result);
+    tx.onabort=()=>reject(tx.error);
+   }catch(error){reject(error);}
+   finally{connection.close();}
+  };
+ });
+}
+function localTrainer(book){
+ return !book.models&&!book.cards.some(c=>c.art||/^m\d+$/.test(c.id));
+}
+function openTrainer(id,edit,copy,install=false){
+ trainerRoute={id,edit,copy,install,builder:page==='builder'};
  go('trainer');
 }
-function renderTrainers(){
+function courseCard(c,i){
+ return `<article class="trainer-course">
+  <img src="trainers/${c.id}.webp?v=1.5.40" alt="">
+  <span class="course-kind">${c.copy?'На этом устройстве':'Курс Memora'}</span>
+  <strong>${esc(c.title)}</strong><span>${c.chapters} ${c.chapters===1?'раздел':[2,3,4].includes(c.chapters)?'раздела':'разделов'} · ${c.total} карт.</span>
+  <button type="button" class="button small" data-course="${i}" disabled>Проверяем…</button></article>`;
+}
+function courseAction(button,c,installed){
+ button.disabled=false;
+ button.classList.toggle('primary',!installed);
+ button.innerHTML=installed?`Открыть ${MemoraStudio.icon('right')}`:`${MemoraStudio.icon('exportAll')} Установить · ${c.size} МБ`;
+ button.setAttribute('aria-label',(installed?'Открыть ':'Установить ')+c.title+(installed?'':', '+c.size+' МБ'));
+}
+async function renderTrainers(){
  const entries=trainerCourses.slice();
  for(const course of trainerCourses){
   try{
    const books=JSON.parse(localStorage.getItem(trainerKey(course.id)+'books')||'{}');
-   for(const b of Object.values(books))entries.push({id:course.id,copy:b.id,title:b.title,total:b.cards.length,chapters:new Set(b.cards.map(c=>c.group)).size});
+   for(const b of Object.values(books))entries.push({...course,copy:b.id,local:localTrainer(b),title:b.title,total:b.cards.length,chapters:new Set(b.cards.map(c=>c.group)).size});
   }catch{}
  }
- main.innerHTML=`<div class="page-top"><div><h1>Тренажёры</h1><p>Карточки, тесты, конспекты, топография и экзамен по одной теме.</p></div>
+ main.innerHTML=`<div class="page-top"><div><h1>Тренажёры</h1><p>Установи нужный курс на этом устройстве. 3D-модели загружаются при открытии.</p></div>
  <button type="button" class="button primary small" id="createTrainer">${MemoraStudio.icon('newSet')}Новый тренажёр</button></div>
- ${libraryTabs()}<div class="trainer-shelf">${entries.map((c,i)=>`<button type="button" class="trainer-course" data-course="${i}">
-  <img src="trainers/${c.id}.webp?v=1.5.40" alt="">
-  <span class="course-kind">${c.copy?'На этом устройстве':'Курс Memora'}</span>
-  <strong>${esc(c.title)}</strong><span>${c.chapters} ${c.chapters===1?'раздел':[2,3,4].includes(c.chapters)?'раздела':'разделов'} · ${c.total} карт.</span>
-  <b>Открыть ${MemoraStudio.icon('right')}</b></button>`).join('')}</div>`;
+ ${libraryTabs()}<div class="trainer-shelf">${entries.map(courseCard).join('')}</div>`;
  $('#createTrainer').onclick=()=>openTrainer('myology','new');
- $$('[data-course]',main).forEach(button=>button.onclick=()=>{
+ const buttons=$$('[data-course]',main);
+ const saved=await trainerFiles().catch(()=>[]);
+ for(const button of buttons){
   const item=entries[button.dataset.course];
-  openTrainer(item.id,null,item.copy);
- });
+  const installed=item.local||temporaryTrainers.has(item.id)||saved.includes(trainerData(item.id));
+  courseAction(button,item,installed);
+  button.onclick=()=>openTrainer(item.id,null,item.copy,!installed);
+ }
 }
 async function renderTrainer(){
  if($('#trainerHost')){trainerSession?.syncAppearance();return;}
- const {id,edit,copy,builder}=trainerRoute;
- const controller=trainerController=new AbortController();
- main.innerHTML='<div id="trainerHost"><p role="status">Открываем тренажёр…</p></div>';
+ const {id,edit,copy,builder,install}=trainerRoute;
+ const info=trainerCourses.find(c=>c.id===id);
+ const controller=trainerController=new AbortController(),{signal}=controller;
+ main.innerHTML='<div id="trainerHost"></div>';
  const host=$('#trainerHost');
  const back=()=>{if(builder&&draft){page='builder';applyTheme(draft);render();}else go('trainers');};
+ const url=trainerData(id);
  try{
-  const [course,css]=await Promise.all([`trainers/${id}.json?v=1.5.41`,'trainer.css?v=1.5.41'].map(async (url,i)=>{
-   const response=await fetch(url,{signal:controller.signal});
-   if(!response.ok)throw Error('HTTP '+response.status);
-   return i?response.text():response.json();
-  }));
-  if(controller.signal.aborted||!host.isConnected)return;
-  trainerSession=mountTrainer(host,course,{css,edit,copy,back,closeEditor(){if(trainerRoute.edit){trainerRoute.edit=null;updateTrainerRoute();}},baseKey:trainerKey(id),backTitle:builder?'К набору':'Тренажёры',remember:()=>privacy.saveProgress,signal:controller.signal});
+  let course=temporaryTrainers.get(id)||await trainerFiles(url).catch(()=>null);
+  if(signal.aborted||!host.isConnected)return;
+  if(!course&&!install){
+   if(edit==='new'||copy){
+    // A blank trainer and text-only copies need the editor, not a bundled course.
+    course={book:{id:'local',cards:[],checks:[]},images:{}};
+   }else{
+    host.innerHTML=`<div class="trainer-gate"><button type="button" class="button small" id="exitTrainer">${MemoraStudio.icon('left')} ${builder?'К набору':'Тренажёры'}</button>
+     ${courseCard(info,0)}<p class="muted">Курс сохранится на этом устройстве. 3D-модели загружаются при открытии.</p></div>`;
+    $('#exitTrainer').onclick=back;
+    const button=$('[data-course]',host);
+    courseAction(button,info,false);
+    button.onclick=()=>{trainerRoute.install=true;controller.abort();host.remove();renderTrainer();};
+    return;
+   }
+  }
+  host.innerHTML=`<div class="trainer-loading"><p role="status">${course?'Открываем тренажёр…':'Устанавливаем курс «'+esc(info.title)+'»…'}</p><button class="button small" id="exitTrainer">Отмена</button></div>`;
+  $('#exitTrainer').onclick=back;
+  const [{mountTrainer},style,data]=await Promise.all([
+   import('./trainer.js?v=1.5.42'),
+   fetch('trainer.css?v=1.5.42',{signal}),
+   course?null:fetch(url,{signal})
+  ]);
+  if(!style.ok||data&&!data.ok)throw Error('Файлы тренажёра недоступны');
+  const css=await style.text();
+  if(!css.includes('#trainerRoot'))throw Error('Не удалось загрузить оформление');
+  if(data){
+   course=await data.json();
+   if(course.book?.id!==id||!Array.isArray(course.book.cards)||!course.images)throw Error('Неверные данные тренажёра');
+   if(signal.aborted||!host.isConnected)return;
+   try{
+    await trainerFiles(url,course);
+   }catch{
+    temporaryTrainers.set(id,course);
+    if(!signal.aborted)toast('Не удалось сохранить курс на устройстве. Он доступен до закрытия страницы.');
+   }
+  }
+  if(signal.aborted||!host.isConnected)return;
+  host.replaceChildren();
+  trainerSession=mountTrainer(host,course,{css,edit,copy,back,localTrainer,closeEditor(){if(trainerRoute.edit){trainerRoute.edit=null;updateTrainerRoute();}},baseKey:trainerKey(id),backTitle:builder?'К набору':'Тренажёры',remember:()=>privacy.saveProgress,signal});
  }catch(error){
-  if(controller.signal.aborted||!host.isConnected)return;
+  if(signal.aborted||!host.isConnected)return;
+  controller.abort();
   console.error(error);
   main.innerHTML='<p role="alert">Тренажёр не загрузился. Проверь подключение к интернету.</p><button class="button" id="retryTrainer">Повторить</button> <button class="button" id="exitTrainer">Назад</button>';
   $('#retryTrainer').onclick=renderTrainer;$('#exitTrainer').onclick=back;

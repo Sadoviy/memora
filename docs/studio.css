@@ -1134,9 +1134,12 @@ html[data-design][data-look] #design-app:has(memora-animations[modal]){overflow:
 .trainer-course img{position:absolute;z-index:-1;right:-5%;width:46%;height:90%;top:5%;object-fit:contain;mask-image:linear-gradient(to right,transparent,#000 26%)}
 .trainer-course strong{display:block;max-width:69%;font-size:clamp(20px,2vw,29px);line-height:1.17;letter-spacing:-.04em;overflow-wrap:anywhere}
 .trainer-course span{color:var(--subtle);font-weight:620}
-.trainer-course b{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:16px}
-.trainer-course b svg{width:18px;height:18px}
-#design-app .trainer-course .course-kind,#design-app .trainer-course b{color:color-mix(in srgb,var(--accent) 46%,var(--text))}
+#design-app .trainer-course .button{margin-top:auto;min-height:44px;gap:8px;display:inline-flex;align-items:center}
+.trainer-course .button svg{width:18px;height:18px}
+#design-app .trainer-course .course-kind{color:color-mix(in srgb,var(--accent) 46%,var(--text))}
+.trainer-gate,.trainer-loading{display:grid;justify-items:start;gap:18px;margin:clamp(8px,6vh,64px) auto;max-width:620px}
+.trainer-gate .trainer-course{width:100%}
+.trainer-gate p,.trainer-loading p{margin:0;line-height:1.55}
 @media(max-width:600px){
  #design-app .library-tabs{width:100%;margin-bottom:14px}
  #design-app .library-tabs button{flex:1;padding-inline:6px}

@@ -4,17 +4,6 @@ const prefix = 'memora-shell-' + scope
 const cacheName = prefix + 'pulse-1.5.38'
 const files = [
   "index.html",
-  "trainer.html",
-  "trainer.js?v=1.5.41",
-  "trainer-model.mjs?v=1.5.41",
-  "trainer-shapes.mjs?v=1.5.41",
-  "trainer-muscle.mjs?v=1.5.41",
-  "trainers/diagrams.bin?v=1.5.41",
-  "trainer.css?v=1.5.41",
-  "trainers/biology.json?v=1.5.41",
-  "trainers/myology.json?v=1.5.41",
-  "trainers/biology.webp?v=1.5.40",
-  "trainers/myology.webp?v=1.5.40",
   "pdf.min.mjs?v=6.5.438",
   "pdf.worker.min.mjs?v=6.5.438",
   "ocr/worker.min.js",
@@ -24,7 +13,7 @@ const files = [
   "wasm/qcms_bg.wasm",
   "wasm/jbig2.wasm",
   "studio.js?v=memora-alpha-1.5.38",
-  "studio.css?v=memora-alpha-1.5.40",
+  "studio.css?v=memora-alpha-1.5.42",
   "scenes.js?v=memora-alpha-1.5.38",
   "assets/manrope-latin-wght-normal.woff2",
   "assets/manrope-cyrillic-wght-normal.woff2",
@@ -61,7 +50,7 @@ const files = [
   "security.js?v=memora-alpha-1.5.38",
   "tour-motion.js?v=memora-alpha-1.5.38",
   "daily.js?v=memora-alpha-1.5.38",
-  "app.js?v=memora-alpha-1.5.41",
+  "app.js?v=memora-alpha-1.5.42",
   "reading.js?v=memora-alpha-1.5.38",
   "site-tour.js?v=memora-alpha-1.5.38",
   "ios.js?v=memora-alpha-1.5.38",
@@ -150,9 +139,9 @@ self.addEventListener('fetch', event => {
     }))
     return
   }
-  // Detailed models are kept for offline review after the first visit.
-  const trainerModel=url.href.startsWith(scope+'trainers/models/')&&/^[a-z]+\.bin\?v=1\.5\.40$/.test(url.href.slice((scope+'trainers/models/').length))
-  if(trainerModel||url.href===scope+'assets/anatomy/three.mjs'){
+  // Keep the viewer and models only when requested. Course JSON is installed by the app.
+  const optional=url.href.slice(scope.length)
+  if(url.href.startsWith(scope)&&/^(?:trainer(?:-link)?\.js|trainer\.css|trainer-(?:model|shapes|muscle)\.mjs|trainers\/(?:models\/[a-z]+\.bin|diagrams\.bin|(?:biology|myology)\.webp))\?v=1\.5\.\d+$/.test(optional)){
     event.respondWith(caches.open(cacheName).then(async cache=>{
       const hit=await cache.match(request)
       if(hit)return hit
@@ -162,9 +151,8 @@ self.addEventListener('fetch', event => {
     }))
     return
   }
-  const trainer = request.mode === 'navigate' && url.origin+url.pathname === scope+'trainer.html'
-  if (!home && !trainer && !urls.has(url.href)) return
-  const key = home ? scope+'index.html' : trainer ? scope+'trainer.html' : request.url
+  if (!home && !urls.has(url.href)) return
+  const key = home ? scope+'index.html' : request.url
   if (home) {
     event.respondWith(fetch(request).catch(async () => (await caches.open(cacheName)).match(key)))
     return

@@ -1,10 +1,4 @@
-'use strict'
-// Old bookmarks enter the same application as the library.
-if (location.pathname.endsWith('/trainer.html')) {
- location.replace('./#trainer/myology'+(location.hash==='#edit'?'/edit':''))
-}
-
-function mountTrainer(container, {book:original,images}, config) {
+export function mountTrainer(container, {book:original,images}, config) {
  const shadow=container.attachShadow({mode:'open'})
  shadow.innerHTML=`<style>${config.css}</style><section id="trainerRoot">
   <header class="bar"><button type="button" class="bare" id="back"></button><div id="actions" class="row"></div></header>
@@ -166,12 +160,51 @@ modal.addEventListener('close',()=>{if(!modal.open)stopModel()})
 let galleryQuery='',galleryGroup='',galleryTop=0
 function gallery(){
  stopModel()
- const chapters=groups(original.cards)
+ const chapters=['',...groups(original.cards)]
  show('3D-модели',`<div class="modelFilter">
   <label class="search">${icon('search')}<input type="search" placeholder="Поиск по моделям" aria-label="Поиск по моделям" value="${esc(galleryQuery)}"></label>
-  <select aria-label="Раздел моделей"><option value="">Все разделы</option>${chapters.map(g=>`<option ${g===galleryGroup?'selected':''}>${esc(g)}</option>`).join('')}</select>
+  <div class="modelChapters">
+   <button type="button" class="chapterTrigger" aria-controls="chapterOptions" aria-haspopup="listbox" aria-expanded="false"><span></span><i aria-hidden="true"></i></button>
+   <div id="chapterOptions" role="listbox" aria-label="Раздел моделей" hidden>${chapters.map(g=>`<button type="button" role="option" tabindex="-1"><span>${esc(g||'Все разделы')}</span>${icon('check')}</button>`).join('')}</div>
+  </div>
   <small role="status"></small></div><div class="modelGallery"></div>`,'wide galleryDialog')
- const input=$('.modelFilter input'),select=$('.modelFilter select'),grid=$('.modelGallery')
+ const input=$('.modelFilter input'),grid=$('.modelGallery')
+ const picker=$('.modelChapters'),trigger=$('.chapterTrigger'),menu=$('#chapterOptions'),options=[...menu.children]
+ function syncChapter(){
+  const title=galleryGroup||'Все разделы'
+  trigger.firstChild.textContent=title
+  trigger.setAttribute('aria-label','Раздел моделей · '+title)
+  options.forEach((option,i)=>option.setAttribute('aria-selected',String(chapters[i]===galleryGroup)))
+ }
+ function outside(e){if(!picker.contains(e.target))toggle(false)}
+ function cancel(e){e.preventDefault();toggle(false);trigger.focus()}
+ function toggle(open,i=chapters.indexOf(galleryGroup)){
+  menu.hidden=!open
+  trigger.setAttribute('aria-expanded',String(open))
+  if(open){
+   modal.addEventListener('pointerdown',outside)
+   modal.addEventListener('cancel',cancel)
+   options[i].focus()
+  }else{
+   modal.removeEventListener('pointerdown',outside)
+   modal.removeEventListener('cancel',cancel)
+  }
+ }
+ trigger.onclick=()=>toggle(menu.hidden)
+ picker.addEventListener('focusout',e=>{if(e.relatedTarget&&!picker.contains(e.relatedTarget))toggle(false)})
+ picker.onkeydown=e=>{
+  const i=options.indexOf(e.target),n=options.length
+  if(e.key==='Escape'&&!menu.hidden){
+   e.stopPropagation();cancel(e)
+  }else if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){
+   e.preventDefault()
+   toggle(true,e.key==='Home'?0:e.key==='End'?n-1:i<0?chapters.indexOf(galleryGroup):(i+n+(e.key==='ArrowDown'?1:-1))%n)
+  }
+ }
+ options.forEach((option,i)=>option.onclick=()=>{
+  galleryGroup=chapters[i];syncChapter();toggle(false);filterGallery();trigger.focus()
+ })
+ syncChapter()
  const rows=Object.entries(models).map(([id,title])=>{
   const cards=original.cards.filter(c=>(c.art||c.id)===id)
   const search=norm([title,...cards.map(c=>c.sides[0])].join(' '))
@@ -182,7 +215,7 @@ function gallery(){
   return {id,cards,search,button}
  })
  function filterGallery(){
-  galleryQuery=input.value;galleryGroup=select.value
+  galleryQuery=input.value
   const q=norm(galleryQuery)
   let count=0
   for(const {id,cards,search,button} of rows){
@@ -194,7 +227,7 @@ function gallery(){
   $('.modelFilter small').textContent=count?num(count,'модель','модели','моделей'):'Ничего не найдено'
   grid.scrollTop=0
  }
- input.oninput=select.onchange=filterGallery
+ input.oninput=filterGallery
  filterGallery()
  grid.scrollTop=galleryTop
 }
@@ -253,8 +286,11 @@ function render(){
  main.innerHTML=`<div class="title"><h1>${esc(book.title)}</h1>${ib('library','down','Мои тренажёры','bare')}</div><div id="view"></div>`
  ;({cards:study,articles:reference,notes:notebook,test:exam,exam})[mode]()
 }
+function libraryBooks(){
+ return original.id==='local'?Object.values(books).filter(config.localTrainer):[original,...Object.values(books)]
+}
 function library(){
- const list=[original,...Object.values(books)]
+ const list=libraryBooks()
  show('Мои тренажёры',`<div class="items">${list.map((b,i)=>btn('pick:'+i,book.id===b.id?'check':'stack',b.title,'item',pressed(book.id===b.id))).join('')}</div>
   <div class="row end">${btn('create','newSet','Новый тренажёр','primary')}</div>`)
 }
@@ -608,7 +644,7 @@ shadow.addEventListener('click',e=>{
   case 'about':about();break
   case 'library':library();break
   case 'pick':
-   modal.close();loadBook([original,...Object.values(books)][i]);render();break
+   modal.close();loadBook(libraryBooks()[i]);render();break
   case 'mode':
    if(mode!==v){
     const change=()=>{mode=v;quiz=null;limit=10;if((v==='test'||v==='cards')&&region&&!book.cards.some(c=>c.group===region)){region='';resetCards()}render();window.scrollTo(0,0)}
@@ -618,7 +654,7 @@ shadow.addEventListener('click',e=>{
    break
   case 'edit':edit(v);break
   case 'create':modal.close();leave(()=>edit('cards',true));break
-  case 'cancel':leave(()=>{draft=null;dirty=false;render();window.scrollTo(0,0)});break
+  case 'cancel':leave(()=>{draft=null;dirty=false;if(book.id==='local')return config.back();render();window.scrollTo(0,0)});break
   case 'play':case 'save':saveBook();break
   case 'tab':section=v;changeItem(0);break
   case 'editNext':changeItem(idx+1);break

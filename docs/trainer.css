@@ -321,16 +321,34 @@ details p{padding-bottom:18px}
 .articleModel span{display:inline-flex;align-items:center;gap:6px;position:absolute;top:0;right:0;font-size:13px;font-weight:720;border:1px solid var(--edge);border-radius:11px;padding:7px 10px;background:var(--surface);color:var(--action)}
 .articleModel svg{width:16px;height:16px}
 .articleModel:hover span,.articleModel:focus-visible span{background:var(--soft)}
-.galleryDialog[open]{display:flex;flex-direction:column;overflow:hidden}
+.galleryDialog[open]{height:min(88dvh,860px);display:flex;flex-direction:column;overflow:hidden}
 .modelFilter{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.modelFilter select{flex:1;min-width:0;max-width:350px;color:inherit;background:var(--inset);padding:11px 9px;border:1px solid var(--line);border-radius:11px;font:inherit;font-size:14px;cursor:pointer}
+.modelChapters{position:relative;flex:1;min-width:0;max-width:360px}
+.chapterTrigger,#chapterOptions button{width:100%;justify-content:space-between;text-align:left;gap:12px;padding:10px 13px}
+.chapterTrigger{background:var(--surface);font-weight:620;min-height:45px}
+.chapterTrigger i{width:9px;height:9px;flex:none;border-right:1.8px solid var(--action);border-bottom:1.8px solid var(--action);transform:rotate(45deg) translateY(-2px);transition:transform .22s}
+.chapterTrigger[aria-expanded=true] i{transform:rotate(225deg) translate(-2px,-1px)}
+.modelChapters .chapterTrigger:is(:hover,[aria-expanded=true]){border-color:var(--edge);background:var(--soft)}
+#chapterOptions{position:absolute;z-index:2;inset:calc(100% + 7px) 0 auto;padding:5px;border:1px solid var(--edge);border-radius:13px;background:var(--surface);box-shadow:0 12px 30px #0005;overflow:auto;overscroll-behavior:contain;max-height:min(340px,calc(88dvh - 186px));scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+#chapterOptions button{font-size:13px;min-height:42px;border-radius:9px;background:transparent;border-color:transparent;font-weight:560}
+#chapterOptions button+button{margin-top:3px}
+#chapterOptions button:is(:hover,:focus-visible){background:var(--inset);border-color:var(--edge);outline-offset:-2px}
+#chapterOptions button[aria-selected=true]{font-weight:720;background:var(--soft);border-color:var(--edge)}
+#chapterOptions svg{width:17px;color:var(--action);stroke-width:2.2}
+#chapterOptions [aria-selected=false] svg{visibility:hidden}
+@media(max-width:640px){
+ .modelFilter{position:relative}
+ .modelChapters{position:static;max-width:none}
+ #chapterOptions{max-height:min(340px,max(80px,calc(88dvh - 260px)))}
+ .chapterTrigger{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.chapterTrigger i{transition:none}}
 .modelFilter small{color:var(--subtle);margin-left:auto;text-align:right}
 .galleryDialog .modelGallery{grid-auto-rows:max-content;align-content:start;overflow:auto;scrollbar-width:thin;padding:5px;overscroll-behavior:contain;grid-template-columns:repeat(auto-fill,minmax(min(204px,100%),1fr))}
 .galleryDialog .modelGallery button{min-width:0;align-content:start;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr) auto}
 @media(max-width:640px){
  .modelFilter{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:8px}
  .modelFilter .search{width:100%;grid-column:1/-1}
- .modelFilter select{width:100%;max-width:none}
  .galleryDialog .modelGallery{grid-template-columns:repeat(2,minmax(0,1fr))}
  .articleModel span{gap:4px;padding:5px 8px;font-size:12px}
  .articleModel span svg:first-child{display:none}
