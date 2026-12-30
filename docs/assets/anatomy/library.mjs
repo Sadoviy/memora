@@ -1,4 +1,5 @@
 import {boxView,home} from './stage.mjs'
+import {boneRegion} from './bone-parts.mjs'
 import {moreSets,plates} from './specimens.mjs'
 export const layers={
   bone:{ru:'Скелет',la:'Systema skeletale',sub:'Кости и зубы',tint:'#eddbb8',visible:['bone','cartilage']},
@@ -149,9 +150,10 @@ export function framePart(part,alone=false,spot=null){
   if(/lumbar|vertebra|Coccyx/.test(part.key)){az=145;el=28}
   if(spot)[az,el]=spot.view
   const target=boxView(part.box,az,el,alone?1.32:1.75)
-  if(spot?.site){
-    const span=Math.max(14,spot.span*3.3,Math.max(target.w,target.h)*.14)
-    if(span<Math.max(target.w,target.h)*.82){
+  if(spot?.site||spot?.region&&!spot.region.bilateral){
+    const size=Math.max(target.w,target.h)
+    const span=spot.site?Math.max(14,spot.span*3.3,size*.14):Math.max(35,spot.region.extent*5,size*.24)
+    if(span<size*.82){
       target.c=spot.at.slice()
       target.w=target.h=span
     }
@@ -202,6 +204,7 @@ export function makeCatalog(data) {
     for(const parent of keys.get(bone.name)){
       const flip=parent.id!==bone.id?-1:1
       const spot={...mark,id:'a'+i+(parent.side||''),pair,parent:parent.id,layer:'bone',group:parent.group,side:parent.side,
+        region:boneRegion(mark,flip),
         at:[mark.at[0]*flip,mark.at[1],mark.at[2]],view:[mark.view[0]*flip,mark.view[1]],landmark:true,
         search:norm([mark.ru,mark.la,parent.ru,parent.la,sideTitle(parent.side)].join(' '))}
       landmarks.push(spot)

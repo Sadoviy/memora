@@ -576,7 +576,7 @@ class AnatomyAtlas extends HTMLElement {
         const sites=this.sitesFor(item)
         const showSites=sites.length&&(this.studySites||!marks.length)
         if(sites.length&&marks.length){
-          head.innerHTML=`<div class="tabs study-tabs">${back}<button data-study="marks" aria-pressed="${!showSites}">Ориентиры</button><button data-study="sites" aria-pressed="${!!showSites}">Прикрепления</button></div>`
+          head.innerHTML=`<div class="tabs study-tabs">${back}<button data-study="marks" aria-pressed="${!showSites}">Части кости</button><button data-study="sites" aria-pressed="${!!showSites}">Прикрепления</button></div>`
         }
         bodyHtml+=this.row(item)
         if(showSites){
@@ -585,7 +585,7 @@ class AnatomyAtlas extends HTMLElement {
           if(marks.length)continue
         }
         const related=[item.parent,item.tendon,item.side&&this.counterpart(item)?.id].filter(Boolean).map(id=>this.data.lookup.get(id))
-        if(marks.length||related.length)bodyHtml+=`<div class="lineTitle">${marks.length?'Ориентиры на кости':'Связанные структуры'}</div>`
+        if(marks.length||related.length)bodyHtml+=`<div class="lineTitle">${marks.length?'Части кости · '+marks.length:'Связанные структуры'}</div>`
         bodyHtml+=marks.length?marks.map(p=>this.row(p)).join(''):related.map(p=>this.row(p)).join('')
         if(!marks.length&&!related.length&&!showSites)bodyHtml+=`<p class="dim-copy">Другие структуры доступны в общем виде.</p>`
         total+=marks.length
@@ -647,6 +647,7 @@ class AnatomyAtlas extends HTMLElement {
       layers:visible,show:p=>this.allowed(p,isolation),selected:ids,
       heart:this.isolated?.collection==='heart'?{studio:this.heartLight||0}:null,
       site:this.selected?.site?this.selected:null,
+      region:this.selected?.region,
       comparison:this.compare.options,
       skinMix:this.underSkin?this.skinMix:null,
       isolated:!!this.isolated&&!this.isolated.together,paint:this.painted,opened:this.skull&&this.mode!=='all'||this.isolated?.together,
@@ -899,6 +900,7 @@ class AnatomyAtlas extends HTMLElement {
       }
     }else if(item.landmark){
       const bone=this.data.lookup.get(item.parent)
+      this.hiddenParts.delete(bone.id)
       this.isolated=bone;this.skull=false;this.layer=bone.layer;this.group=bone.group
       this.shown=new Set(layers[this.layer].visible)
       this.studySites=!!item.site
@@ -1078,7 +1080,9 @@ class AnatomyAtlas extends HTMLElement {
     const source=item.site?this.data.lookup.get(item.source):null
     const muscle=this.routes.muscleFor(item)
     const nextSite=item.site&&item.peers.length>1?item.peers[(item.peers.indexOf(item.id)+1)%item.peers.length]:null
-    const siteDetail=item.site?`<p class="site-caption">${item.shared?'Это общая зона прикрепления нескольких частей мышцы. ':''}Цветом показана примерная область контакта.</p>`:''
+    this.$('selectedPin').classList.toggle('bone-part',!!item.region)
+    const siteDetail=item.region?'<p class="site-caption">Бирюзовым показана выбранная часть кости. Границы приблизительные.</p>':
+      item.site?`<p class="site-caption">${item.shared?'Это общая зона прикрепления нескольких частей мышцы. ':''}Цветом показана примерная область контакта.</p>`:''
     const extras=item.layer==='skin'?button('skin-detail','section','Изучить разрез кожи','Разрез кожи','class="linked"'):''
     card.innerHTML=`<div class="grabber"></div>
       <div class="card-top"><span class="card-kicker" data-name="${esc(item.ru)}">${esc(context)}</span>${button('dismiss','close','Закрыть карточку')}</div>
@@ -1110,7 +1114,7 @@ class AnatomyAtlas extends HTMLElement {
         ${other?`<button title="Перейти на другую сторону" aria-label="${sideTitle(other.side)}" data-id="${other.id}">${icon('rotate',16)}${other.side==='l'?'Слева':'Справа'}</button>`:''}
         ${!item.surface&&!this.isolated?button('focus','aim','Приблизить выбранную структуру','В фокус'):''}
         ${canHide?button('hide','hide','Скрыть выбранную структуру','Скрыть'):''}
-        ${marks?.length&&!this.isolated?`<button data-study="marks">${icon('locator',15)}Ориентиры · ${marks.length}</button>`:''}
+        ${marks?.length&&!this.isolated?`<button data-study="marks">${icon('locator',15)}Части кости · ${marks.length}</button>`:''}
         ${sites.length&&(!this.isolated||this.compact)?`<button data-study="sites">${icon('link',15)}Прикрепления · ${sites.length}</button>`:''}
         ${source?`<button data-id="${source.id}">${icon('link',15)}${source.layer==='ligament'?'К связке':'К мышце'}</button>`:''}
         ${nextSite?`<button data-id="${nextSite}">Другая зона ${icon('next',15)}</button>`:''}

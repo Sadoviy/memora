@@ -35,6 +35,11 @@ const files = [
   // Refresh the atlas UI in place while preserving downloaded 1.5.38 models.
   "assets/anatomy/atlas.mjs",
   "assets/anatomy/atlas.css",
+  "assets/anatomy/bone-parts.mjs",
+  "assets/anatomy/geometry.mjs",
+  "assets/anatomy/library.mjs",
+  "assets/anatomy/material.mjs",
+  "assets/anatomy/ui.mjs",
   "assets/anatomy/routes.mjs",
   "assets/anatomy/routes.css",
   "assets/anatomy/offline.json",

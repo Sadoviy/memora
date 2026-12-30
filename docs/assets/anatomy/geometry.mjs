@@ -77,6 +77,13 @@ export class AnatomyMeshes {
         vertexShader:vertex,fragmentShader:fragment,side:T.DoubleSide
       })
       material.defaultAttributeValues.strand=[0,0]
+      if(layer==='bone'){
+        material.defines.BONE_PARTS=1
+        Object.assign(material.uniforms,{
+          brush:{value:new Float32Array(12*4)},brushCount:{value:0},
+          facing:{value:new T.Vector3()},bilateral:{value:false}
+        })
+      }
       this.objects.set(name,{material,layer})
     }
   }
@@ -132,7 +139,7 @@ export class AnatomyMeshes {
     }
     return this.cache.get('sites')
   }
-  style({layers,show,selected,isolated,reveal,paint,emphasis,opened,site,comparison,skinMix,heart,flowTime=-1}) {
+  style({layers,show,selected,isolated,reveal,paint,emphasis,opened,site,region,comparison,skinMix,heart,flowTime=-1}) {
     this.heartOptions=heart?{reveal,studio:heart.studio}:null
     this.visible=new Set(layers)
     this.skinMix=skinMix
@@ -161,6 +168,14 @@ export class AnatomyMeshes {
     this.colors.needsUpdate=true
     for(const [k,o] of this.objects){
       const u=o.material.uniforms
+      if(o.layer==='bone'){
+        u.brushCount.value=region?.points.length||0
+        if(region){
+          region.points.forEach((point,i)=>u.brush.value.set(point,4*i))
+          u.bilateral.value=region.bilateral
+          u.facing.value.fromArray(region.facing||[0,0,0])
+        }
+      }
       u.flowTime.value=flowTime
       o.span=heart?null:spans[k]
       u.reveal.value=+reveal

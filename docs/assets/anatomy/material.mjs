@@ -65,6 +65,35 @@ void main() {
 }`
 export const fragment = `
 uniform float kind,preview,reveal,muted,pxPerMM,layerAlpha;
+#ifdef BONE_PARTS
+uniform vec4 brush[12];
+uniform int brushCount;
+uniform vec3 facing;
+uniform bool bilateral;
+float boneHighlight(vec3 p,vec3 n){
+  vec3 axis=facing;
+  if(bilateral&&p.x<0.){p.x=-p.x;axis.x=-axis.x;}
+  // Keep surface markings on the intended face of thin bones as the camera turns.
+  float side=smoothstep(-.18,0.,dot(n,mat3(viewMatrix)*axis));
+  float d=2.;
+  vec4 prev=vec4(0.);
+  for(int i=0;i<12;i++){
+    if(i>=brushCount)break;
+    vec4 tip=brush[i];
+    if(tip.w>0.){
+      vec4 nearest=tip;
+      if(prev.w>0.){
+        vec3 line=tip.xyz-prev.xyz;
+        float t=clamp(dot(p-prev.xyz,line)/max(dot(line,line),.0001),0.,1.);
+        nearest=mix(prev,tip,t);
+      }
+      d=min(d,distance(p,nearest.xyz)/nearest.w);
+    }
+    prev=tip;
+  }
+  return side*(1.-smoothstep(.82,1.08,d));
+}
+#endif
 #ifdef RESPIRATION
 uniform float expansion;
 #endif
@@ -112,6 +141,13 @@ void main() {
   float gloss=.038+tooth*.11;
   float specPower=20.+tooth*17.;
   vec3 base=tint.rgb;
+  #ifdef BONE_PARTS
+  float region=0.;
+  if(mode==2.&&brushCount>0){
+    region=boneHighlight(world,n);
+    base=mix(base,vec3(.015,.79,.69),region);
+  }
+  #endif
   float detail=0.;
   float closeup=smoothstep(.35,2.4,pxPerMM);
   // The cut always faces an orthographic camera. Where the first remaining
@@ -252,6 +288,9 @@ void main() {
     col+=.031*expansion*base;
   }
   if(kind>3.5&&kind<4.5)col+=vec3(.055,.016,.006)*expansion;
+  #endif
+  #ifdef BONE_PARTS
+  col+=region*vec3(0.,.13,.12);
   #endif
   gl_FragColor=vec4(col,layerAlpha);
 }`
