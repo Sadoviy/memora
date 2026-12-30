@@ -32,7 +32,7 @@ const files = [
   "assets/memora-180.png",
   "ios.css?v=memora-alpha-1.5.38",
   "assets/memora-512.png",
-  // Refresh the atlas UI in place while preserving downloaded 1.5.38 models.
+  // Keep the 1.5.38 cache shared with gallery.mjs and offline.json when refreshing bone highlights.
   "assets/anatomy/atlas.mjs",
   "assets/anatomy/atlas.css",
   "assets/anatomy/bone-parts.mjs",
