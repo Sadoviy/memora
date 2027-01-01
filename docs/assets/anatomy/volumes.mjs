@@ -147,9 +147,9 @@ export function pageReader(lifetime){
   }
   lifetime.addEventListener('abort',release,{once:true})
   const open=async entry=>{
-    const lib=await import('../../pdf.min.mjs?v=6.5.438')
+    const lib=await import('../../pdf.min.mjs?v=6.5.438-legacy')
     if(entry!==active)return
-    lib.GlobalWorkerOptions.workerSrc=new URL('../../pdf.worker.min.mjs?v=6.5.438',import.meta.url).href
+    lib.GlobalWorkerOptions.workerSrc=new URL('../../pdf.worker.min.mjs?v=6.5.438-legacy',import.meta.url).href
     const data=await entry.file.arrayBuffer()
     if(entry!==active)return
     entry.task=lib.getDocument({data,wasmUrl:new URL('../../wasm/',import.meta.url).href,isEvalSupported:false})

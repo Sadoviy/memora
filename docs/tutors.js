@@ -1,13 +1,14 @@
 async function tutorPDF(file){
- const lib=await import('./pdf.min.mjs?v=6.5.438')
- lib.GlobalWorkerOptions.workerSrc='./pdf.worker.min.mjs?v=6.5.438'
+ const lib=await import('./pdf.min.mjs?v=6.5.438-legacy')
+ lib.GlobalWorkerOptions.workerSrc='./pdf.worker.min.mjs?v=6.5.438-legacy'
  return lib.getDocument({data:file instanceof ArrayBuffer?file:await file.arrayBuffer(),wasmUrl:new URL("./wasm/",location.href).href,isEvalSupported:false}).promise
 }
 async function tutorScan(doc,n,width=1450){
  const p=await doc.getPage(n), v=p.getViewport({scale:width/p.getViewport({scale:1}).width})
  const canvas=document.createElement('canvas')
  canvas.width=width;canvas.height=v.height
- await p.render({canvasContext:canvas.getContext('2d'),viewport:v}).promise
+ // OCR must not wait for animation frames in a hidden tab.
+ await p.render({canvasContext:canvas.getContext('2d'),viewport:v,intent:'print'}).promise
  return canvas
 }
 function isHomework(l){
@@ -28,19 +29,36 @@ function openBookDB(owner){
 function bookRead(db,store,key){
  return new Promise((resolve,reject)=>{
   const table=db.transaction(store).objectStore(store)
-  const req=key?table.get(key):table.getAll()
+  const req=key instanceof IDBKeyRange?table.getAllKeys(key):key?table.get(key):table.getAll()
   req.onsuccess=()=>resolve(req.result)
   req.onerror=()=>reject(req.error)
  })
 }
-function saveBook(db,id,file,index){
+function bookWrite(db,write){
  return new Promise((resolve,reject)=>{
   const tx=db.transaction(['entries','pdf'],'readwrite')
   tx.oncomplete=resolve
   tx.onabort=()=>reject(tx.error)
-  tx.objectStore('pdf').put(file.slice(0,file.size,'application/pdf'),id)
-  tx.objectStore('entries').put({id,name:file.name,grid:bookYears[id]?null:index},id)
+  try{write(tx.objectStore('pdf'),tx.objectStore('entries'))}
+  catch(err){tx.abort();reject(err)}
  })
+}
+async function saveBook(db,id,file,index,key){
+ const store=data=>bookWrite(db,(pdf,entries)=>{
+  pdf.put(data,id)
+  if(index)entries.put({id,name:file.name,grid:bookYears[id]?null:index},id)
+  if(key)clearPendingBook(pdf,key)
+ })
+ // Some WebKit stores accept binary data but reject Blob values.
+ try{await store(file.slice(0,file.size,'application/pdf'))}
+ catch(err){
+  if(!['UnknownError','DataCloneError'].includes(err?.name))throw err
+  await store(await file.arrayBuffer())
+ }
+}
+function clearPendingBook(pdf,key){
+ pdf.delete(key)
+ pdf.delete(['scan',key])
 }
 const compareTutorTasks=new Intl.Collator('ru',{numeric:true}).compare
 function tutorTaskNumbers(variants){
@@ -140,7 +158,7 @@ function renderTutors(){
  }
  async function loadBook(id){
   const pdf=await readBook('pdf',id).catch(()=>null)
-  if(pdf)return pdf
+  if(pdf)return pdf instanceof ArrayBuffer?new Blob([pdf],{type:'application/pdf'}):pdf
   const db=await cache(),url=path(id),meta=await db.match(url)
   if(!meta)return
   const count=Number(await meta.text()),parts=[]
@@ -236,7 +254,7 @@ function renderTutors(){
   root.innerHTML=`<div class="page-top"><div><h1>Домашние задания</h1><p>Решай задания из сборников и повторяй темы с ошибками.</p></div></div>
   <div class="toolbar homeworkActions">${btn('newLesson','＋ Создать задание',true)}
   <div class="pdfPicker"><button type="button" class="button" id="book" aria-describedby="pdfHint"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg><span>Выбрать PDF</span></button>
-  <small id="pdfHint" class="muted">Выбери любое количество PDF. Файлы обрабатываются по очереди на этом устройстве.</small>
+  <small id="pdfHint" class="muted"></small>
   <progress id="pdfProgress" aria-label="Обработка сборников" hidden></progress>
   <div id="imports" role="status"></div><div id="status" role="status"></div></div></div>
   <input hidden type="file" id="file" multiple accept=".pdf,application/pdf">
@@ -249,6 +267,8 @@ function renderTutors(){
    if(!root.isConnected||!el('books'))return
    el('imports').textContent=job.lines.map((line,i)=>(i+1)+'/'+job.lines.length+' · '+line).join('\n')
    el('book').querySelector('span').textContent=job.busy?'Добавить ещё PDF':'Выбрать PDF'
+   if(job.busy)el('pdfHint').textContent=job.volatile?'Не удалось сохранить весь прогресс. Оставь страницу открытой до конца обработки.':'Браузер может приостановить обработку в фоне. Чтобы продолжить, вернись в «Задания» в этом браузере.'
+   else el('pdfHint').textContent='Выбери любое количество PDF. Файлы обрабатываются по очереди на этом устройстве.'
    el('pdfProgress').hidden=!job.lines.length
    el('books').querySelectorAll('.remove-book').forEach(button=>button.disabled=job.busy)
    if(job.lines.length){
@@ -366,56 +386,128 @@ function renderTutors(){
   if(job.busy)subscribe()
   show()
   const ready=library().catch(()=>{if(el('emptyBooks'))el('emptyBooks').textContent='Не удалось открыть хранилище. Проверь настройки браузера и обнови страницу.'})
-  el('file').onchange=async e=>{
+  el('file').onchange=e=>{
    const files=Array.from(e.target.files)
    e.target.value=''
-   if(!files.length)return
-   if(!job.busy){
-    job.files=[]
-    job.lines=[]
-    job.value=0
-   }
-   for(const file of files){job.files.push(file);job.lines.push(file.name+' — В очереди')}
-   if(job.busy){job.notify();return}
+   if(files.length)enqueue(files)
+  }
+  // Array keys keep unfinished files separate from the library's SHA-256 keys.
+  const pendingKeys=()=>readBook('pdf',IDBKeyRange.bound(['pending'],['pending',[]]))
+  if(!job.busy)ready.then(async()=>{
+   const keys=await pendingKeys().catch(()=>[])
+   if(keys.length&&!job.busy&&root.isConnected&&el('books'))enqueue([])
+  })
+  async function enqueue(files){
+   if(job.busy){job.append(files);return}
    subscribe()
    job.busy=true
+   job.volatile=false
+   job.files=[]
+   job.lines=[]
+   job.value=0
+   job.append=more=>files.push(...more)
+   let staging=Promise.resolve()
+   function append(files){
+    for(const file of files){
+     const item={file,name:file.name}
+     const position=job.files.push(item)-1
+     job.lines.push(file.name+' — Добавляю в очередь…')
+     item.ready=staging=staging.then(async()=>{
+      if(!file.size||!/[.]pdf$/i.test(file.name)||!['','application/pdf'].includes(file.type)||await file.slice(0,5).text()!=='%PDF-')throw Error('Нужен непустой PDF-файл')
+      if(!crypto.subtle)throw Error('Для загрузки открой сайт через HTTPS.')
+      const key=['pending',Date.now(),position,file.name,crypto.getRandomValues(new Uint32Array(1))[0]]
+      const db=await openBookDB(owner)
+      try{await saveBook(db,key,file);item.key=key}
+      catch{job.volatile=true;job.notify()}
+      finally{db.close()}
+     }).catch(err=>{item.error=err}).finally(()=>{
+      job.lines[position]=file.name+' — В очереди'
+      job.notify()
+     })
+    }
+    job.notify()
+   }
    el('status').textContent=''
    show()
    await ready
-   for(const [i,file] of job.files.entries()){
+   async function run(){
+    const keys=await pendingKeys()
+    for(const key of keys){
+     job.files.push({key,name:key[3]})
+     job.lines.push(key[3]+' — В очереди')
+    }
+    job.append=append
+    append(files)
+    await processQueue()
+   }
+   try{
+    if(navigator.locks)await navigator.locks.request('memora-books:'+owner,{ifAvailable:true},lock=>{
+     if(lock)return run()
+     if(el('status'))el('status').textContent='Сборники обрабатываются в другой вкладке. Добавь файлы там.'
+    })
+    else await run()
+   }catch{if(el('status'))el('status').textContent='Не удалось открыть очередь. Проверь хранилище браузера.'}
+   finally{
+    job.busy=false
+    job.notify(true)
+    job.add=job.notify=job.append=null
+   }
+  }
+  async function processQueue(){
+   for(const [i,item] of job.files.entries()){
     const progress=(message,fraction=1)=>{
      job.value=i+fraction
-     job.lines[i]=file.name+' — '+message
+     job.lines[i]=item.name+' — '+message
      job.notify()
     }
     let pdf
     try{
+     await item.ready
+     if(item.error)throw item.error
      progress('Проверяю файл…',0)
-     if(!file.size||!/[.]pdf$/i.test(file.name)||!['','application/pdf'].includes(file.type)||await file.slice(0,5).text()!=='%PDF-')throw Error('Нужен непустой PDF-файл')
-     if(!crypto.subtle)throw Error('Для загрузки открой сайт через HTTPS.')
+     const source=item.file||await readBook('pdf',item.key)
+     if(!source)throw Error('Добавь этот PDF ещё раз')
+     const file=item.file||new File([source],item.name,{type:'application/pdf'})
      const data=await file.arrayBuffer()
      const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('')
      if(catalog.has(id)&&(bookYears[id]||catalog.get(id).index.parser>=4)){progress('Уже в библиотеке');continue}
      if(!bookYears[id])pdf=await tutorPDF(data)
-     const index=await tutorIndex(pdf,id,progress)
+     const scanKey=['scan',item.key]
+     const saved=item.key&&!item.file?await readBook('pdf',scanKey):null
+     const checkpoint=async state=>{
+      if(!item.key)return
+      let db
+      try{
+       db=await openBookDB(owner)
+       await bookWrite(db,store=>store.put({id,...state},scanKey))
+      }
+      catch{job.volatile=true;job.notify()}
+      finally{db?.close()}
+     }
+     const index=await tutorIndex(pdf,id,progress,saved?.id===id?saved:null,checkpoint)
      if(catalog.has(id)&&index.variants.length<catalog.get(id).index.variants.length)throw Error('Сохранена прежняя разметка с большим числом вариантов')
      progress('Сохраняю…',.98)
      const db=await openBookDB(owner)
-     try{await saveBook(db,id,file,index)}finally{db.close()}
+     try{await saveBook(db,id,file,index,item.key);item.key=null}finally{db.close()}
      const entry={name:file.name,index}
      catalog.set(id,entry)
      job.add(id,entry)
      progress('Готово · вариантов — '+index.variants.length+(index.manualKeys?' · Ответы доступны для самопроверки':''))
     }catch(err){
-     progress(err?.name==='QuotaExceededError'?'Недостаточно места на устройстве. Освободи место и повтори загрузку.':err?.name==='InvalidPDFException'?'Не удалось прочитать PDF':err?.message||'Ошибка импорта')
+     if(err?.name==='QuotaExceededError')progress('Недостаточно места на устройстве. Освободи место и повтори загрузку.')
+     else if(err?.name==='InvalidPDFException')progress('Не удалось прочитать PDF')
+     else if(err instanceof TypeError||!err?.message)progress('Не удалось прочитать сборник. Обнови страницу или открой сайт в Safari либо Chrome.')
+     else progress(err.message)
     }finally{
      await pdf?.loadingTask.destroy().catch(()=>{})
+     if(item.key){
+      const db=await openBookDB(owner).catch(()=>null)
+      try{if(db)await bookWrite(db,store=>clearPendingBook(store,item.key)).catch(()=>{})}
+      finally{db?.close()}
+     }
      job.files[i]=null
     }
    }
-   job.busy=false
-   job.notify(true)
-   job.add=job.notify=null
   }
   courseView(root,true,visible,prepareCourseWork)
   if(!visible.length)root.insertAdjacentHTML('beforeend','<section class="panel"><div class="eyebrow">ПЕРВОЕ ЗАДАНИЕ</div><h2>С чего начнём?</h2><p>Добавь вопросы с ответами или загрузи PDF со сборником. После теста ошибки автоматически попадут в повторение.</p></section>')
@@ -756,7 +848,7 @@ function renderTutors(){
 }
 function tutorWorker(){
  const base=new URL('./ocr/',location.href).href
- return Tesseract.createWorker('rus',1,{workerPath:base+'worker.min.js',corePath:base+'tesseract-core-simd-lstm.wasm.js',langPath:base.slice(0,-1)})
+ return Tesseract.createWorker('rus',1,{workerBlobURL:false,workerPath:base+'worker.min.js',corePath:base+'tesseract-core-simd-lstm.wasm.js',langPath:base.slice(0,-1)})
 }
 // PDF text layers often confuse the label А1 with АЛ, АЗ with А3, etc.
 // Correct only task identifiers. Never rewrite a question or infer an answer.
@@ -930,7 +1022,7 @@ function scanAnswerTable(rows,p){
   return {p,width:xs.length,cells}
  }
 }
-async function tutorIndex(doc,hash,progress){
+async function tutorIndex(doc,hash,progress,saved,checkpoint){
  if(bookYears[hash])return indexedBook(hash)
  // Verified variant headings and answer pages for these scan editions.
  const anchors={
@@ -945,11 +1037,11 @@ async function tutorIndex(doc,hash,progress){
   }
  }[hash]
  const starts=anchors?.starts
- const direct=anchors&&!anchors.text?null:await textBookIndex(doc,progress,starts)
+ const direct=saved||anchors&&!anchors.text?null:await textBookIndex(doc,progress,starts)
  if(direct)return direct
  const worker=await tutorWorker()
  try{
-  const variants=[],tables=[]
+  const {variants=[],tables=[],next=1}=saved||{}
   const label=line=>{
    const m=line.match(/^\s*[,«'’]?\s*([АAДЛВBБS]\s*[0-9ОЛIЗЪБSТВ]{1,2})[.)\s]+(.*)/i)
    return m&&{q:bookLabel(m[1]),rest:m[2]}
@@ -986,12 +1078,15 @@ async function tutorIndex(doc,hash,progress){
    if(keys)await worker.setParameters({tessedit_char_whitelist:'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ0123456789/ '})
    else await worker.setParameters({tessedit_char_whitelist:''})
    const {data}=await worker.recognize(c,{}, {blocks:true})
-   return (data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(par=>par.lines)).map(line=>({...label(line.text),y:Math.max(0,line.bbox.y0/c.height-.025),confidence:line.confidence,words:line.words||[]})).filter(t=>t.q)
+   const height=c.height
+   c.width=c.height=0
+   return (data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(par=>par.lines)).map(line=>({...label(line.text),y:Math.max(0,line.bbox.y0/height-.025),confidence:line.confidence,words:line.words||[]})).filter(t=>t.q)
   }
   await worker.setParameters({tessedit_pageseg_mode:'6'})
   const keyCandidates=anchors?(anchors.readKeys?anchors.keys.slice().reverse():[]):
    Array.from({length:Math.min(5,doc.numPages)},(_,i)=>doc.numPages-i)
-  for(const p of keyCandidates){
+  for(let i=saved?.keysRead??0;i<keyCandidates.length;i++){
+   const p=keyCandidates[i]
    const passes=[]
    const rows=await read(p,true)
    passes.push(scanAnswerTable(rows,p))
@@ -1001,9 +1096,10 @@ async function tutorIndex(doc,hash,progress){
    else if(new Set(rows.filter(r=>r.words.length>=3&&/^А\d+$/.test(r.q)&&r.words.slice(1).every(w=>/^[1-5]$/.test(w.text))).map(r=>r.q)).size>=8)
     tables.unshift({p,width:0,cells:new Map()})
    else if(!anchors&&tables.length)break
+   await checkpoint?.({tables,keysRead:i+1})
   }
   const end=anchors?Math.min(...anchors.keys):tables[0]?.p||doc.numPages
-  for(let p=1;p<end;p++){
+  for(let p=next;p<end;p++){
    const labels=await read(p,false)
    const first=labels.findIndex(r=>/^А[1-3]$/.test(r.q))
    const restart=first>=0&&first<=2&&labels.slice(first+1,first+6).some(r=>/^А[2-6]$/.test(r.q)&&+r.q.slice(1)>+labels[first].q.slice(1))
@@ -1021,6 +1117,7 @@ async function tutorIndex(doc,hash,progress){
     }
     v.push({q:r.q,y:r.y,p,a:'',choice:r.q.startsWith('А')})
    }
+   await checkpoint?.({variants,tables,next:p+1,keysRead:keyCandidates.length})
   }
   if(!starts&&!tables.length)throw Error('Таблица не распознана. Не могу проверить ответы по этому скану.')
   if(!variants.length||variants.some(v=>!v.length))throw Error('Не удалось определить варианты. Проверь качество скана и нумерацию заданий.')

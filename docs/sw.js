@@ -4,8 +4,8 @@ const prefix = 'memora-shell-' + scope
 const cacheName = prefix + 'pulse-1.5.38'
 const files = [
   "index.html",
-  "pdf.min.mjs?v=6.5.438",
-  "pdf.worker.min.mjs?v=6.5.438",
+  "pdf.min.mjs?v=6.5.438-legacy",
+  "pdf.worker.min.mjs?v=6.5.438-legacy",
   "ocr/worker.min.js",
   "ocr/tesseract-core-simd-lstm.wasm.js",
   "ocr/rus.traineddata.gz",
@@ -34,6 +34,7 @@ const files = [
   "assets/memora-512.png",
   // Keep the 1.5.38 cache shared with gallery.mjs and offline.json when refreshing bone highlights.
   "assets/anatomy/atlas.mjs",
+  "assets/anatomy/volumes.mjs",
   "assets/anatomy/atlas.css",
   "assets/anatomy/bone-parts.mjs",
   "assets/anatomy/geometry.mjs",
@@ -51,7 +52,7 @@ const files = [
   "popups.js?v=memora-alpha-1.5.38",
   "book-cuts.js?v=memora-alpha-1.5.38",
   "courses.js?v=memora-alpha-1.5.38",
-  "tutors.js?v=memora-alpha-1.5.38",
+  "tutors.js?v=pdf-compat-1",
   "security.js?v=memora-alpha-1.5.38",
   "tour-motion.js?v=memora-alpha-1.5.38",
   "daily.js?v=memora-alpha-1.5.38",
