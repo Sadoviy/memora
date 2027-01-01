@@ -318,22 +318,24 @@ function courseTest(root,id,work,btn){
    bindFlip(card,()=>{answers[pos]='seen'})
    if(answers[pos])card.click()
   }
+  const multi=task.q.endsWith(' · Можно выбрать несколько ответов')
+  if(!task.card)examTools(form.querySelector('[role=alert]'),task,examSubject('',[task.q,task.topic,work.title].join(' ')))
   const image=form.querySelector('.paper img')
-  if(image)image.decode().then(()=>showTaskText(image.parentElement,image,task.q.split(' · ').at(-1),task.choices,form.querySelector('[data-operation=zoom]'),n=>{
+  if(image&&!multi&&!form.querySelector(".exam-tools"))image.decode().then(()=>showTaskText(image.parentElement,image,task.q.split(' · ').at(-1),task.choices,form.querySelector('[data-operation=zoom]'),n=>{
     if(!form.isConnected)return
     task.choices=n
     if(Number(answers[pos])>n)answers[pos]=''
     form.querySelector('[data-operation=pick]').parentElement.innerHTML=Array.from({length:n},(_,i)=>btn('pick',i+1,i+1)).join('')
     sync()
   })).catch(()=>{})
-  function sync(){form.querySelectorAll('[data-operation=pick]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===answers[pos])))}
+  function sync(){form.querySelectorAll('[data-operation=pick]').forEach(b=>b.setAttribute('aria-pressed',String(multi?answers[pos].includes(b.dataset.id):b.dataset.id===answers[pos])))}
   if(input){input.value=answers[pos];input.oninput=()=>answers[pos]=input.value}
   sync()
   form.onclick=e=>{
    const {operation,id}=e.target.dataset
    if(operation==='exit')exit()
    if(operation==='prev'){pos--;draw()}
-   if(operation==='pick'){answers[pos]=id;sync()}
+   if(operation==='pick'){answers[pos]=multi?examPick(answers[pos],id):id;sync()}
    if(operation==='zoom')form.querySelector('.paper').classList.toggle('zoom')
   }
   form.onsubmit=async e=>{

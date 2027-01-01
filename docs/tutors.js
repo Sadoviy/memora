@@ -46,7 +46,7 @@ function bookWrite(db,write){
 async function saveBook(db,id,file,index,key){
  const store=data=>bookWrite(db,(pdf,entries)=>{
   pdf.put(data,id)
-  if(index)entries.put({id,name:file.name,grid:bookYears[id]?null:index},id)
+  if(index)entries.put({id,name:file.name,grid:bookYears[id]||hasExam(id)?null:index},id)
   if(key)clearPendingBook(pdf,key)
  })
  // Some WebKit stores accept binary data but reject Blob values.
@@ -128,8 +128,9 @@ function tutorAnswerKey(value){
  }).join('/')
 }
 function tutorAnswerMatches(key,answer){
- const normalize=value=>String(value).toUpperCase().replace(/\s+/g,'').replaceAll('A','А').replaceAll('B','В')
+ const normalize=value=>String(value).normalize('NFC').replace(/[−–]/g,'-').replace(/(\d),(?=\d)/g,'$1.').toUpperCase().replace(/\s+/g,'').replaceAll('A','А').replaceAll('B','В')
  const input=normalize(answer)
+ if(!input)return false
  return tutorAnswerKey(key).split('/').some(value=>{
   const expected=normalize(value)
   if(expected===input)return true
@@ -221,7 +222,7 @@ function renderTutors(){
     if(!files.has(id)){
      const file=await loadBook(id)
      if(!file)throw Error('Загрузи исходный сборник')
-     const index=bookYears[id]?indexedBook(id):(await readBook('entries',id)||await legacyEntry(id))?.grid
+     const index=catalog.get(id)?.index||(bookYears[id]||hasExam(id)?localIndex(id):(await readBook('entries',id)||await legacyEntry(id))?.grid)
      if(!index)throw Error('Не найдена разметка сборника')
      files.set(id,{pdf:await tutorPDF(file),index})
     }
@@ -229,7 +230,10 @@ function renderTutors(){
     const item=group?.find(x=>x.q===t.q)
     if(!item?.a||missingText(id,v,t.q))throw Error('Нет условия или ключа для '+t.q)
     const image=await taskScreenshot(pdf,id,group,item)
-    output.push({q:(t.bookName||lesson.bookName)+' · Вариант '+v+' · '+t.q,a:item.a,choices:item.choice?item.choices||5:0,image:image.toDataURL('image/jpeg',.9)})
+    const name=t.bookName||lesson.bookName,subject=lesson.subject||examSubject(id,name)
+    const prefix=subject&&!examSubject('',name)?({math:'Математика',physics:'Физика',chemistry:'Химия'})[subject]+' · ':''
+    const hint=item.multi?' · Можно выбрать несколько ответов':''
+    output.push({q:prefix+name+' · '+examVariant(id,v)+' · '+t.q+hint,a:item.a,choices:item.choice?item.choices||5:0,image:image.toDataURL('image/jpeg',.9)})
    }
    return output
   }finally{for(const {pdf} of files.values())pdf.loadingTask.destroy()}
@@ -255,9 +259,12 @@ function renderTutors(){
   <div class="toolbar homeworkActions">${btn('newLesson','＋ Создать задание',true)}
   <div class="pdfPicker"><button type="button" class="button" id="book" aria-describedby="pdfHint"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg><span>Выбрать PDF</span></button>
   <small id="pdfHint" class="muted"></small>
+  <div class="toolbar exam-import"><button type="button" class="button small" id="archive">Выбрать из ZIP</button><button type="button" class="button small" id="byPages">PDF по страницам</button></div>
   <progress id="pdfProgress" aria-label="Обработка сборников" hidden></progress>
   <div id="imports" role="status"></div><div id="status" role="status"></div></div></div>
   <input hidden type="file" id="file" multiple accept=".pdf,application/pdf">
+  <input hidden type="file" id="zipFile" accept=".zip,application/zip,application/x-zip-compressed">
+  <input hidden type="file" id="pageFile" accept=".pdf,application/pdf">
   <section id="books" class="panel"><h2>Мои сборники</h2><small>PDF хранятся только в этом браузере для текущего профиля. При очистке данных сайта потребуется добавить их заново.</small><button class="button primary" id="mix" hidden>Собрать домашнюю работу</button><p id="emptyBooks">Загружаю список…</p></section>`
   el('newLesson').onclick=()=>editor()
   el('book').onclick=()=>el('file').click()
@@ -288,7 +295,7 @@ function renderTutors(){
    for(const [id,{name,index}] of catalog){
     const b=document.createElement('button')
     b.className='button book-item'
-    b.textContent=name+' · Вариантов: '+index.variants.length
+    b.textContent=name+' · '+(index.pages?'По страницам':hasExam(id)&&index.variants.length===1?examVariant(id,1):'Вариантов: '+index.variants.length)
     b.onclick=async()=>{
      const status=el('status')
      b.disabled=true
@@ -339,7 +346,7 @@ function renderTutors(){
   async function library(){
    let damaged=0
    function add(id,entry){
-    const index=bookYears[id]?indexedBook(id):entry?.grid
+    const index=bookYears[id]||hasExam(id)?localIndex(id,entry?.grid):entry?.grid
     if(!Array.isArray(index?.variants)||!index.variants.length||!index.variants.every(Array.isArray)){damaged++;return}
     const name=entry?.name||lessons.find(l=>l.hash===id)?.bookName||(bookYears[id]?(socialBooks[id]?'Обществоведение ':'Биология ')+bookYears[id]:'Сборник '+id.slice(0,6))
     catalog.set(id,{name,index})
@@ -391,6 +398,25 @@ function renderTutors(){
    e.target.value=''
    if(files.length)enqueue(files)
   }
+  el('byPages').onclick=()=>el('pageFile').click()
+  el('pageFile').onchange=e=>{
+   const pdf=e.target.files[0]
+   e.target.value=''
+   if(pdf)enqueue([{pdf,name:pdf.name,byPages:true}])
+  }
+  el('archive').onclick=()=>el('zipFile').click()
+  el('zipFile').onchange=async e=>{
+   const zip=e.target.files[0]
+   e.target.value=''
+   if(!zip)return
+   const status=el('status')
+   status.textContent='Читаю список PDF…'
+   try{
+    const entries=await examArchive(zip)
+    status.textContent=''
+    if(status.isConnected)examArchivePicker(entries,enqueue)
+   }catch(error){status.textContent=error.message}
+  }
   // Array keys keep unfinished files separate from the library's SHA-256 keys.
   const pendingKeys=()=>readBook('pdf',IDBKeyRange.bound(['pending'],['pending',[]]))
   if(!job.busy)ready.then(async()=>{
@@ -408,20 +434,28 @@ function renderTutors(){
    job.append=more=>files.push(...more)
    let staging=Promise.resolve()
    function append(files){
-    for(const file of files){
-     const item={file,name:file.name}
+    for(const source of files){
+     const item={name:source.name,byPages:!!source.byPages}
      const position=job.files.push(item)-1
-     job.lines.push(file.name+' — Добавляю в очередь…')
+     job.lines.push(item.name+' — Добавляю в очередь…')
      item.ready=staging=staging.then(async()=>{
+      const file=source.unpack?await source.unpack():source.pdf||source
       if(!file.size||!/[.]pdf$/i.test(file.name)||!['','application/pdf'].includes(file.type)||await file.slice(0,5).text()!=='%PDF-')throw Error('Нужен непустой PDF-файл')
       if(!crypto.subtle)throw Error('Для загрузки открой сайт через HTTPS.')
-      const key=['pending',Date.now(),position,file.name,crypto.getRandomValues(new Uint32Array(1))[0]]
+      const key=['pending',Date.now(),position,file.name,crypto.getRandomValues(new Uint32Array(1))[0],Number(item.byPages)]
       const db=await openBookDB(owner)
-      try{await saveBook(db,key,file);item.key=key}
-      catch{job.volatile=true;job.notify()}
+      try{
+       await saveBook(db,key,file)
+       item.key=key
+       if(!source.unpack)item.file=file
+      }catch(error){
+       if(source.unpack)throw error
+       item.file=file
+       job.volatile=true;job.notify()
+      }
       finally{db.close()}
      }).catch(err=>{item.error=err}).finally(()=>{
-      job.lines[position]=file.name+' — В очереди'
+      job.lines[position]=item.name+' — В очереди'
       job.notify()
      })
     }
@@ -433,7 +467,7 @@ function renderTutors(){
    async function run(){
     const keys=await pendingKeys()
     for(const key of keys){
-     job.files.push({key,name:key[3]})
+     job.files.push({key,name:key[3],byPages:!!key[5]})
      job.lines.push(key[3]+' — В очереди')
     }
     job.append=append
@@ -470,8 +504,8 @@ function renderTutors(){
      const file=item.file||new File([source],item.name,{type:'application/pdf'})
      const data=await file.arrayBuffer()
      const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('')
-     if(catalog.has(id)&&(bookYears[id]||catalog.get(id).index.parser>=4)){progress('Уже в библиотеке');continue}
-     if(!bookYears[id])pdf=await tutorPDF(data)
+     if(catalog.has(id)&&(bookYears[id]||hasExam(id)||item.byPages||catalog.get(id).index.parser>=4&&!catalog.get(id).index.pages)){progress('Уже в библиотеке');continue}
+     if(!bookYears[id]&&!hasExam(id))pdf=await tutorPDF(data)
      const scanKey=['scan',item.key]
      const saved=item.key&&!item.file?await readBook('pdf',scanKey):null
      const checkpoint=async state=>{
@@ -484,7 +518,7 @@ function renderTutors(){
       catch{job.volatile=true;job.notify()}
       finally{db?.close()}
      }
-     const index=await tutorIndex(pdf,id,progress,saved?.id===id?saved:null,checkpoint)
+     const index=item.byPages&&pdf?examPages(pdf.numPages):await tutorIndex(pdf,id,progress,saved?.id===id?saved:null,checkpoint)
      if(catalog.has(id)&&index.variants.length<catalog.get(id).index.variants.length)throw Error('Сохранена прежняя разметка с большим числом вариантов')
      progress('Сохраняю…',.98)
      const db=await openBookDB(owner)
@@ -492,7 +526,7 @@ function renderTutors(){
      const entry={name:file.name,index}
      catalog.set(id,entry)
      job.add(id,entry)
-     progress('Готово · вариантов — '+index.variants.length+(index.manualKeys?' · Ответы доступны для самопроверки':''))
+     progress(index.pages?'Без разметки · доступно по страницам':'Готово · вариантов — '+index.variants.length+(index.manualKeys?' · Самопроверка':''))
     }catch(err){
      if(err?.name==='QuotaExceededError')progress('Недостаточно места на устройстве. Освободи место и повтори загрузку.')
      else if(err?.name==='InvalidPDFException')progress('Не удалось прочитать PDF')
@@ -535,8 +569,10 @@ function renderTutors(){
       const i=lessons.indexOf(l)
       if(i<0)return
       lessons.splice(i,1)
-      if(save())back()
-      else lessons.splice(i,0,l)
+      if(save()){
+       deleteExamNotes(owner,l.tasks).catch(()=>toast('Не удалось удалить черновики'))
+       back()
+      }else lessons.splice(i,0,l)
      })
      $('#confirmModal').textContent='Удалить тест'
     })
@@ -566,7 +602,7 @@ function renderTutors(){
    let selected=0,available=0
    for(const [i,b] of Array.from(grid.children).entries()){
     b.disabled=!variants[i].some(t=>t.q===number.value)||missingText(book.value,i+1,number.value)
-    const active=!b.disabled&&ranges.some(([a,z=a])=>a<=i+1&&z>=i+1)
+    const active=!b.disabled&&ranges.some(([a,z=a])=>a<=+b.textContent&&z>=+b.textContent)
     b.setAttribute('aria-pressed',String(active))
     if(!b.disabled)available++
     if(active)selected++
@@ -590,12 +626,14 @@ function renderTutors(){
    number.replaceChildren(...numbers.map(q=>new Option(q,q)))
    if(numbers.includes(previousNumber))number.value=previousNumber
    number.dispatchEvent(new Event('optionschanged'))
+   row.querySelector('.variant-head strong').textContent=examSplit.includes(book.value)?'1–5 · ЦЭ/ЦТ, 6–10 · ЦТ':'Варианты'
    grid.replaceChildren(...catalog.get(book.value).index.variants.map((_,i)=>{
     const b=document.createElement('button')
     b.type='button'
     b.className='button small'
-    b.textContent=i+1
-    b.setAttribute('aria-label','Вариант '+(i+1))
+    b.textContent=examLayouts[book.value]?.label||i+1
+    b.title=examVariant(book.value,i+1)
+    b.setAttribute('aria-label',b.title)
     return b
    }))
    syncVariants()
@@ -611,7 +649,7 @@ function renderTutors(){
  }
  function collectParts(){
   const total=el('total'),tasks=new Map()
-  let n=0,skipped=false
+  let n=0,skipped=false,absent=0
   for(const row of el('parts').children){
    n++
    const [book,number]=row.querySelectorAll('select'),id=book.value,q=number.value
@@ -621,14 +659,15 @@ function renderTutors(){
    if(!raw){total.textContent='Выбери варианты для задания '+q;return null}
    for(const token of raw.split(/[,;]+/)){
     const match=token.trim().match(/^(\d+)(?:\s*[-–—−]\s*(\d+))?$/)
-    const start=Number(match?.[1]),end=Number(match?.[2]||start)
-    if(!start||start>end||end>index.variants.length){
+    const offset=(examLayouts[id]?.label||1)-1
+    const start=Number(match?.[1])-offset,end=Number(match?.[2]||match?.[1])-offset
+    if(!match||start<1||start>end||end>index.variants.length){
      total.textContent=index.variants.length===1?'Распознан один вариант. Проверь PDF и таблицу ответов.':'Строка '+n+' — укажи варианты от 1 до '+index.variants.length
      return null
     }
     for(let v=start;v<=end;v++){
      const item=index.variants[v-1].find(t=>t.q===q)
-     if(!item){total.textContent='В варианте '+v+' нет задания '+q;return null}
+     if(!item){absent++;continue}
      if(missingText(id,v,q)){skipped=true;continue}
      tasks.set(id+':'+q+':'+v,{...item,variant:v,hash:id,bookName:name})
     }
@@ -637,6 +676,7 @@ function renderTutors(){
   total.textContent=tasks.size?'Заданий без повторов — '+tasks.size:'Добавь задание'
   const manual=[...tasks.values()].filter(t=>!t.a).length
   if(manual)total.textContent+=' · Для самопроверки — '+manual+' (ответы не распознаны)'
+  if(absent)total.textContent+=' · Нет задания в выбранных вариантах — '+absent
   if(skipped)total.textContent=(tasks.size?total.textContent+' · ':'')+missingNotice
   return [...tasks.values()]
  }
@@ -644,7 +684,7 @@ function renderTutors(){
  function editor(book=false,parent=null,mixed=false){
   const variants=book?grid.variants:[]
   root.innerHTML=`<form id="plan" class="panel">${btn('exit','← '+returnLabel)}<h2>${mixed?'Домашняя работа по сборникам':book?esc(bookName):parent||homework?'Домашнее задание':'Новое занятие'}</h2>
-  ${book?`<div class="toolbar">${btn('single','Один вариант')}${btn('series','Одно задание в разных вариантах')}</div><div class="toolbar" id="oneVariant"><label class="field">Вариант<select id="variant">${variants.map((v,i)=>`<option value="${i}">Вариант ${i+1} · ${v.length} заданий</option>`).join('')}</select></label><label class="field">От<select id="first"></select></label><label class="field">До<select id="last"></select></label></div><div id="manyVariants" hidden><div class="toolbar"><label class="field">Задание<select id="taskNo"></select></label><label class="field">С варианта<select id="fromV"></select></label><label class="field">По вариант<select id="toV"></select></label></div><p id="rangeInfo" role="status"></p></div><p id="notice"></p>`:''}
+  ${book?`<div class="toolbar">${btn('single','Один вариант')}${btn('series','Одно задание в разных вариантах')}</div><div class="toolbar" id="oneVariant"><label class="field">Вариант<select id="variant">${variants.map((v,i)=>`<option value="${i}">${grid.pages?'Страницы':examVariant(hash,i+1)} · ${v.length} заданий</option>`).join('')}</select></label><label class="field">От<select id="first"></select></label><label class="field">До<select id="last"></select></label></div><div id="manyVariants" hidden><div class="toolbar"><label class="field">Задание<select id="taskNo"></select></label><label class="field">С варианта<select id="fromV"></select></label><label class="field">По вариант<select id="toV"></select></label></div><p id="rangeInfo" role="status"></p></div><p id="notice"></p>`:''}
   ${mixed?field('Название домашней работы','topic','maxlength="200" placeholder="Домашняя работа"')+'<div id="parts"></div>'+btn('addPart','＋ Добавить задание')+'<p id="total" role="status"></p>':''}
   ${mixed?'':`
   ${field(homework||parent?'Название домашней работы':'Тема','topic',book?'placeholder="По названию сборника"':parent?'placeholder="Продолжение темы"':'required')}
@@ -665,14 +705,18 @@ function renderTutors(){
    })
   }
   if(book){
+   if(variants.length===1)el('series').parentElement.hidden=true
+   if(!examSubject(hash,bookName)){
+    el('notice').insertAdjacentHTML('afterend','<label class="field">Инструменты для решения<select id="subject"><option value="">По теме задания</option><option value="math">Математика · черновик</option><option value="physics">Физика · черновик и калькулятор</option><option value="chemistry">Химия · черновик и калькулятор</option></select></label>')
+   }
    const numbers=tutorTaskNumbers(variants)
    el('taskNo').replaceChildren(...numbers.map(n=>new Option(n,n)))
-   for(const id of ['fromV','toV'])el(id).replaceChildren(...variants.map((_,i)=>new Option(i+1,i+1)))
+   for(const id of ['fromV','toV'])el(id).replaceChildren(...variants.map((_,i)=>new Option(examSplit.includes(hash)?examVariant(hash,i+1):examLayouts[hash]?.label||i+1,i+1)))
    el('toV').value=variants.length
    function preview(){
     const items=range()
-    const invalid=!items.length||items.includes(null)
-    el('rangeInfo').textContent=!items.length?'Начальный вариант должен быть не больше конечного.':invalid?'Задание найдено не во всех вариантах. Измени диапазон.':'Заданий в тесте — '+items.length
+    const count=items.filter(Boolean).length,invalid=!count
+    el('rangeInfo').textContent=!items.length?'Начальный вариант должен быть не больше конечного.':invalid?'В выбранных вариантах нет этого задания.':'Заданий в тесте — '+count+(count<items.length?' · Пропущено вариантов — '+(items.length-count):'')
     el('plan').querySelector('.primary').disabled=series&&invalid
    }
    el('manyVariants').onchange=preview
@@ -692,7 +736,7 @@ function renderTutors(){
     el('first').innerHTML=el('last').innerHTML=tasks.map((t,i)=>`<option value="${i}">${esc(t.q)}</option>`).join('')
     el('last').selectedIndex=tasks.length-1
     for(const id of ['first','last'])el(id).dispatchEvent(new Event('optionschanged'))
-    el('notice').textContent=grid.known?'В части А выбери номер ответа. В части В введи ответ как в бланке.':'Номера распознаны по скану. Сверяй их со страницей. Для неполных ключей доступна самопроверка.'
+    el('notice').textContent=examNotice(+el('variant').value,grid)
    }
    el('variant').onchange()
    root.querySelectorAll('select').forEach(tutorSelect)
@@ -709,7 +753,7 @@ function renderTutors(){
   el('plan').onsubmit=e=>{
    e.preventDefault()
    const v=book?+el('variant').value:0
-   const tasks=mixed?collectParts():series?range():book?variants[v].slice(+el('first').value,+el('last').value+1):Array.from(el('questions')?.children||[],row=>({q:row.children[0].firstElementChild.value.trim(),a:row.children[1].firstElementChild.value.trim()}))
+   const tasks=mixed?collectParts():series?range().filter(Boolean):book?variants[v].slice(+el('first').value,+el('last').value+1):Array.from(el('questions')?.children||[],row=>({q:row.children[0].firstElementChild.value.trim(),a:row.children[1].firstElementChild.value.trim()}))
    if(!tasks||mixed&&!tasks.length)return
    if(book){
     const missing=tasks.findIndex(t=>t&&missingText(hash,t.variant??v+1,t.q))
@@ -723,8 +767,9 @@ function renderTutors(){
    const lesson={format:'memora-lesson-1',kind:homework||parent?'homework':'lesson',title:el('topic').value.trim()||'Домашняя работа',tasks}
    if(!mixed)Object.assign(lesson,{title:el('topic').value.trim()||bookName||parent?.title,teacher:el('teacher').value,date:el('date').value,url:el('url').value,notes:el('notes').value})
    if(mixed)lesson.source=Array.from(el('parts').children,row=>row.summary).join(' · ')
-   else if(series)Object.assign(lesson,{hash,bookName,source:tasks[0].q+" · Варианты "+tasks[0].variant+"–"+tasks.at(-1).variant})
-   else if(book)Object.assign(lesson,{hash,bookName,source:'Вариант '+(v+1)+' · '+tasks[0].q+' – '+tasks.at(-1).q,variant:v+1})
+   else if(series)Object.assign(lesson,{hash,bookName,source:tasks[0].q+' · '+examVariant(hash,tasks[0].variant)+' – '+examVariant(hash,tasks.at(-1).variant)})
+   else if(book)Object.assign(lesson,{hash,bookName,source:(grid.pages?'PDF':examVariant(hash,v+1))+' · '+tasks[0].q+' – '+tasks.at(-1).q,variant:v+1})
+   if(el('subject')?.value)lesson.subject=el('subject').value
    lessons.unshift(lesson)
    if(!save()){lessons.shift();return}
    if(parent&&!homework){navigate('homework');return}
@@ -741,15 +786,20 @@ function renderTutors(){
   let pos=Math.max(0,tasks.findIndex(t=>!t.draft))
   async function show(){
    const t=tasks[pos],id=t.hash||l.hash,v=t.variant??l.variant
-   const index=id&&(catalog.get(id)?.index||(bookYears[id]?indexedBook(id):grid))
+   const index=id&&(catalog.get(id)?.index||(bookYears[id]||hasExam(id)?localIndex(id):grid))
    const group=index?.variants[v-1]
    const original=group?.find(item=>item.q===t.q)
-   if(original)Object.assign(t,original)
+   if(original){
+    const answer=t.a
+    Object.assign(t,original)
+    if(!original.a&&answer)t.a=answer
+   }
+   const subject=l.subject||examSubject(id,[t.bookName,l.bookName,l.title,t.q].join(' '))
    root.innerHTML=`<section class="panel"><div class="toolbar">${btn('exit','← Занятия')}<small>${esc(l.title)} · ${pos+1} / ${tasks.length}</small></div>
    <progress aria-label="Ход теста" max="${tasks.length}" value="${pos+1}"></progress>
-   <h2 class="question">${id?esc(t.bookName||l.bookName||'')+' · Вариант '+esc(v)+' · ':''}${esc(t.q)}</h2>
+   <h2 class="question">${id?esc(t.bookName||l.bookName||'')+' · '+esc(index?.pages?'PDF':examVariant(id,v))+' · ':''}${esc(t.q)}</h2>
    ${id?'<div class="paper" id="paper">Загружаю задание…</div>'+btn('zoom','Масштаб'):''}
-   <form id="reply" inert>${t.choice?`<div class="toolbar">${Array.from({length:t.choices||5},(_,i)=>i+1).map(x=>btn('opt'+x,x)).join('')}</div>`:field('Твой ответ','answer','required autocomplete="off"')}
+   <form id="reply" inert>${t.multi?'<small>Можно выбрать несколько ответов</small>':''}${t.choice?`<div class="toolbar">${Array.from({length:t.choices||5},(_,i)=>i+1).map(x=>btn('opt'+x,x)).join('')}</div>`:field('Твой ответ','answer','required autocomplete="off"')}
    <div class="toolbar" style="margin-top:16px">${pos?btn('previous','Назад'):''}<button class="button primary">${pos===tasks.length-1?'Завершить тест':'Дальше'}</button></div></form></section>`
    el('exit').onclick=back
    if(id){
@@ -761,28 +811,31 @@ function renderTutors(){
       await doc?.loadingTask.destroy()
       doc=await tutorPDF(f);hash=id
      }
-     if(!original)throw Error('Не удалось определить границы задания.')
+     if(!original)throw Error('Не удалось определить границы задания. Создай задание заново по текущей разметке PDF.')
      const image=await taskScreenshot(doc,id,group,original)
      if(!paper.isConnected)return
      paper.replaceChildren(image)
+     if(index.scan)examPageButtons(paper,doc,group,original)
      el('zoom').onclick=()=>paper.classList.toggle('zoom')
+     if(subject)image.taskBounds.originalOnly=true
      showTaskText(paper,image,original.q,original.choice?original.choices||5:0,el('zoom'),n=>{
       if(!paper.isConnected||Number(t.a)>n)return
       t.choices=original.choices=n
       el('opt1').parentElement.innerHTML=Array.from({length:n},(_,i)=>btn('opt'+(i+1),i+1)).join('')
-      for(let x=1;x<=n;x++)el('opt'+x).onclick=()=>pick(String(x))
+      for(let x=1;x<=n;x++)el('opt'+x).onclick=()=>pick(t.multi?examPick(t.draft||'',String(x)):String(x))
       pick(Number(t.draft)>n?'':t.draft||'')
      })
     }catch(err){paper.textContent=err.message;return}
    }
+   examTools(el('reply'),t,subject,owner,save)
    el('reply').inert=false
    function pick(value){
     t.draft=value
-    if(t.choice)for(let x=1;x<=(t.choices||5);x++)el('opt'+x).setAttribute('aria-pressed',String(value===String(x)))
+    if(t.choice)for(let x=1;x<=(t.choices||5);x++)el('opt'+x).setAttribute('aria-pressed',String(t.multi?value.includes(String(x)):value===String(x)))
     save()
    }
    if(t.choice){
-    for(let x=1;x<=(t.choices||5);x++)el('opt'+x).onclick=()=>pick(String(x))
+    for(let x=1;x<=(t.choices||5);x++)el('opt'+x).onclick=()=>pick(t.multi?examPick(t.draft||'',String(x)):String(x))
     pick(t.draft||'')
    }else{el('answer').value=t.draft||'';el('answer').oninput=e=>pick(e.target.value)}
    if(pos)el('previous').onclick=()=>{pos--;show()}
@@ -816,12 +869,12 @@ function renderTutors(){
     const row=document.createElement('details')
     row.open=!t.ok
     row.innerHTML=`<summary></summary><div class="attemptStats"><p><small>Твой ответ</small><strong>${esc(t.answer)}</strong></p>${t.a?'<p><small>Правильный ответ</small><strong>'+esc(tutorAnswerKey(t.a))+'</strong></p>':'<button class="button">Верно</button> <button class="button">Ошибка</button>'}</div>`
-    const mark=()=>row.firstChild.textContent=(t.ok===null?'? ':t.ok?'✓ ':'× ')+(t.hash?t.bookName+' · ':'')+(t.variant?'Вариант '+t.variant+' · ':'')+t.q
+    const mark=()=>row.firstChild.textContent=(t.ok===null?'? ':t.ok?'✓ ':'× ')+(t.hash?t.bookName+' · ':'')+(t.variant?examVariant(t.hash||l.hash,t.variant)+' · ':'')+t.q
     mark()
     row.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{t.ok=!i;mark();save();update()})
     el('review').append(row)
    }
-   if(tasks.some(t=>!t.a&&(t.hash||l.hash))){
+   if(tasks.some(t=>!t.a&&(t.keyPages?.length||t.keyPage)&&(t.hash||l.hash))){
     const keys=document.createElement('details')
     keys.innerHTML='<summary>Правильные ответы для самопроверки</summary>'
     el('review').before(keys)
@@ -1023,7 +1076,7 @@ function scanAnswerTable(rows,p){
  }
 }
 async function tutorIndex(doc,hash,progress,saved,checkpoint){
- if(bookYears[hash])return indexedBook(hash)
+ if(bookYears[hash]||hasExam(hash))return localIndex(hash)
  // Verified variant headings and answer pages for these scan editions.
  const anchors={
   '26768eaa046823ca106564f248837bafe351ced109bfea2803f39172c193f3e0':{
@@ -1098,7 +1151,7 @@ async function tutorIndex(doc,hash,progress,saved,checkpoint){
    else if(!anchors&&tables.length)break
    await checkpoint?.({tables,keysRead:i+1})
   }
-  const end=anchors?Math.min(...anchors.keys):tables[0]?.p||doc.numPages
+  const end=anchors?Math.min(...anchors.keys):tables[0]?.p||doc.numPages+1
   for(let p=next;p<end;p++){
    const labels=await read(p,false)
    const first=labels.findIndex(r=>/^А[1-3]$/.test(r.q))
@@ -1119,8 +1172,8 @@ async function tutorIndex(doc,hash,progress,saved,checkpoint){
    }
    await checkpoint?.({variants,tables,next:p+1,keysRead:keyCandidates.length})
   }
-  if(!starts&&!tables.length)throw Error('Таблица не распознана. Не могу проверить ответы по этому скану.')
-  if(!variants.length||variants.some(v=>!v.length))throw Error('Не удалось определить варианты. Проверь качество скана и нумерацию заданий.')
+  if(!variants.length||variants.some(v=>!v.length))return examPages(doc.numPages)
+  if(!starts&&!tables.length)return {variants,parser:5,manualKeys:true}
   const columns=tables.flatMap(table=>Array.from({length:table.width},(_,col)=>({table,col})))
   const matched=(!anchors||anchors.keys.every(p=>tables.some(t=>t.p===p&&t.width===5)))&&
    tables.every(t=>t.width)&&variants.length===columns.length
@@ -1173,6 +1226,7 @@ async function socialScreenshot(page,viewport,task){
  return canvas
 }
 async function taskScreenshot(pdf,id,group,task){
+ if(task.exam||task.wholePage)return examScreenshot(pdf,id,task)
  const page=await pdf.getPage(task.p),year=bookYears[id]
  const width=year===2019?2200:1400
  const viewport=page.getViewport({scale:width/page.getViewport({scale:1}).width})
@@ -1187,7 +1241,7 @@ async function taskScreenshot(pdf,id,group,task){
   const next=group[group.indexOf(task)+1]
   top=(task.textTop??(task.y+.016))*viewport.height
   bottom=(next?.p===task.p?(next.textTop??(next.y+.020)):0.98)*viewport.height
-  if(bottom<=top||(!task.y&&bottom>viewport.height*.9))throw Error('Границы задания не распознаны')
+  if(bottom<=top||(!task.y&&bottom>viewport.height*.9))return examScreenshot(pdf,id,{...task,wholePage:true})
  }
  const bounds={page,viewport,top,bottom,scan:task.scan}
  top=Math.max(0,Math.floor(top-12))
