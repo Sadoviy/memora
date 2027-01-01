@@ -8,7 +8,7 @@ function unpack(buffer) {
  const groups=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,4,size)))
  let offset=4+size
  const result=new T.Group()
- for(const [name,n,count,min,span,frames] of groups){
+ for(const [name,n,count,min,span,frames,instances] of groups){
   const coords=new Uint16Array(buffer,offset,3*n);offset+=6*n
   const normals=new Int8Array(buffer,offset,3*n);offset+=3*n
   const colors=new Uint8Array(buffer,offset,3*n);offset+=3*n
@@ -25,6 +25,19 @@ function unpack(buffer) {
   geo.setIndex(new T.BufferAttribute(indices,1))
   offset+=indices.byteLength+(indices.byteLength%4)
   const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.43,metalness:.035})
+  // Linked Blender objects share geometry. Keep a separate draw per selectable part.
+  if(instances){
+   for(const [part,rows] of instances){
+    const mesh=new T.InstancedMesh(geo,material.clone(),rows.length)
+    mesh.name=part
+    rows.forEach((row,i)=>{
+     mesh.setMatrixAt(i,new T.Matrix4().set(...row.slice(0,12),0,0,0,1))
+     mesh.setColorAt(i,new T.Color(...row.slice(12).map(v=>(v/255)**2.2)))
+    })
+    result.add(mesh)
+   }
+   continue
+  }
   const mesh=new T.Mesh(geo,material)
   mesh.name=name
   mesh.matrixAutoUpdate=false
@@ -103,8 +116,9 @@ export async function viewModel(host,key,signal,source){
    const bounds=new T.Box3()
    for(const mesh of group.children){
     if(mesh.name!==name)continue
-    if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox()
-    bounds.union(mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrix))
+    const shape=mesh.isInstancedMesh?mesh:mesh.geometry
+    if(!shape.boundingBox)shape.computeBoundingBox()
+    bounds.union(shape.boundingBox.clone().applyMatrix4(mesh.matrix))
    }
    const size=bounds.getSize(new T.Vector3())
    bounds.getCenter(pivot)
@@ -278,7 +292,7 @@ export async function viewModel(host,key,signal,source){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()},{signal})
  signal.addEventListener('abort',()=>{
   pause();observer.disconnect()
-  for(const mesh of group.children){mesh.geometry.dispose();mesh.material.dispose()}
+  for(const mesh of group.children){mesh.dispose?.();mesh.geometry.dispose();mesh.material.dispose()}
   renderer.dispose()
   renderer.forceContextLoss()
  },{once:true})

@@ -13,7 +13,7 @@ const files = [
   "wasm/qcms_bg.wasm",
   "wasm/jbig2.wasm",
   "studio.js?v=memora-alpha-1.5.38",
-  "studio.css?v=memora-alpha-1.5.42",
+  "studio.css?v=memora-alpha-1.5.44",
   "scenes.js?v=memora-alpha-1.5.38",
   "assets/manrope-latin-wght-normal.woff2",
   "assets/manrope-cyrillic-wght-normal.woff2",
@@ -55,7 +55,7 @@ const files = [
   "security.js?v=memora-alpha-1.5.38",
   "tour-motion.js?v=memora-alpha-1.5.38",
   "daily.js?v=memora-alpha-1.5.38",
-  "app.js?v=memora-alpha-1.5.42",
+  "app.js?v=memora-alpha-1.5.44",
   "reading.js?v=memora-alpha-1.5.38",
   "site-tour.js?v=memora-alpha-1.5.38",
   "ios.js?v=memora-alpha-1.5.38",
@@ -146,7 +146,7 @@ self.addEventListener('fetch', event => {
   }
   // Keep the viewer and models only when requested. Course JSON is installed by the app.
   const optional=url.href.slice(scope.length)
-  if(url.href.startsWith(scope)&&/^(?:trainer(?:-link)?\.js|trainer\.css|trainer-(?:model|shapes|muscle)\.mjs|trainers\/(?:models\/[a-z]+\.bin|diagrams\.bin|(?:biology|myology)\.webp))\?v=1\.5\.\d+$/.test(optional)){
+  if(url.href.startsWith(scope)&&/^(?:trainer(?:-link)?\.js|trainer\.css|trainer-(?:model|shapes|muscle)\.mjs|trainers\/(?:models\/[a-z0-9]+\.bin|diagrams\.bin|[a-z]+\.webp))\?v=1\.5\.\d+$/.test(optional)){
     event.respondWith(caches.open(cacheName).then(async cache=>{
       const hit=await cache.match(request)
       if(hit)return hit

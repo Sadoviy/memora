@@ -1131,8 +1131,10 @@ html[data-design][data-look] #design-app:has(memora-animations[modal]){overflow:
 .trainer-shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(370px,100%),1fr));gap:20px}
 #design-app .trainer-course{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;overflow:hidden;isolation:isolate;gap:12px;padding:clamp(20px,2.4vw,34px);border:1px solid var(--line);border-radius:24px;background:linear-gradient(130deg,color-mix(in srgb,var(--accent) 15%,var(--surface)),var(--surface));color:var(--text);font-size:14px;min-height:260px;transition:border-color .2s}
 #design-app .trainer-course:hover{border-color:var(--accent)}
-.trainer-course img{position:absolute;z-index:-1;right:-5%;width:46%;height:90%;top:5%;object-fit:contain;mask-image:linear-gradient(to right,transparent,#000 26%)}
-.trainer-course strong{display:block;max-width:69%;font-size:clamp(20px,2vw,29px);line-height:1.17;letter-spacing:-.04em;overflow-wrap:anywhere}
+.trainer-course{container-type:inline-size}
+.trainer-course img{position:absolute;z-index:-1;right:0;width:38%;height:76%;top:5%;object-fit:contain}
+.trainer-course strong{display:block;max-width:62%;font-size:clamp(16px,7cqi,28px);line-height:1.17;letter-spacing:-.04em;overflow-wrap:anywhere}
+.trainer-course>span{max-width:62%;font-size:clamp(12px,4.6cqi,14px)}
 .trainer-course span{color:var(--subtle);font-weight:620}
 #design-app .trainer-course .button{margin-top:auto;min-height:44px;gap:8px;display:inline-flex;align-items:center}
 .trainer-course .button svg{width:18px;height:18px}
@@ -1145,5 +1147,4 @@ html[data-design][data-look] #design-app:has(memora-animations[modal]){overflow:
  #design-app .library-tabs button{flex:1;padding-inline:6px}
  #design-app .trainer-course{min-height:220px;gap:9px}
  .trainer-shelf{gap:12px}
- .trainer-course strong{font-size:20px}
 }

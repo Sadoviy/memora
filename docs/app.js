@@ -657,11 +657,14 @@ function applyTheme(s){const c=settings(s);const r=document.documentElement.styl
 function header(){ document.body.dataset.page=page; const notesNav=$('[data-nav="notes"]');notesNav.hidden=account?.role!=='teacher';if(page==='notes'&&notesNav.hidden)page='tutors';tutorReminder(); $$('[data-nav]').forEach(n=>{const active=n.dataset.nav===(page==='trainer'||page==='trainers'?'library':page);n.classList.toggle('active',active);if(active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')});$('#crumb').textContent={home:'Главная',pet:'Питомец',library:'Мои наборы',trainer:'Тренажёр',trainers:'Тренажёры',homework:'Домашние задания',tutors:'Репетиторы',notes:'Автопометки',builder:'Конструктор',study:current()?.title,workshop:'Мастерская учеников','teacher-workshop':'Мастерская преподавателей'}[page];$('#setCount').textContent=state.sets.length;let publish=$('#publishHome');if(account?.role==='teacher'&&page==='home'){if(!publish){publish=document.createElement('button');publish.type='button';publish.id='publishHome';publish.innerHTML=MemoraStudio.icon('open')+'Опубликовать набор';publish.onclick=()=>{setMobileNav(false);openPublishDialog()};$('#exportAll').before(publish);}}else publish?.remove(); }
 const trainerCourses=[
  {id:'biology',title:'Медицинская биология и общая генетика',chapters:25,total:376,size:'12'},
- {id:'myology',title:'Миология и топография конечностей',chapters:4,total:55,size:'2,1'}
+ {id:'myology',title:'Миология и топография конечностей',chapters:4,total:55,size:'2,1'},
+ {id:'bioorganic',title:'Биоорганическая химия',chapters:25,total:500,size:'16,9'},
+ {id:'pediatrics',title:'Медицинская биология · Педиатрия',chapters:8,total:142,size:'10,3'},
+ {id:'economics',title:'Современная политэкономия',chapters:8,total:68,size:'2,8'}
 ];
-const trainerLink=location.hash.match(/^#trainer\/(biology|myology)(?:\/(edit|new))?$/);
+const trainerLink=location.hash.match(/^#trainer\/([a-z]+)(?:\/(edit|new))?$/);
 let trainerRoute={id:trainerLink?.[1],edit:trainerLink?.[2]},trainerController,trainerSession;
-if(trainerLink)page='trainer';
+if(trainerLink&&trainerCourses.some(c=>c.id===trainerRoute.id))page='trainer';
 if(location.hash==='#trainers')page='trainers';
 const trainerKey=id=>'memora:trainer:v1:'+id+':';
 function libraryTabs(){
@@ -762,8 +765,8 @@ async function renderTrainer(){
   host.innerHTML=`<div class="trainer-loading"><p role="status">${course?'Открываем тренажёр…':'Устанавливаем курс «'+esc(info.title)+'»…'}</p><button class="button small" id="exitTrainer">Отмена</button></div>`;
   $('#exitTrainer').onclick=back;
   const [{mountTrainer},style,data]=await Promise.all([
-   import('./trainer.js?v=1.5.42'),
-   fetch('trainer.css?v=1.5.42',{signal}),
+   import('./trainer.js?v=1.5.44'),
+   fetch('trainer.css?v=1.5.44',{signal}),
    course?null:fetch(url,{signal})
   ]);
   if(!style.ok||data&&!data.ok)throw Error('Файлы тренажёра недоступны');

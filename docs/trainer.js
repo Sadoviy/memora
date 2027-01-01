@@ -114,7 +114,7 @@ function save(key,data){
 }
 const books=read('books',{})
 let book=books[config.copy]||original
-let mode='cards',draft=null,dirty=false,section='cards',idx=0,editSide=0,quiz=null,limit=10
+let mode='cards',draft=null,dirty=false,section='cards',idx=0,editSide=0,quiz=null,limit=10,byModel=false
 let chapterScroll=0,region='',filter='',order=[],pos=0,side=0,marks={},done={}
 const statusNames={known:'Знаю',repeat:'Повторить',new:'Осталось'}
 function syncAppearance(){
@@ -131,7 +131,7 @@ function loadBook(next){
  book=next
  const progress=config.remember()?read('progress:'+book.id,{}):{}
  marks=progress.marks||{};done=progress.done||{}
- region=book.cards.some(c=>c.group===progress.region)?progress.region:'';filter='';mode='cards';quiz=null;limit=10
+ region=book.cards.some(c=>c.group===progress.region)?progress.region:'';filter='';mode='cards';quiz=null;limit=10;byModel=false
  resetCards(progress.current)
 }
 function resetCards(id){
@@ -206,7 +206,7 @@ function gallery(){
  })
  syncChapter()
  const rows=Object.entries(models).map(([id,title])=>{
-  const cards=original.cards.filter(c=>(c.art||c.id)===id)
+  const cards=original.cards.filter(c=>(c.art||c.id)===id||c.related?.includes(id))
   const search=norm([title,...cards.map(c=>c.sides[0])].join(' '))
   const button=document.createElement('button')
   button.type='button';button.dataset.act='model:'+id
@@ -231,17 +231,18 @@ function gallery(){
  filterGallery()
  grid.scrollTop=galleryTop
 }
-async function inspectModel(key){
+async function inspectModel(key,blind=false){
  if(!Object.hasOwn(models,key))return
  galleryTop=$('.modelGallery')?.scrollTop||0
  stopModel()
  viewing=new AbortController()
  const {signal}=viewing
  const animated=key==='mitosis'||key==='membrane'
- show(models[key],`<div class="modelLayout">
+ const title=blind?'Определи молекулу':models[key]
+ show(title,`<div class="${blind?'modelChallenge':'modelLayout'}">
   <div class="modelLeft"><div class="modelStage">
    <canvas tabindex="0" aria-label="Объёмная модель. Стрелки поворачивают, плюс и минус меняют масштаб."></canvas>
-   <img alt="${esc(models[key])}" class="modelPoster" src="${esc(images[key])}">
+   <img alt="${esc(title)}" class="modelPoster" src="${esc(images[key])}">
    <span class="modelLoading" role="status">Загружаем модель…</span>
    <div class="modelTools" hidden data-ready>
     <button class="modelZoomOut" aria-label="Отдалить">−</button>
@@ -252,15 +253,15 @@ async function inspectModel(key){
   </div>
   ${animated?`<div class="modelPlayback" hidden data-ready><div class="row"><button class="modelPlay primary">Запустить</button><input class="modelTime" type="range" min="0" max="1000" value="0" aria-label="Ход анимации"></div><p class="phase"></p></div>`:''}
   </div>
-  <div class="modelAside"><button data-act="gallery" class="bare">${icon('left')}Все модели</button>
+  <div class="modelAside" ${blind?'hidden':''}><button data-act="gallery" class="bare">${icon('left')}Все модели</button>
    <p hidden data-ready>Вращай модель перетаскиванием. Приближай колёсиком или двумя пальцами. Выбери деталь на модели или в списке.</p>
    <button class="modelOnly" type="button" aria-pressed="false" hidden>Только деталь</button>
    <div class="modelParts" aria-label="Детали модели"></div>
    <small>Учебная модель. Масштаб деталей условный.${key==='membrane'?' Движущиеся частицы видны сквозь мембрану.':''}</small>
   </div>
- </div>`,'wide modelDialog')
+ </div>${blind?btn('close','left','К вариантам ответа','bare'):''}`,'wide modelDialog')
  try{
-  const {viewModel}=await import('./trainer-model.mjs?v=1.5.41')
+  const {viewModel}=await import('./trainer-model.mjs?v=1.5.44')
   const source=original.id==='myology'?'myology':original.baked?.includes(key)?'baked':'diagram'
   if(!signal.aborted)await viewModel(modal,key,signal,source)
  }catch(error){
@@ -297,6 +298,8 @@ function library(){
 function about(){
  show('О тренажёре',`<p>Карточки переключаются стрелками ← и → или свайпом. Пробел меняет сторону, клавиши 1–4 выбирают её сразу.</p>
  <p>${config.remember()?'Прогресс и изменения сохраняются в этом браузере.':'Сохранение прогресса выключено.'}</p>
+ ${original.credit?`<p>${esc(original.credit)}</p>`:''}
+ ${original.sources?`<p>${original.sources.filter(([,url])=>url.startsWith('https://')).map(([name,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>`).join('<br>')}</p>`:''}
  ${original.id==='myology'?'<p>Материал взят из учебного файла «Миология и топография конечностей». Перед зачётом сверь формулировки с учебником.</p>':''}
  ${original.id==='biology'?'<p>По учебнику «Медицинская биология и общая генетика». Авторы — Р. Г. Заяц, В. Э. Бутвиловский, В. В. Давыдов, И. В. Рачковская. Иллюстрации Memora схематичны, масштабы условные.</p>':''}
  ${original.id==='myology'&&Object.keys(images).length?`<p>Иллюстрации и 3D-модели Memora на основе материалов <a target="_blank" rel="noopener noreferrer" href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy</a>, Gauthier Kervyn и Marcin Zielinski, <a target="_blank" rel="noopener noreferrer" href="https://github.com/LluisV/Z-Anatomy/tree/PC-Version/Resources/Models/FBX">сборка Lluís Vinent Juanico</a>. Изменены группировка, материалы, освещение и ракурсы. Изображения и модели доступны по <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>`:''}`)
@@ -308,11 +311,12 @@ function face(c,n,small=false,expanded=false){
  const model=c.art||c.model||c.id
  const interactive=!c.hideImage&&Object.hasOwn(models,model)
  const normal=!small&&!expanded
- const value=c.sides[n]||'Сторона '+(n+1),status=marks[c.id],img=!c.hideImage&&images[c.art||c.id]
+ const value=c.sides[n]||'Сторона '+(n+1),status=marks[c.id],diagram=n===1&&c.diagram
+ const img=!c.hideImage&&(!interactive||value.length<=240)&&images[diagram||c.art||c.id]
  return `<div class="face ${img?'illustrated':''}">
    <button class="flip" data-act="flip" aria-label="${esc((small?draft:book).labels[n]+'. '+value+'. Показать следующую сторону')}">
-    <span class="area">${icon('stack')}${esc(c.group||'Без раздела')}</span>
-    <span class="faceBody">${img?`<img alt="" draggable="false" ${interactive?`data-act="model:${esc(model)}" title="Открыть 3D-модель"`:''} src="${esc(img)}">`:''}
+    <span class="area">${icon('stack')}${esc(c.examNo?'№ '+c.examNo+' · '+c.group.replace(/^\d+\.\s*/,''):c.group||'Без раздела')}</span>
+    <span class="faceBody">${img?`<img alt="" draggable="false" ${diagram?'class="structure"':''} ${interactive?`data-act="model:${esc(model)}" title="Открыть 3D-модель"`:''} src="${esc(img)}">`:''}
       <strong class="${value.length>85?'long':value.length>35?'medium':''}" aria-live="polite">${esc(value)}</strong>
     </span>
     <span class="hint">${icon('flip')}Следующая сторона ${small?'':'<kbd>Пробел</kbd>'}</span>
@@ -347,6 +351,7 @@ function study(){
       ${ib('next','right','Следующая карточка')}${ib('shuffle','shuffle','Перемешать карточки','bare')}</div>
      <div class="row grades">${btn('mark:repeat','flip','Повторить')}${btn('mark:known','check','Знаю','primary')}</div>
     </div>`:`<div class="panel empty"><h2>В этой группе больше нет карточек</h2>${btn('filter:'+filter,'stack','Ко всем карточкам')}</div>`}
+   ${c?.prompt?`<details class="examPrompt"><summary>Экзаменационный вопрос № ${esc(c.examNo)}${icon('down')}</summary><p>${esc(c.prompt)}</p></details>`:''}
    <div class="foot row">${btn('list','list','Список карточек','bare small')}${btn('about','info','О тренажёре','bare small')}</div>
   </div>
   <aside class="stats">${stats()}</aside>
@@ -392,7 +397,7 @@ function listCards(){
   const q=norm(find.value)
   $('#results').innerHTML=arr.map((c,i)=>{
    const values=c.sides||[c.title,c.text||'']
-   return norm([c.group,...values].join(' ')).includes(q)?btn('jump:'+i,'',`${i+1}. ${values[0]||'Без названия'}`,'item',pressed(i===(draft?idx:pos))):''
+   return norm([c.examNo?'№ '+c.examNo:'',c.prompt,c.group,...values].join(' ')).includes(q)?btn('jump:'+i,'',`${c.examNo||i+1}. ${values[0]||'Без названия'}`,'item',pressed(i===(draft?idx:pos))):''
   }).join('')||'<p>Ничего не найдено</p>'
  }
  find.oninput()
@@ -418,7 +423,10 @@ function illustration(a){
  if(a.hideImage||!images[a.art])return ''
  const image=`<img alt="${esc(a.caption)}" loading="lazy" src="${esc(images[a.art])}">`
  const model=Object.hasOwn(models,a.art)
- return `<figure>${model?`<button class="articleModel" data-act="model:${esc(a.art)}" aria-label="Открыть 3D-модель «${esc(a.caption)}»">${image}<span>${icon('cube')}3D ${icon('expand')}</span></button>`:image}<figcaption>${esc(a.caption)}</figcaption></figure>`
+ const related=a.related?.filter(key=>Object.hasOwn(models,key))||[]
+ const formula=a.diagram&&images[a.diagram]?`<img class="structure" alt="Структурная формула" loading="lazy" src="${esc(images[a.diagram])}">`:''
+ return `<figure>${model?`<button class="articleModel" data-act="model:${esc(a.art)}" aria-label="Открыть 3D-модель «${esc(a.caption)}»">${image}<span>${icon('cube')}3D ${icon('expand')}</span></button>`:image}<figcaption>${esc(a.caption)}</figcaption>${formula}</figure>
+ ${related.length?`<div class="relatedModels">${related.map(k=>btn('model:'+esc(k),'cube',models[k])).join('')}</div>`:''}`
 }
 function reference(){
  const canFilter=groups(book.articles).some(g=>book.cards.some(c=>c.group===g))
@@ -447,8 +455,19 @@ function checkProgress(){
  const list=book.checks.filter(inChapter)
  $('#completed').textContent=list.length?list.filter(c=>done[c.id]).length+' / '+list.length:''
 }
-const answerKey=s=>norm(s).replace(/\s*\([^)]*\)/g,'').trim()||norm(s)
+// Keep chemical notation such as α(1→4) distinct from α(1→6).
+const answerKey=s=>norm(s).replace(/\s+\((?!\d)[^)]*\)/g,'').trim()||norm(s)
 function questions(){
+ if(mode==='test'&&byModel){
+  const keys=[...new Set(book.cards.filter(c=>inChapter(c)&&!c.hideImage).flatMap(c=>[c.art,...(c.related||[])]).filter(k=>book.molecules[k]))]
+  const all=Object.keys(book.molecules)
+  return shuffle(keys.map(key=>{
+   const correct=models[key]
+   const alternatives=shuffle((keys.length>=4?keys:all).filter(k=>k!==key))
+   return {model:key,title:'Какая молекула показана?',label:'Распознавание по 3D',correct,
+    options:shuffle([correct,...alternatives.slice(0,3).map(k=>models[k])]),explanation:book.molecules[key]}
+  }))
+ }
  if(mode==='exam'&&book.questions.length)return shuffle(book.questions.filter(inChapter).map(q=>({
   ...q,label:q.group||book.reference,correct:q.options[0],options:shuffle(q.options)
  })))
@@ -461,7 +480,7 @@ function questions(){
    if(options.length===4)break
    if(answerKey(c.sides[1])!==answerKey(other.sides[1])&&!options.some(v=>answerKey(v)===answerKey(other.sides[0])))options.push(other.sides[0])
   }
-  if(options.length>1)result.push({title:c.sides[1],label:c.group+' · '+book.labels[0],correct,options:shuffle(options),explanation:c.sides[2]})
+  if(options.length>1)result.push({title:c.sides[1],diagram:!c.hideImage&&c.diagram,label:c.group+' · '+book.labels[0],correct,options:shuffle(options),explanation:c.sides[2]})
  }
  return shuffle(result)
 }
@@ -471,7 +490,9 @@ function exam(){
   const pool=questions(),source=!test&&book.questions.length?book.questions:book.cards
   const counts=[5,10,20,40].filter(n=>n<pool.length).concat(0)
   if(!counts.includes(limit))limit=0
-  view.innerHTML=`<section class="panel exam"><h2>${title}</h2><p>${test?'Выбери термин по второй стороне карточки. После каждого ответа появится пояснение.':'Разбор ответов и оценка появятся в конце. После экзамена можно повторить ошибки.'}</p>
+  view.innerHTML=`<section class="panel exam"><h2>${title}</h2>
+  ${test&&book.molecules?`<div class="row options">${btn('format:text','cards','По описанию','',pressed(!byModel))}${btn('format:model','cube','По 3D-модели','',pressed(byModel))}</div>`:''}
+  <p>${test?(byModel?'Открой модель, рассмотри её с разных сторон и выбери название молекулы.':'Выбери термин по второй стороне карточки. После каждого ответа появится пояснение.'):'Разбор ответов и оценка появятся в конце. После экзамена можно повторить ошибки.'}</p>
   ${chapterFilter(source)}
   ${pool.length?`<h3>Количество вопросов</h3><div class="row options">${counts.map(n=>btn('limit:'+n,'',n?String(n):'Все · '+pool.length,'',pressed(limit===n))).join('')}</div>
   ${btn('start','play',test?'Начать тест':'Начать экзамен','primary')}`:`<p>Для теста нужны хотя бы две разные карточки. Для экзамена можно добавить вопросы в конструкторе.</p>${btn(test?'edit:cards':'edit:questions','newSet',test?'Добавить карточку':'Добавить вопрос')}`}</section>`
@@ -482,7 +503,7 @@ function exam(){
   const wrong=items.filter((q,i)=>q.correct!==answers[i])
   view.innerHTML=`<section class="panel exam"><h2 tabindex="-1">${title} завершён</h2><strong class="result">${Math.round(100*score/items.length)}%</strong><h3>Верных ответов ${score} из ${items.length}</h3>
    <div class="row options">${wrong.length?btn('retry','flip','Повторить ошибки','primary'):''}${btn('setup','settings','Новый '+title.toLowerCase())}</div>
-   ${items.map((q,i)=>`<article><small>${esc(q.label)}</small><h3>${esc(q.title)}</h3>${answers[i]!==q.correct?`<p class="repeat">Твой ответ — ${esc(answers[i])}</p>`:''}<p class="known">Верно — ${esc(q.correct)}</p>${q.explanation?`<p>${esc(q.explanation)}</p>`:''}</article>`).join('')}</section>`
+   ${items.map((q,i)=>`<article><small>${esc(q.label)}</small><h3>${esc(q.title)}</h3>${q.diagram&&images[q.diagram]?`<details><summary>Структурная формула${icon('down')}</summary><img class="structure" loading="lazy" src="${esc(images[q.diagram])}" alt="Структурная формула"></details>`:''}${q.model?btn('model:'+esc(q.model),'cube','Рассмотреть в 3D'):''}${answers[i]!==q.correct?`<p class="repeat">Твой ответ — ${esc(answers[i])}</p>`:''}<p class="known">Верно — ${esc(q.correct)}</p>${q.explanation?`<p>${esc(q.explanation)}</p>`:''}</article>`).join('')}</section>`
   return
  }
  const q=items[quiz.index],answer=answers[quiz.index],review=test&&answer
@@ -490,6 +511,8 @@ function exam(){
   <div class="row between"><b>Вопрос ${quiz.index+1} из ${items.length}</b>${test?`<span>Верно · ${score}</span>`:''}${ib('quit','close','Закончить попытку','bare')}</div>
   <progress value="${answers.length}" max="${items.length}"></progress>
   <small>${esc(q.label)}</small><h2 tabindex="-1">${esc(q.title)}</h2>
+  ${q.diagram&&images[q.diagram]?`<img class="structure" src="${esc(images[q.diagram])}" alt="Структурная формула">`:''}
+  ${q.model?`<button class="quizModel" data-act="${answer?'model':'identify'}:${esc(q.model)}"><img alt="" src="${esc(images[q.model])}"><span>${icon('cube')}${answer?'Показать детали':'Рассмотреть в 3D'}</span></button>`:''}
   <div class="answers">${q.options.map((o,i)=>btn('answer:'+i,review&&o===q.correct?'check':review&&o===answer?'close':'',o,'answer '+(review?o===q.correct?'correct':o===answer?'wrong':'':o===answer?'chosen':''),answer?'disabled':'')).join('')}</div>
   ${answer?`<p role="status">${review?(answer===q.correct?'Верно':'Правильный ответ — '+esc(q.correct))+'<br>'+esc(q.explanation||''):'Ответ принят'}</p>${btn('continue','right',answers.length===items.length?'Результат':'Далее','primary')}`:''}
  </section>`
@@ -641,6 +664,8 @@ shadow.addEventListener('click',e=>{
    if(!modal.open){galleryQuery='';galleryGroup='';galleryTop=0}
    gallery();break
   case 'model':inspectModel(v);break
+  case 'identify':inspectModel(v,true);break
+  case 'format':byModel=v==='model';exam();break
   case 'about':about();break
   case 'library':library();break
   case 'pick':
@@ -719,7 +744,7 @@ main.addEventListener('change',e=>{
  done[book.checks[i].id]=e.target.checked;checkProgress();persist()
 })
 function handleKeys(e){
- if(!container.isConnected||document.querySelector('dialog[open]')||document.activeElement?.matches('input,textarea,select,button,[contenteditable=true]')||draft||mode!=='cards'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.matches('input,textarea,select')||modal.open&&!modal.querySelector('.face'))return
+ if(!container.isConnected||document.querySelector('dialog[open]')||document.activeElement?.matches('input,textarea,select,button,[contenteditable=true]')||draft||mode!=='cards'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.matches('input,textarea,select,summary')||modal.open&&!modal.querySelector('.face'))return
  if(/^[1-4]$/.test(e.key))setSide(Number(e.key)-1)
  else if(e.key===' '&&!e.target.closest('button'))setSide((side+1)%4)
  else if(!modal.open&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))move(e.key==='ArrowLeft'?-1:1)

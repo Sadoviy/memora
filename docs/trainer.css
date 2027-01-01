@@ -133,6 +133,8 @@ summary::-webkit-details-marker{display:none}
 summary svg:last-child{transition:rotate .2s}
 details[open] summary svg:last-child{rotate:180deg}
 details p{padding-bottom:18px}
+.examPrompt{margin-top:12px}
+.examPrompt+.foot{margin-top:0}
 .columns details,.checklist label+label{border-top:1px solid var(--line)}
 .notes{grid-template-columns:1.35fr 1fr}
 .notes article+article{margin-top:14px}
@@ -154,6 +156,17 @@ details p{padding-bottom:18px}
 .answer:disabled{opacity:.6}
 .answer.correct,.answer.wrong{border-color:currentColor;opacity:1;background:color-mix(in srgb,currentColor 8%,var(--surface))}
 .exam p{margin-block:20px}
+.quizModel{display:flex;flex-direction:column;align-items:center;width:100%;margin-bottom:16px;background:var(--inset);color:var(--action)}
+.quizModel img{width:100%;height:clamp(150px,27dvh,310px);object-fit:contain}
+.quizModel span{display:flex;align-items:center;gap:8px;font-size:14px}
+.structure{border-radius:14px;background:#f7f9fc}
+.relatedModels{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.relatedModels button{padding:6px 9px;min-height:36px;font-size:13px;font-weight:600;text-align:left}
+.relatedModels svg{width:15px;height:15px}
+.exam .structure{display:block;width:100%;height:clamp(195px,36dvh,360px);object-fit:contain;margin-bottom:16px}
+.faceBody img.structure{height:65%}
+@container(max-width:550px){.faceBody img.structure{height:clamp(130px,24dvh,225px)}}
+.modelChallenge+button{margin-top:12px}
 .result{font-size:64px;letter-spacing:-.05em}
 .editTitle h1{font-size:clamp(24px,2.4vw,36px)}
 .editTitle button,.add{color:var(--action)}
@@ -315,6 +328,7 @@ details p{padding-bottom:18px}
 .answer.chosen{color:var(--action);opacity:1;border-color:currentColor}
 .notes .checklist{max-height:62dvh;overflow-y:auto;scrollbar-width:thin}
 .illustrated .faceBody img{mask-image:none}
+.face:not(.illustrated) .faceBody strong.long{text-align:left;text-wrap:pretty;font-weight:550;letter-spacing:-.01em;font-size:clamp(16px,2.4cqw,20px);line-height:1.55}
 .faceBody img[data-act]{pointer-events:auto;cursor:zoom-in}
 .flip:has(img[data-act]:hover) .hint{color:var(--subtle)}
 :is(#articles,.editorPreview article) .articleModel{position:relative;width:100%;padding:0 0 6px;background:none;border:0;cursor:zoom-in}
