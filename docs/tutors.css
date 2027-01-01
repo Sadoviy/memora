@@ -184,21 +184,65 @@
 
 @media(max-width:600px){#tutor .variant-grid{grid-template-columns:repeat(5,minmax(0,1fr))}#tutor .part .toolbar .field{min-width:80px}}
 #tutor .exam-tools{display:grid;min-width:0;gap:12px}
-#tutor .exam-tools details{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 12px}
-#tutor .exam-tools summary{font-weight:650;line-height:24px;padding:12px 0}
-#tutor .exam-tools summary::marker{color:var(--accent)}
+#tutor .exam-tools details{container-type:inline-size;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 12px}
+#design-app #tutor .exam-tools summary{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;
+ padding:13px 3px;cursor:pointer;user-select:none;touch-action:manipulation;
+ font-size:16px;font-weight:600;line-height:24px
+}
+#tutor .exam-tools summary::-webkit-details-marker{display:none}
+#tutor .exam-tools summary::marker{content:''}
+#design-app #tutor .exam-tools summary svg{
+ width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;
+ stroke-linecap:round;stroke-linejoin:round;color:var(--subtle)
+}
+#design-app #tutor .exam-tools details[open]>summary svg{transform:rotate(180deg)}
+#design-app #tutor .exam-tools :is(summary,button):focus-visible{outline:2px solid var(--text)!important;outline-offset:2px}
 #tutor .exam-tools .toolbar{gap:6px;margin:0 0 10px}
 #design-app #tutor .exam-tools button{min-width:44px;min-height:44px;padding:8px 10px;touch-action:manipulation;flex:1}
-#design-app #tutor .exam-tools button[aria-pressed=true]{background:var(--fill,var(--accent))!important;color:var(--cta-ink,#fff)!important}
+#design-app #tutor .exam-tools button[aria-pressed=true]{-webkit-text-fill-color:currentColor!important;background:var(--fill,var(--accent))!important;color:var(--cta-ink,#fff)!important}
 #design-app #tutor .exam-tools canvas{width:100%;height:auto;max-height:none;touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair;margin:0 0 12px;background-color:white;background-image:linear-gradient(#709ac22c 1px,transparent 1px),linear-gradient(90deg,#709ac22c 1px,transparent 1px);background-size:5% 7.5%}
-#tutor .exam-calc section{max-width:380px;margin:0 auto 12px;text-align:right;min-width:0}
-#tutor .exam-calc small,#tutor .exam-calc output{display:block;min-height:1.3em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-#tutor .exam-calc output{font-size:clamp(21px,5vw,32px);font-weight:600;margin-bottom:12px}
-#tutor .exam-calc section>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-#design-app #tutor .exam-calc button{min-width:0;font:600 17px/1.2 system-ui,sans-serif;padding:4px}
-#design-app #tutor .exam-calc .calc-op{background:var(--accent-soft)!important;color:var(--text)!important}
-#tutor .exam-calc .primary{grid-column:span 2}
-@media(max-width:390px){#tutor .exam-tools details{padding-inline:6px}#tutor .exam-calc section>div{gap:3px}}
+#tutor .exam-calc section{max-width:390px;margin:0 auto 12px;text-align:right;min-width:0;container-type:inline-size}
+#tutor .exam-calc small,#tutor .exam-calc output{
+ display:block;white-space:nowrap;overflow:auto hidden;scrollbar-width:none;font-variant-numeric:tabular-nums;line-height:1.2;
+ padding-inline:12px;background:var(--paper)
+}
+#design-app #tutor .exam-calc :is(small,output,button){font-family:system-ui,sans-serif!important;-webkit-text-fill-color:currentColor!important}
+#design-app #tutor .exam-calc small{padding-top:10px;height:30px;font-size:15px;border-radius:13px 13px 0 0}
+#design-app #tutor .exam-calc bdi{color:var(--subtle)}
+#design-app #tutor .exam-calc output{
+ font-size:36px;font-size:min(36px,calc((100cqi - 24px) * 1.45 / var(--digits,1)));
+ font-weight:500;letter-spacing:-.025em;height:56px;line-height:46px;
+ border-radius:0 0 13px 13px;margin-bottom:10px
+}
+#tutor .exam-calc section>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#design-app #tutor .exam-calc button{
+ display:grid;place-items:center;position:relative;cursor:pointer;user-select:none;appearance:none;
+ min-width:44px;min-height:50px;padding:0;border:0;border-radius:13px;
+ font-size:22px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums;
+ color:var(--text);background:color-mix(in srgb,var(--text) 10%,var(--surface));
+ -webkit-tap-highlight-color:transparent;transform:none;transition:none
+}
+#design-app #tutor .exam-calc .calc-zero{grid-column:span 2}
+#design-app #tutor .exam-calc .calc-fn{font-size:18px;background:var(--inset)}
+#design-app #tutor .exam-calc .calc-op{
+ font-size:25px;background:color-mix(in srgb,var(--accent) 15%,var(--surface));
+ color:color-mix(in srgb,var(--accent) 30%,var(--text))
+}
+#design-app #tutor .exam-calc .calc-equals{font-size:26px;background:var(--fill,var(--accent));color:var(--cta-ink,#fff)}
+#design-app #tutor .exam-calc button::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;pointer-events:none}
+@media(hover:hover){
+ #design-app #tutor .exam-calc button:hover::after{opacity:.07}
+ #design-app #tutor .exam-tools summary:hover svg{color:var(--text)}
+}
+#design-app #tutor .exam-calc button:active::after{opacity:.16}
+@media(prefers-reduced-motion:no-preference){
+ #design-app #tutor .exam-tools summary svg{transition:transform 180ms ease-out}
+ #design-app:not(.motion-off) #tutor .exam-calc button:active{transform:translateY(1px) scale(.95);transition:transform 65ms ease-out}
+ #design-app #tutor .exam-calc button::after{transition:opacity 110ms ease-out}
+}
+@media(max-width:370px){#tutor .exam-tools details{padding-inline:7px}}
+@container(max-width:270px){#tutor .exam-calc section>div{gap:4px}}
 
 #tutor .exam-import{gap:8px;flex-wrap:wrap}
 #design-app #tutor .exam-import button{min-height:44px;flex:1;white-space:normal}
@@ -211,7 +255,10 @@
 #tutor .paper.zoom .exam-original{width:max(155%,var(--exam-zoom))}
 #design-app #tutor .exam-tools canvas{max-width:820px;margin-inline:auto}
 @media(min-width:1100px){
- #tutor .exam-tools:has(.exam-calc[open]){grid-template-columns:minmax(265px,34%) minmax(0,1fr);align-items:start}
+ #tutor .exam-tools:has(.exam-calc[open]){grid-template-columns:minmax(300px,38%) minmax(0,1fr);align-items:start}
 }
-#design-app #tutor .exam-tools .toolbar button{min-height:44px}
+#design-app #tutor .exam-tools .toolbar button{height:44px;padding-inline:5px!important}
+@container(max-width:290px){
+ #design-app #tutor .exam-tools .toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 #design-app #modal:has(.exam-files){background:var(--surface);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
